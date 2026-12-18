@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FitnessClub{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('web.dashboard') }}"><span class="brand-mark">F</span> FitnessClub</a>
+      <div class="nav-caption">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <nav>
+        <a href="{{ url_for('web.dashboard') }}">▦ <span>Главная</span></a>
+        <a href="{{ url_for('web.clients') }}">♙ <span>Клиенты</span></a>
+        <a href="{{ url_for('web.subscriptions') }}">▤ <span>Абонементы</span></a>
+        <a href="{{ url_for('web.trainers') }}">♧ <span>Тренеры</span></a>
+        <a href="{{ url_for('web.trainings') }}">◷ <span>Расписание</span></a>
+        <a href="{{ url_for('web.bookings') }}">✓ <span>Записи и посещения</span></a>
+      </nav>
+      <div class="sidebar-bottom"><span>Панель сотрудника</span><a href="{{ url_for('web.logout') }}">Выйти ↗</a></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><span class="eyebrow">УПРАВЛЕНИЕ КЛУБОМ</span><strong>Панель управления</strong></div><div class="user-chip"><span class="avatar">A</span><span>{{ current_user.username }}</span></div></header>
+      <section class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="notice {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+        {% block content %}{% endblock %}
+      </section>
+    </main>
+  </div>
+</body>
+</html>
