@@ -1,10 +1,9 @@
-"""Create four local demonstration accounts for testing every application role.
+"""Create or repair the local demonstration accounts.
 
-Run once after init_db.py:
-    python seed_demo_accounts.py
+Run after init_db.py with: python seed_demo_accounts.py
 
-Demo passwords are for local coursework demonstrations only.
-Change or remove these accounts before deploying the application publicly.
+Only the four accounts listed below are affected. Their password, role and
+active status are synchronized each time this script is run.
 """
 from werkzeug.security import generate_password_hash
 
@@ -28,20 +27,17 @@ def seed_demo_accounts():
         for username, role in DEMO_USERS:
             employee = Employee.query.filter_by(username=username).first()
             if employee is None:
-                employee = Employee(
-                    username=username,
-                    password_hash=generate_password_hash(DEMO_PASSWORD),
-                    role=role,
-                    is_active=True,
-                )
+                employee = Employee(username=username)
                 db.session.add(employee)
-                print(f"Создан аккаунт: {username} ({role})")
+                print(f"Создан: {username}")
             else:
-                print(f"Пропущен существующий аккаунт: {username}")
+                print(f"Обновлён: {username}")
+            employee.password_hash = generate_password_hash(DEMO_PASSWORD)
+            employee.role = role
+            employee.is_active = True
         db.session.commit()
-        print("\nТестовые аккаунты готовы.")
-        print(f"Пароль новых аккаунтов: {DEMO_PASSWORD}")
-        print("Если аккаунт уже существовал, его пароль не изменялся.")
+        print("Все тестовые аккаунты готовы.")
+        print("Пароль для каждого: " + DEMO_PASSWORD)
 
 
 if __name__ == "__main__":
