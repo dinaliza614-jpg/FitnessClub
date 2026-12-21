@@ -12,7 +12,7 @@ class Client(db.Model):
     phone = db.Column(db.String(20), nullable=False, unique=True)
     email = db.Column(db.String(254), unique=True)
     subscriptions = relationship("Subscription", back_populates="client")
-    bookings = relationship("Booking", back_populates="client")
+    bookings = relationship("Booking", back_populates="client", overlaps="subscription")
 
 
 class Employee(UserMixin, db.Model):
@@ -49,7 +49,7 @@ class Subscription(db.Model):
     visit_limit = db.Column(db.Integer)
     visits_used = db.Column(db.Integer, nullable=False, default=0)
     client = relationship("Client", back_populates="subscriptions")
-    bookings = relationship("Booking", back_populates="subscription")
+    bookings = relationship("Booking", back_populates="subscription", overlaps="bookings,client")
     freezes = relationship("SubscriptionFreeze", back_populates="subscription")
 
 
@@ -98,8 +98,8 @@ class Booking(db.Model):
     training_id = db.Column(ForeignKey("trainings.id"), nullable=False)
     status = db.Column(db.String(20), nullable=False, default="active")
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    client = relationship("Client", back_populates="bookings")
-    subscription = relationship("Subscription", back_populates="bookings")
+    client = relationship("Client", back_populates="bookings", overlaps="bookings")
+    subscription = relationship("Subscription", back_populates="bookings", overlaps="bookings,client")
     training = relationship("Training", back_populates="bookings")
     attendance = relationship("Attendance", back_populates="booking", uselist=False)
 
