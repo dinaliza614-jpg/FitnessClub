@@ -3,7 +3,7 @@ from datetime import date
 
 from sqlalchemy import or_
 
-from app.models import Training
+from app.models import Trainer, Training
 
 
 SORTS = {
@@ -23,8 +23,8 @@ def training_query(args):
         pattern = f"%{search}%"
         statement = statement.filter(or_(
             Training.title.ilike(pattern),
-            Training.trainer.has(full_name__ilike=pattern),
-            Training.trainer.has(specialization__ilike=pattern),
+            Training.trainer.has(Trainer.full_name.ilike(pattern)),
+            Training.trainer.has(Trainer.specialization.ilike(pattern)),
         ))
 
     trainer_id = (args.get("trainer_id") or "").strip()
