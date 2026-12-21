@@ -1,4 +1,4 @@
-"""Запуск FitnessClub из PyCharm кнопкой Run."""
+"""Единственная точка запуска FitnessClub из PyCharm."""
 
 import os
 os.environ["DATABASE_URL"] = "sqlite:///fitness_club.db"
@@ -9,30 +9,28 @@ ensure_project_environment()
 
 import subprocess
 
-from app import create_app, db
+from app import create_app
+from demo_accounts import seed_demo_accounts
 from project_bootstrap import PROJECT_ROOT, project_python
 
 
 def main():
     app = create_app()
-    with app.app_context():
-        db.create_all()
+    # Аккаунты автоматически синхронизируются с той же БД, что использует сайт.
+    seed_demo_accounts(app)
 
     command = [
         str(project_python()),
-        "-m",
-        "flask",
-        "--app",
-        "app:create_app",
+        "-m", "flask",
+        "--app", "app:create_app",
         "run",
         "--debug",
-        "--host",
-        "127.0.0.1",
-        "--port",
-        "5000",
+        "--host", "127.0.0.1",
+        "--port", "5000",
     ]
-    print("\nFitnessClub запущен: http://127.0.0.1:5000", flush=True)
-    print("Для остановки нажмите Ctrl+C в этом окне.\n", flush=True)
+    print("\nСайт запущен: http://127.0.0.1:5000", flush=True)
+    print("Аккаунты автоматически подготовлены. Пароль: Demo12345", flush=True)
+    print("Для остановки нажмите Ctrl+C.\n", flush=True)
     subprocess.call(command, cwd=PROJECT_ROOT)
 
 
