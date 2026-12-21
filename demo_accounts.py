@@ -14,12 +14,6 @@ DATABASE_DIR.mkdir(exist_ok=True)
 DATABASE_FILE = DATABASE_DIR / "fitness_club.db"
 os.environ["DATABASE_URL"] = f"sqlite:///{DATABASE_FILE.as_posix()}"
 
-from werkzeug.security import check_password_hash, generate_password_hash
-
-from app import create_app, db
-from app.models import Employee
-
-
 # Меняйте логины, пароли и роли здесь.
 # Допустимые роли: main_admin, admin, trainer, visitor.
 DEMO_ACCOUNTS = [
@@ -33,6 +27,11 @@ ALLOWED_ROLES = {"main_admin", "admin", "trainer", "visitor"}
 
 def seed_demo_accounts(app):
     """Create or refresh demo users in the exact database used by this app."""
+    from werkzeug.security import check_password_hash, generate_password_hash
+
+    from app import db
+    from app.models import Employee
+
     with app.app_context():
         db.create_all()
         print(f"База данных приложения: {DATABASE_FILE.resolve()}", flush=True)
@@ -84,6 +83,8 @@ def main():
     from project_bootstrap import ensure_project_environment
 
     ensure_project_environment()
+    from app import create_app
+
     app = create_app()
     seed_demo_accounts(app)
     print("Готово. Запустите run_app.py для запуска сайта.", flush=True)
