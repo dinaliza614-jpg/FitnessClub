@@ -188,13 +188,20 @@ def attendance():
                 employee = Employee(username="local-admin", password_hash="local-development")
                 db.session.add(employee)
                 db.session.flush()
+            previous_status = booking.attendance.status if booking.attendance else None
             if booking.attendance:
                 booking.attendance.status = status
             else:
                 db.session.add(Attendance(booking_id=booking.id, status=status, recorded_by=employee.id))
-            booking.status = "attended" if status in {"present", "late"} else "missed"
-            if status in {"present", "late"}:
+            was_counted = previous_status in {"present", "late"}
+            is_counted = status in {"present", "late"}
+            if is_counted and not was_counted:
+                if booking.subscription.visit_limit is not None and booking.subscription.visits_used >= booking.subscription.visit_limit:
+                    raise ValueError("Лимит посещений абонемента исчерпан.")
                 booking.subscription.visits_used += 1
+            elif was_counted and not is_counted:
+                booking.subscription.visits_used = max(0, booking.subscription.visits_used - 1)
+            booking.status = "attended" if is_counted else "missed"
             db.session.commit()
             flash("Посещение сохранено.", "success")
             return redirect(url_for("web.attendance"))
