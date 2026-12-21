@@ -405,11 +405,7 @@ def attendance():
                 raise ValueError("Выберите корректный статус посещения.")
             if booking.status == "cancelled":
                 raise ValueError("Нельзя отметить посещение отменённой записи.")
-            employee = Employee.query.filter_by(username="local-admin").first()
-            if employee is None:
-                employee = Employee(username="local-admin", password_hash="local-development")
-                db.session.add(employee)
-                db.session.flush()
+            employee = db.session.get(Employee, current_user.id)
             previous_status = booking.attendance.status if booking.attendance else None
             if booking.attendance:
                 booking.attendance.status = status
