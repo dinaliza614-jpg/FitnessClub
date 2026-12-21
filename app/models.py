@@ -113,3 +113,16 @@ class Attendance(db.Model):
     recorded_by = db.Column(ForeignKey("employees.id"), nullable=False)
     recorded_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     booking = relationship("Booking", back_populates="attendance")
+
+
+class ActionLog(db.Model):
+    __tablename__ = "action_logs"
+    id = db.Column(db.Integer, primary_key=True)
+    occurred_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
+    action = db.Column(db.String(80), nullable=False, index=True)
+    entity_type = db.Column(db.String(80), nullable=False, index=True)
+    entity_id = db.Column(db.Integer, nullable=True, index=True)
+    result = db.Column(db.String(20), nullable=False, default="success")
+    actor = db.Column(db.String(120), nullable=False, default="Локальный пользователь")
+    old_values = db.Column(db.Text)
+    new_values = db.Column(db.Text)
