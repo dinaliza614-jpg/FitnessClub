@@ -1,13 +1,14 @@
 from datetime import date, time, timedelta
 
 from app import db
-from app.models import ActionLog, Attendance, Booking, Client, Subscription, Trainer, Training
+from app.models import ActionLog, Attendance, Booking, Client, Employee, Subscription, Trainer, Training
 
 
 def _make_schedule():
     trainer = Trainer(full_name="Анна Тестова", specialization="Йога")
     client = Client(full_name="Иван Тестовый", phone="+79991112233", email="ivan@example.test")
-    db.session.add_all([trainer, client])
+    employee = Employee(username="test-admin", password_hash="test-hash")
+    db.session.add_all([trainer, client, employee])
     db.session.flush()
     subscription = Subscription(client_id=client.id, plan_name="Тестовый",
         start_date=date.today() - timedelta(days=2), end_date=date.today() + timedelta(days=20),
@@ -23,7 +24,7 @@ def _make_schedule():
     booking = Booking(client_id=client.id, subscription_id=subscription.id, training_id=first.id, status="attended")
     db.session.add(booking)
     db.session.flush()
-    db.session.add(Attendance(booking_id=booking.id, status="present", recorded_by=1))
+    db.session.add(Attendance(booking_id=booking.id, status="present", recorded_by=employee.id))
     db.session.commit()
     return trainer, client, subscription, first, second, booking
 
