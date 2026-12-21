@@ -1,6 +1,9 @@
 import pytest
 
+from werkzeug.security import generate_password_hash
+
 from app import create_app, db
+from app.models import Employee
 
 
 @pytest.fixture
@@ -14,6 +17,8 @@ def app(tmp_path):
     application = create_app(TestConfig)
     with application.app_context():
         db.create_all()
+        db.session.add(Employee(username="test-admin", password_hash=generate_password_hash("test-password"), role="main_admin"))
+        db.session.commit()
         yield application
         db.session.remove()
         db.drop_all()
@@ -21,4 +26,6 @@ def app(tmp_path):
 
 @pytest.fixture
 def client(app):
-    return app.test_client()
+    test_client = app.test_client()
+    test_client.post("/login", data={"username": "test-admin", "password": "test-password"})
+    return test_client
