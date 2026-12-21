@@ -24,35 +24,39 @@ ROLE_LABELS = {
 }
 
 
+# Default-deny authorization by endpoint, not by URL prefix. Every new route
+# must be explicitly assigned to a role before it becomes accessible.
+ROLE_ENDPOINTS = {
+    "admin": {
+        "web.dashboard", "web.clients", "web.edit_client", "web.delete_client",
+        "web.trainers", "web.edit_trainer", "web.delete_trainer",
+        "web.subscriptions", "web.trainings", "web.export_trainings",
+        "web.bookings", "web.cancel_booking", "web.attendance",
+        "web.analytics", "web.export_analytics", "web.logs", "web.logout",
+    },
+    "trainer": {
+        "web.trainings", "web.attendance", "web.analytics", "web.logout",
+    },
+    "visitor": {"web.trainings", "web.logout"},
+}
+
+
 @bp.before_app_request
 def enforce_roles():
-    if request.endpoint in {"web.login", "web.register", "static"}:
-        return None
-    if request.endpoint is None:
+    endpoint = request.endpoint
+    if endpoint in {"web.login", "web.register", "static"} or endpoint is None:
         return None
     if not current_user.is_authenticated:
         return redirect(url_for("web.login", next=request.path))
-    path = request.path
-    role = current_user.role
-    if role == "main_admin":
+    if current_user.role == "main_admin":
         return None
-    if role == "admin":
-        if path.startswith("/staff"):
-            abort(403)
-        return None
-    if role == "trainer":
-        allowed = path.startswith("/trainings") or path.startswith("/attendance") or path.startswith("/analytics") or path.startswith("/logout")
-        if not allowed:
-            abort(403)
-        if request.method == "POST" and path.startswith("/trainings"):
-            abort(403)
-        return None
-    if role == "visitor":
-        allowed = path.startswith("/trainings") or path.startswith("/logout")
-        if not allowed or request.method != "GET":
-            abort(403)
-        return None
-    abort(403)
+    if endpoint not in ROLE_ENDPOINTS.get(current_user.role, set()):
+        abort(403)
+    if current_user.role == "visitor" and request.method != "GET":
+        abort(403)
+    if current_user.role == "trainer" and endpoint == "web.trainings" and request.method != "GET":
+        abort(403)
+    return None
 
 
 @bp.route("/login", methods=["GET", "POST"])
