@@ -8,19 +8,9 @@
   <p>Войдите в свою учётную запись, чтобы продолжить.</p>
   <form method="post" class="auth-form">
     <label>Логин<input name="username" autocomplete="username" required autofocus placeholder="Введите логин"></label>
-    <label>Пароль<input type="password" name="password" autocomplete="current-password" required placeholder="Введите пароль"></label>
+    <label>Пароль<div class="password-field"><input type="password" name="password" autocomplete="current-password" required placeholder="Введите пароль"><button class="password-toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
     <button type="submit">Войти в систему <span aria-hidden="true">→</span></button>
   </form>
   <div class="auth-switch">Ещё нет аккаунта? <a href="{{ url_for('web.register') }}">Зарегистрироваться</a></div>
-  <section class="demo-access">
-    <strong>Тестовые аккаунты</strong>
-    <p>Для локальной проверки ролей используйте любой аккаунт:</p>
-    <div><span>Главный администратор</span><code>demo_main_admin</code></div>
-    <div><span>Администратор</span><code>demo_admin</code></div>
-    <div><span>Тренер</span><code>demo_trainer</code></div>
-    <div><span>Посетитель</span><code>demo_visitor</code></div>
-    <p class="demo-password">Общий пароль: <code>Demo12345</code></p>
-    <small>Если аккаунты ещё не созданы, откройте demo_accounts.py в PyCharm и нажмите Run.</small>
-  </section>
 </section>
 {% endblock %}
