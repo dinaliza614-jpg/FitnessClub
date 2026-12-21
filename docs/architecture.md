@@ -12,11 +12,11 @@ FitnessClub — серверное веб-приложение для управ
   ▼
 Flask application (app/__init__.py)
   │
-  ├── Маршруты и проверка доступа (app/routes.py)
+  ├── HTTP-маршруты (app/routes.py + app/route_handlers/)
   │
-  ├── Предметные модули (app/clients.py, trainers.py,
-  │   subscriptions.py, bookings.py, attendance.py,
-  │   freezes.py, analytics.py)
+  ├── Предметные модули (app/modules/)
+  │   clients, trainers, subscriptions, bookings,
+  │   attendance, freezes, analytics, queries, audit
   │
   ├── ORM и модели (app/models.py)
   │
@@ -64,4 +64,4 @@ SQLite (локальная демонстрация) / PostgreSQL (развёр�
 
 ## Границы текущей реализации
 
-Проект использует единый файл HTTP-маршрутов `app/routes.py` и единый файл моделей `app/models.py`. Предметная логика выделена в пакет `app/modules/`. Следующий этап масштабирования — разнести HTTP-маршруты по пакетам, сохранив совместимость URL и тестов. Такое перемещение должно выполняться отдельным рефакторингом с полным прогоном тестов, а не косметическим переименованием файлов.
+HTTP-маршруты разделены на предметные файлы в `app/route_handlers/`, а бизнес-правила находятся в `app/modules/`. Модели пока собраны в `app/models.py`; при расширении предметной области их можно разделить на несколько файлов без изменения внешних URL. Для конкурентной записи в PostgreSQL применяется блокировка строки занятия через `SELECT FOR UPDATE`; для SQLite локальной демонстрации действует механизм транзакций SQLite.
