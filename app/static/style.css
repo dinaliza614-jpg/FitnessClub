@@ -54,3 +54,9 @@
 .freeze-form button{grid-column:1/-1;width:100%;height:30px}
 .freeze-form~.muted{display:block;margin-top:5px}
 @media(max-width:900px){.freeze-form{min-width:220px}}
+
+
+/* Active section in the application sidebar */
+.main-nav .nav-group a.active{background:#263b5d;color:#fff;box-shadow:inset 3px 0 0 #91a9f3}
+.main-nav .nav-group a.active .nav-icon{color:#c3d0ff}
+.main-nav .nav-group a:focus-visible,.logout-link:focus-visible{outline:2px solid #9db4ff;outline-offset:2px}
