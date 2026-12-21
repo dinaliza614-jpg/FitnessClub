@@ -57,7 +57,7 @@ python run_app.py
 
 - `app/routes.py` — HTTP-маршруты и обработка форм.
 - `app/models.py` — модели и ограничения данных.
-- `app/clients.py`, `app/trainers.py`, `app/subscriptions.py`, `app/bookings.py`, `app/attendance.py`, `app/freezes.py`, `app/analytics.py` — предметная логика по областям.
+- `app/modules/` — предметная логика: клиенты, тренеры, абонементы, записи, посещения, заморозки, аналитика, запросы и аудит. Старые `app/*.py` оставлены для совместимости.
 - `app/templates/` — HTML-шаблоны.
 - `app/static/style.css` — стили интерфейса.
 - `docs/` — модель данных, ER-диаграмма и документация.
