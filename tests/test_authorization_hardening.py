@@ -96,3 +96,23 @@ def test_admin_cannot_change_account_status(client, app):
         db.session.commit()
     sign_in(client, "role-admin-status", "role-admin-password")
     assert client.post("/staff/1/status").status_code == 403
+
+
+def test_root_redirects_trainer_and_visitor_to_allowed_trainings_page(client, app):
+    with app.app_context():
+        db.session.add_all([
+            Employee(username="root-trainer", password_hash=generate_password_hash("trainer-password"), role="trainer"),
+            Employee(username="root-visitor", password_hash=generate_password_hash("visitor-password"), role="visitor"),
+        ])
+        db.session.commit()
+
+    for username, password in [("root-trainer", "trainer-password"), ("root-visitor", "visitor-password")]:
+        sign_in(client, username, password)
+        response = client.get("/", follow_redirects=False)
+        assert response.status_code == 302
+        assert response.headers["Location"].endswith("/trainings")
+
+
+def test_root_dashboard_is_available_to_admin(client):
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 200
