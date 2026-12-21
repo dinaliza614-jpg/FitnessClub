@@ -17,7 +17,7 @@ def app(tmp_path):
     application = create_app(TestConfig)
     with application.app_context():
         db.create_all()
-        db.session.add(Employee(username="test-admin", password_hash=generate_password_hash("test-password"), role="main_admin"))
+        db.session.add(Employee(username="fixture-admin", password_hash=generate_password_hash("test-password"), role="main_admin"))
         db.session.commit()
         yield application
         db.session.remove()
@@ -27,5 +27,5 @@ def app(tmp_path):
 @pytest.fixture
 def client(app):
     test_client = app.test_client()
-    test_client.post("/login", data={"username": "test-admin", "password": "test-password"})
+    test_client.post("/login", data={"username": "fixture-admin", "password": "test-password"})
     return test_client
