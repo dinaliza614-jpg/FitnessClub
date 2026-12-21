@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}FitnessClub{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><aside class="sidebar"><a class="brand" href="{{ url_for('web.dashboard') }}">FITNESS<span>CLUB</span></a><nav>
+<a href="{{ url_for('web.dashboard') }}">Обзор</a><a href="{{ url_for('web.clients') }}">Клиенты</a><a href="{{ url_for('web.trainers') }}">Тренеры</a><a href="{{ url_for('web.subscriptions') }}">Абонементы</a><a href="{{ url_for('web.trainings') }}">Расписание</a><a href="{{ url_for('web.bookings') }}">Записи</a><a href="{{ url_for('web.attendance') }}">Посещения</a>
+</nav><div class="side-note">Локальная система управления фитнес-клубом</div></aside>
+<main class="main"><header><div><p class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ</p><h1>{% block heading %}FitnessClub{% endblock %}</h1></div><span class="local-pill">● Локальный режим</span></header>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}</main></body></html>
