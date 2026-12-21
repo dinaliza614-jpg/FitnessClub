@@ -20,12 +20,17 @@ def training_query(args):
     statement = Training.query.join(Training.trainer)
     search = (args.get("q") or "").strip()
     if search:
-        pattern = f"%{search}%"
-        statement = statement.filter(or_(
-            Training.title.ilike(pattern),
-            Training.trainer.has(Trainer.full_name.ilike(pattern)),
-            Training.trainer.has(Trainer.specialization.ilike(pattern)),
-        ))
+        # SQLite's built-in lower() is ASCII-only; include common Unicode case variants.
+        variants = {search, search.lower(), search.upper(), search[:1].upper() + search[1:]}
+        conditions = []
+        for value in variants:
+            pattern = f"%{value}%"
+            conditions.extend([
+                Training.title.like(pattern),
+                Trainer.full_name.like(pattern),
+                Trainer.specialization.like(pattern),
+            ])
+        statement = statement.filter(or_(*conditions))
 
     trainer_id = (args.get("trainer_id") or "").strip()
     if trainer_id:
