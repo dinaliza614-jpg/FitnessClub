@@ -1,0 +1,72 @@
+"""HTTP routes for client records."""
+from flask import abort, flash, redirect, render_template, request, url_for
+from sqlalchemy.exc import IntegrityError
+from app import db
+from app.models import Client, Subscription, Trainer, Training, Booking
+from app.modules import clients as client_service
+from app.routes import bp, _audit
+
+@bp.get("/")
+def dashboard():
+    return render_template(
+        "dashboard.html",
+        clients_count=Client.query.count(),
+        trainers_count=Trainer.query.count(),
+        subscriptions_count=Subscription.query.count(),
+        trainings_count=Training.query.count(),
+        bookings_count=Booking.query.count(),
+    )
+
+
+@bp.route("/clients", methods=["GET", "POST"])
+def clients():
+    if request.method == "POST":
+        try:
+            created = client_service.create_client(
+                request.form.get("full_name"), request.form.get("phone"), request.form.get("email")
+            )
+            _audit("create", "client", created.id, new_values={
+                "full_name": created.full_name, "phone": created.phone, "email": created.email
+            })
+            flash("Клиент добавлен.", "success")
+            return redirect(url_for("web.clients"))
+        except (ValueError, IntegrityError) as error:
+            db.session.rollback()
+            _audit("create", "client", result="error", new_values={"error": str(error)})
+            flash(str(error) if isinstance(error, ValueError) else "Клиент с такими контактными данными уже существует.", "error")
+    query = request.args.get("q", "")
+    return render_template("clients.html", clients=client_service.search_clients(query), query=query)
+
+
+@bp.route("/clients/<int:client_id>/edit", methods=["GET", "POST"])
+def edit_client(client_id):
+    client = db.get_or_404(Client, client_id)
+    if request.method == "POST":
+        old = {"full_name": client.full_name, "phone": client.phone, "email": client.email}
+        try:
+            client_service.update_client(client, request.form.get("full_name"),
+                                         request.form.get("phone"), request.form.get("email"))
+            new = {"full_name": client.full_name, "phone": client.phone, "email": client.email}
+            _audit("update", "client", client.id, old_values=old, new_values=new)
+            flash("Данные клиента обновлены.", "success")
+            return redirect(url_for("web.clients"))
+        except (ValueError, IntegrityError) as error:
+            db.session.rollback()
+            _audit("update", "client", client.id, "error", old_values=old, new_values={"error": str(error)})
+            flash(str(error) if isinstance(error, ValueError) else "Клиент с такими контактными данными уже существует.", "error")
+    return render_template("edit_client.html", client=client)
+
+
+@bp.post("/clients/<int:client_id>/delete")
+def delete_client(client_id):
+    client = db.get_or_404(Client, client_id)
+    if client.bookings or client.subscriptions:
+        _audit("delete", "client", client.id, "error", old_values={"full_name": client.full_name})
+        flash("Нельзя удалить клиента с абонементами или записями.", "error")
+    else:
+        old = {"full_name": client.full_name, "phone": client.phone}
+        db.session.delete(client)
+        db.session.commit()
+        _audit("delete", "client", client_id, old_values=old)
+        flash("Клиент удалён.", "success")
+    return redirect(url_for("web.clients"))
