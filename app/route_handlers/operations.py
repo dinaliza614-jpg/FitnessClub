@@ -4,7 +4,7 @@ from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user
 from app import db
 from app.models import Attendance, Booking, Client, Employee, Subscription, Trainer, Training
-from app.modules.attendance import mark_attendance
+from app.modules.attendance import mark_attendance, visit_counter_delta
 from app.modules.bookings import validate_booking
 from app.modules.queries import training_query
 from app.routes import bp, _audit, _csv_response
@@ -97,19 +97,18 @@ def bookings():
         try:
             client = db.get_or_404(Client, int(request.form["client_id"]))
             subscription = db.get_or_404(Subscription, int(request.form["subscription_id"]))
-            training = db.get_or_404(Training, int(request.form["training_id"]))
-            if subscription.client_id != client.id or subscription.status != "active":
-                raise ValueError("Выберите действующий абонемент выбранного клиента.")
-            if not (subscription.start_date <= training.training_date <= subscription.end_date):
-                raise ValueError("Дата тренировки не входит в срок абонемента.")
-            if subscription.visit_limit is not None and subscription.visits_used >= subscription.visit_limit:
-                raise ValueError("Лимит посещений абонемента исчерпан.")
+            # Lock the training row on databases that support SELECT FOR UPDATE.
+            # This serializes capacity checks for concurrent PostgreSQL requests.
+            training = Training.query.filter_by(
+                id=int(request.form["training_id"])
+            ).with_for_update().one_or_none()
+            if training is None:
+                raise ValueError("Тренировка не найдена.")
             existing = Booking.query.filter_by(client_id=client.id, training_id=training.id).first()
             if existing and existing.status != "cancelled":
                 raise ValueError("Клиент уже записан на эту тренировку.")
             occupied = Booking.query.filter_by(training_id=training.id, status="active").count()
-            if occupied >= training.capacity:
-                raise ValueError("Свободных мест нет.")
+            validate_booking(client, subscription, training, occupied)
             if existing:
                 existing.subscription_id, existing.status = subscription.id, "active"
                 booking = existing
@@ -149,8 +148,6 @@ def attendance():
         try:
             booking = db.get_or_404(Booking, int(request.form["booking_id"]))
             status = request.form["status"]
-            if status not in {"present", "absent", "late"}:
-                raise ValueError("Выберите корректный статус посещения.")
             if booking.status == "cancelled":
                 raise ValueError("Нельзя отметить посещение отменённой записи.")
             employee = db.session.get(Employee, current_user.id)
@@ -159,14 +156,12 @@ def attendance():
                 booking.attendance.status = status
             else:
                 db.session.add(Attendance(booking_id=booking.id, status=status, recorded_by=employee.id))
-            was_counted, is_counted = previous_status in {"present", "late"}, status in {"present", "late"}
-            if is_counted and not was_counted:
-                if booking.subscription.visit_limit is not None and booking.subscription.visits_used >= booking.subscription.visit_limit:
+            delta = visit_counter_delta(previous_status, status)
+            if delta > 0 and booking.subscription.visit_limit is not None:
+                if booking.subscription.visits_used >= booking.subscription.visit_limit:
                     raise ValueError("Лимит посещений абонемента исчерпан.")
-                booking.subscription.visits_used += 1
-            elif was_counted and not is_counted:
-                booking.subscription.visits_used = max(0, booking.subscription.visits_used - 1)
-            booking.status = "attended" if is_counted else "missed"
+            booking.subscription.visits_used = max(0, booking.subscription.visits_used + delta)
+            mark_attendance(booking, status)
             db.session.commit()
             _audit("mark_attendance", "booking", booking.id,
                    old_values={"attendance": previous_status}, new_values={"attendance": status})
