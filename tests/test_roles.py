@@ -30,3 +30,51 @@ def test_trainer_can_open_attendance_but_cannot_manage_clients(client, app):
 
 def test_only_main_admin_can_open_staff_management(client):
     assert client.get("/staff").status_code == 200
+
+
+def test_public_registration_creates_visitor_and_logs_user_outside_staff_area(client, app):
+    client.get("/logout")
+    response = client.post(
+        "/register",
+        data={
+            "username": "new-visitor",
+            "password": "visitor-secret",
+            "confirm_password": "visitor-secret",
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/trainings")
+    assert client.get("/trainings").status_code == 200
+    assert client.get("/clients").status_code == 403
+    with app.app_context():
+        employee = Employee.query.filter_by(username="new-visitor").one()
+        assert employee.role == "visitor"
+
+
+def test_registration_rejects_short_password_and_duplicate_username(client, app):
+    client.get("/logout")
+    short_password = client.post(
+        "/register",
+        data={"username": "short-user", "password": "123", "confirm_password": "123"},
+    )
+    assert "не менее 8".encode() in short_password.data
+    duplicate = client.post(
+        "/register",
+        data={"username": "fixture-admin", "password": "valid-pass-123", "confirm_password": "valid-pass-123"},
+    )
+    assert "уже существует".encode() in duplicate.data
+
+
+def test_admin_cannot_manage_staff_and_visitor_cannot_post_schedule(client, app):
+    with app.app_context():
+        db.session.add_all([
+            Employee(username="ordinary-admin", password_hash=generate_password_hash("admin-pass-123"), role="admin"),
+            Employee(username="ordinary-visitor", password_hash=generate_password_hash("visitor-pass-123"), role="visitor"),
+        ])
+        db.session.commit()
+    login_as(client, "ordinary-admin", "admin-pass-123")
+    assert client.get("/staff").status_code == 403
+    login_as(client, "ordinary-visitor", "visitor-pass-123")
+    assert client.get("/trainings").status_code == 200
+    assert client.post("/trainings", data={}).status_code == 403
