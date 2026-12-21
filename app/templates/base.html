@@ -49,4 +49,16 @@
 {% else %}
 <main class="auth-page">{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}{% block auth_content %}{% endblock %}</main>
 {% endif %}
+<script>
+document.addEventListener("click", function (event) {
+  const toggle = event.target.closest(".password-toggle");
+  if (!toggle) return;
+  const input = toggle.parentElement.querySelector("input");
+  const show = input.type === "password";
+  input.type = show ? "text" : "password";
+  toggle.setAttribute("aria-label", show ? "Скрыть пароль" : "Показать пароль");
+  toggle.setAttribute("aria-pressed", String(show));
+  toggle.classList.toggle("is-visible", show);
+});
+</script>
 </body></html>
