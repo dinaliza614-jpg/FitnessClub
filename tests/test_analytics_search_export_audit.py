@@ -85,4 +85,4 @@ def test_client_operation_is_written_to_persistent_action_log(client, app):
         assert entry is not None
         assert entry.entity_id is not None
         assert "Проверка Журнала" in entry.new_values
-        assert entry.actor == "Локальный пользователь"
+        assert entry.actor == "fixture-admin"
