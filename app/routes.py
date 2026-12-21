@@ -28,7 +28,7 @@ ROLE_LABELS = {
 
 @bp.before_app_request
 def enforce_roles():
-    if request.endpoint in {"web.login", "static"}:
+    if request.endpoint in {"web.login", "web.register", "static"}:
         return None
     if request.endpoint is None:
         return None
@@ -73,6 +73,37 @@ def login():
             return redirect(url_for(destination))
         flash("Неверный логин или пароль.", "error")
     return render_template("login.html")
+
+
+@bp.route("/register", methods=["GET", "POST"])
+def register():
+    if current_user.is_authenticated:
+        return redirect(url_for("web.trainings" if current_user.role in {"trainer", "visitor"} else "web.dashboard"))
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        confirm = request.form.get("confirm_password", "")
+        if len(username) < 3 or len(username) > 80:
+            flash("Логин должен содержать от 3 до 80 символов.", "error")
+        elif len(password) < 8:
+            flash("Пароль должен содержать не менее 8 символов.", "error")
+        elif password != confirm:
+            flash("Пароли не совпадают.", "error")
+        elif Employee.query.filter_by(username=username).first():
+            flash("Пользователь с таким логином уже существует.", "error")
+        else:
+            employee = Employee(
+                username=username,
+                password_hash=generate_password_hash(password),
+                role="visitor",
+            )
+            db.session.add(employee)
+            db.session.commit()
+            _audit("register", "employee", employee.id, new_values={"username": username, "role": "visitor"})
+            login_user(employee)
+            flash("Регистрация завершена. Добро пожаловать!", "success")
+            return redirect(url_for("web.trainings"))
+    return render_template("register.html")
 
 
 @bp.get("/logout")
