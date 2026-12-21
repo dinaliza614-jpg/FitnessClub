@@ -30,7 +30,7 @@ ROLE_ENDPOINTS = {
     "admin": {
         "web.dashboard", "web.clients", "web.edit_client", "web.delete_client",
         "web.trainers", "web.edit_trainer", "web.delete_trainer",
-        "web.subscriptions", "web.freeze_subscription", "web.dashboard", "web.trainings", "web.export_trainings",
+        "web.subscriptions", "web.freeze_subscription", "web.trainings", "web.export_trainings",
         "web.bookings", "web.cancel_booking", "web.attendance",
         "web.analytics", "web.export_analytics", "web.logs", "web.logout",
     },
