@@ -24,6 +24,7 @@ from project_bootstrap import project_python
 
 
 def main():
+    port = os.getenv("FITNESSCLUB_PORT", "5001")
     app = create_app()
     seed_demo_accounts(app)
 
@@ -35,10 +36,10 @@ def main():
         "--debug",
         "--no-reload",
         "--host", "127.0.0.1",
-        "--port", "5000",
+        "--port", port,
     ]
     print("\nПроверка завершена: демонстрационные аккаунты подготовлены.", flush=True)
-    print("Сайт: http://127.0.0.1:5000", flush=True)
+    print(f"Сайт: http://127.0.0.1:{port}", flush=True)
     print("Для остановки нажмите Stop в PyCharm.\n", flush=True)
     subprocess.call(command, cwd=PROJECT_ROOT)
 
