@@ -2,18 +2,23 @@
 Тестовые учётные записи FitnessClub.
 
 Можно запустить этот файл отдельно кнопкой Run.
-Файл run_app.py также автоматически создаёт/обновляет эти аккаунты перед запуском сайта.
+run_app.py также автоматически создаёт/обновляет эти аккаунты перед запуском сайта.
 """
 
 import os
-os.environ["DATABASE_URL"] = "sqlite:///fitness_club.db"
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+DATABASE_DIR = PROJECT_ROOT / "instance"
+DATABASE_DIR.mkdir(exist_ok=True)
+DATABASE_FILE = DATABASE_DIR / "fitness_club.db"
+os.environ["DATABASE_URL"] = f"sqlite:///{DATABASE_FILE.as_posix()}"
 
 from project_bootstrap import ensure_project_environment
 
 ensure_project_environment()
 
-from pathlib import Path
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import create_app, db
 from app.models import Employee
@@ -34,10 +39,11 @@ def seed_demo_accounts(app):
     """Create or refresh demo users in the exact database used by this app."""
     with app.app_context():
         db.create_all()
-        database = db.engine.url.database
-        if database and database != ":memory:":
-            database = str(Path(database).resolve())
-        print(f"База данных приложения: {database or db.engine.url}", flush=True)
+        print(f"База данных приложения: {DATABASE_FILE.resolve()}", flush=True)
+
+        usernames = [item["username"].strip() for item in DEMO_ACCOUNTS]
+        if len(usernames) != len(set(usernames)):
+            raise ValueError("В DEMO_ACCOUNTS обнаружены повторяющиеся логины.")
 
         for account in DEMO_ACCOUNTS:
             username = account["username"].strip()
@@ -63,17 +69,25 @@ def seed_demo_accounts(app):
                 user.is_active = True
                 print(f"{action}: {username} | роль: {account['role']}", flush=True)
             db.session.commit()
+
+            # Проверяем фактические данные, записанные в ту же БД.
+            for account in DEMO_ACCOUNTS:
+                user = Employee.query.filter_by(username=account["username"].strip()).one()
+                if not user.is_active or user.role != account["role"]:
+                    raise RuntimeError(f"Не удалось подтвердить роль/активность {user.username}.")
+                if not check_password_hash(user.password_hash, account["password"]):
+                    raise RuntimeError(f"Не удалось подтвердить пароль аккаунта {user.username}.")
         except Exception:
             db.session.rollback()
             raise
 
-        print("Тестовые аккаунты готовы. Общий пароль: Demo12345", flush=True)
+        print("Проверка пройдена: все четыре аккаунта активны, роли и пароли совпадают.", flush=True)
 
 
 def main():
     app = create_app()
     seed_demo_accounts(app)
-    print("Готово. Теперь запустите run_app.py.", flush=True)
+    print("Готово. Запустите run_app.py для запуска сайта.", flush=True)
 
 
 if __name__ == "__main__":
