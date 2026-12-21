@@ -368,7 +368,7 @@ def export_analytics():
         ["Статус посещения", "Количество"],
         *report["status_rows"],
     ]
-    response = _csv_response("fitnessclub_analytics.csv", ["Аналитический отчёт"], rows)
+    response = _csv_response("fitnessclub_analytics.csv", ["Показатель", "Значение"], rows)
     _audit("export", "analytics", new_values={"date_from": date_from, "date_to": date_to})
     return response
 
