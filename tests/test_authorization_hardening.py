@@ -38,3 +38,14 @@ def test_disabled_employee_cannot_login(client, app):
     }, follow_redirects=True)
     assert "Неверный логин или пароль".encode() in response.data
     assert client.get("/trainings").status_code == 302
+
+
+def test_user_is_logged_out_after_account_is_disabled(client, app):
+    with app.app_context():
+        employee = Employee.query.filter_by(username="fixture-admin").one()
+        employee.is_active = False
+        db.session.commit()
+
+    response = client.get("/clients", follow_redirects=False)
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/login")
