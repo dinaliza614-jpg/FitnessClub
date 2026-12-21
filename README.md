@@ -128,7 +128,7 @@ python -m pytest -v
 - `app/static/style.css` — стили.
 - `init_db.py` — создание таблиц.
 - `tests/` — автоматизированные тесты.
-- `docs/data_model.md` — описание модели данных.
+- `docs/data_model.md` — описание модели данных.\n- `docs/refactoring_notes.md` — найденные проблемы и выполненный рефакторинг.
 
 ## Ограничения текущей учебной версии
 
