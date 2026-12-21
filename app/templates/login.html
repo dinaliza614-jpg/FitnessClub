@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Вход — FitnessClub{% endblock %}{% block auth_content %}
+<section class="auth-card">
+<div class="auth-brand"><span class="brand-mark">F</span> fitness<span class="brand-light">club</span></div>
+<p class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ ФИТНЕС-КЛУБОМ</p><h1>С возвращением</h1><p>Войдите под своей учётной записью, чтобы продолжить.</p>
+<form method="post"><label>Логин<input name="username" autocomplete="username" required autofocus placeholder="Введите логин"></label><label>Пароль<input type="password" name="password" autocomplete="current-password" required placeholder="Введите пароль"></label><button type="submit">Войти в систему →</button></form>
+<div class="auth-foot">Доступ предоставляется в соответствии с назначенной ролью.</div></section>{% endblock %}
