@@ -14,28 +14,28 @@
   <nav class="main-nav" aria-label="Основная навигация">
     {% if current_user.role in ['main_admin','admin'] %}
     <section class="nav-group"><div class="nav-caption">ОБЩЕЕ</div>
-      <a href="{{ url_for('web.dashboard') }}">▦ <span>Обзор</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.dashboard' %}active{% endif %}" href="{{ url_for('web.dashboard') }}">▦ <span>Обзор</span></a>
     </section>
     <section class="nav-group"><div class="nav-caption">УПРАВЛЕНИЕ КЛУБОМ</div>
-      <a href="{{ url_for('web.clients') }}">♙ <span>Клиенты</span></a>
-      <a href="{{ url_for('web.trainers') }}">♧ <span>Тренеры</span></a>
-      <a href="{{ url_for('web.subscriptions') }}">▤ <span>Абонементы</span></a>
-      <a href="{{ url_for('web.bookings') }}">▣ <span>Записи</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.clients' %}active{% endif %}" href="{{ url_for('web.clients') }}">♙ <span>Клиенты</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.trainers' %}active{% endif %}" href="{{ url_for('web.trainers') }}">♧ <span>Тренеры</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.subscriptions' %}active{% endif %}" href="{{ url_for('web.subscriptions') }}">▤ <span>Абонементы</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.bookings' %}active{% endif %}" href="{{ url_for('web.bookings') }}">▣ <span>Записи</span></a>
     </section>
     {% endif %}
     <section class="nav-group"><div class="nav-caption">ТРЕНИРОВКИ</div>
-      <a href="{{ url_for('web.trainings') }}">◷ <span>Расписание</span></a>
-      {% if current_user.role in ['main_admin','admin','trainer'] %}<a href="{{ url_for('web.attendance') }}">✓ <span>Посещения</span></a>{% endif %}
+      <a class="nav-link {% if request.endpoint == 'web.trainings' %}active{% endif %}" href="{{ url_for('web.trainings') }}">◷ <span>Расписание</span></a>
+      {% if current_user.role in ['main_admin','admin','trainer'] %}<a class="nav-link {% if request.endpoint == 'web.attendance' %}active{% endif %}" href="{{ url_for('web.attendance') }}">✓ <span>Посещения</span></a>{% endif %}
     </section>
     {% if current_user.role in ['main_admin','admin','trainer'] %}
     <section class="nav-group"><div class="nav-caption">АНАЛИТИКА</div>
-      <a href="{{ url_for('web.analytics') }}">⌁ <span>Аналитика</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.analytics' %}active{% endif %}" href="{{ url_for('web.analytics') }}">⌁ <span>Аналитика</span></a>
     </section>
     {% endif %}
     {% if current_user.role in ['main_admin','admin'] %}
     <section class="nav-group"><div class="nav-caption">СИСТЕМА</div>
-      <a href="{{ url_for('web.logs') }}">≡ <span>Журнал действий</span></a>
-      {% if current_user.role == 'main_admin' %}<a href="{{ url_for('web.staff') }}">⚙ <span>Пользователи и роли</span></a>{% endif %}
+      <a class="nav-link {% if request.endpoint == 'web.logs' %}active{% endif %}" href="{{ url_for('web.logs') }}">≡ <span>Журнал действий</span></a>
+      {% if current_user.role == 'main_admin' %}<a class="nav-link {% if request.endpoint == 'web.staff' %}active{% endif %}" href="{{ url_for('web.staff') }}">⚙ <span>Пользователи и роли</span></a>{% endif %}
     </section>
     {% endif %}
   </nav>
