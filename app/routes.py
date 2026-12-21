@@ -9,12 +9,12 @@ from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 
 from app import db
-from app import clients as client_service
-from app import trainers as trainer_service
-from app.analytics import build_analytics
-from app.audit import record_action
+from app.modules import clients as client_service
+from app.modules import trainers as trainer_service
+from app.modules.analytics import build_analytics
+from app.modules.audit import record_action
 from app.models import ActionLog, Attendance, Booking, Client, Employee, Subscription, Trainer, Training
-from app.queries import training_query
+from app.modules.queries import training_query
 
 bp = Blueprint("web", __name__)
 
