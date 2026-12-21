@@ -8,8 +8,8 @@
   <p>Создайте аккаунт посетителя, чтобы просматривать расписание тренировок.</p>
   <form method="post" class="auth-form">
     <label>Логин<input name="username" autocomplete="username" required minlength="3" maxlength="80" placeholder="Не менее 3 символов"></label>
-    <label>Пароль<input type="password" name="password" autocomplete="new-password" required minlength="8" placeholder="Не менее 8 символов"></label>
-    <label>Повторите пароль<input type="password" name="confirm_password" autocomplete="new-password" required minlength="8" placeholder="Введите пароль ещё раз"></label>
+    <label>Пароль<div class="password-field"><input type="password" name="password" autocomplete="new-password" required minlength="8" placeholder="Не менее 8 символов"><button class="password-toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+    <label>Повторите пароль<div class="password-field"><input type="password" name="confirm_password" autocomplete="new-password" required minlength="8" placeholder="Введите пароль ещё раз"><button class="password-toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
     <button type="submit">Создать аккаунт <span aria-hidden="true">→</span></button>
   </form>
   <div class="auth-switch">Уже есть аккаунт? <a href="{{ url_for('web.login') }}">Войти</a></div>
