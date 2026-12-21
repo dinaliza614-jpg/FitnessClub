@@ -14,10 +14,6 @@ DATABASE_DIR.mkdir(exist_ok=True)
 DATABASE_FILE = DATABASE_DIR / "fitness_club.db"
 os.environ["DATABASE_URL"] = f"sqlite:///{DATABASE_FILE.as_posix()}"
 
-from project_bootstrap import ensure_project_environment
-
-ensure_project_environment()
-
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import create_app, db
@@ -85,6 +81,9 @@ def seed_demo_accounts(app):
 
 
 def main():
+    from project_bootstrap import ensure_project_environment
+
+    ensure_project_environment()
     app = create_app()
     seed_demo_accounts(app)
     print("Готово. Запустите run_app.py для запуска сайта.", flush=True)
