@@ -162,7 +162,8 @@ def update_staff_role(employee_id):
 
 
 def _audit(action, entity_type, entity_id=None, result="success", old_values=None, new_values=None):
-    record_action(action, entity_type, entity_id, result, old_values, new_values)
+    actor = current_user.username if current_user.is_authenticated else "Гость"
+    record_action(action, entity_type, entity_id, result, old_values, new_values, actor=actor)
     db.session.commit()
 
 
