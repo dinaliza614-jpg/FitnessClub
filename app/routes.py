@@ -1,7 +1,10 @@
 from datetime import date, time
 from flask import Blueprint, flash, redirect, render_template, request, url_for
+from sqlalchemy.exc import IntegrityError
 
 from app import db
+from app import clients as client_service
+from app import trainers as trainer_service
 from app.models import Attendance, Booking, Client, Employee, Subscription, Trainer, Training
 
 bp = Blueprint("web", __name__)
@@ -22,19 +25,44 @@ def dashboard():
 @bp.route("/clients", methods=["GET", "POST"])
 def clients():
     if request.method == "POST":
-        full_name = request.form.get("full_name", "").strip()
-        phone = request.form.get("phone", "").strip()
-        email = request.form.get("email", "").strip() or None
-        if not full_name or not phone:
-            flash("Заполните ФИО и телефон.", "error")
-        elif Client.query.filter_by(phone=phone).first():
-            flash("Клиент с таким телефоном уже существует.", "error")
-        else:
-            db.session.add(Client(full_name=full_name, phone=phone, email=email))
-            db.session.commit()
+        try:
+            client_service.create_client(
+                request.form.get("full_name"),
+                request.form.get("phone"),
+                request.form.get("email"),
+            )
             flash("Клиент добавлен.", "success")
             return redirect(url_for("web.clients"))
-    return render_template("clients.html", clients=Client.query.order_by(Client.id.desc()).all())
+        except ValueError as error:
+            db.session.rollback()
+            flash(str(error), "error")
+        except IntegrityError:
+            db.session.rollback()
+            flash("Клиент с такими контактными данными уже существует.", "error")
+    query = request.args.get("q", "")
+    return render_template("clients.html", clients=client_service.search_clients(query), query=query)
+
+
+@bp.route("/clients/<int:client_id>/edit", methods=["GET", "POST"])
+def edit_client(client_id):
+    client = db.get_or_404(Client, client_id)
+    if request.method == "POST":
+        try:
+            client_service.update_client(
+                client,
+                request.form.get("full_name"),
+                request.form.get("phone"),
+                request.form.get("email"),
+            )
+            flash("Данные клиента обновлены.", "success")
+            return redirect(url_for("web.clients"))
+        except ValueError as error:
+            db.session.rollback()
+            flash(str(error), "error")
+        except IntegrityError:
+            db.session.rollback()
+            flash("Клиент с такими контактными данными уже существует.", "error")
+    return render_template("edit_client.html", client=client)
 
 
 @bp.post("/clients/<int:client_id>/delete")
@@ -52,16 +80,36 @@ def delete_client(client_id):
 @bp.route("/trainers", methods=["GET", "POST"])
 def trainers():
     if request.method == "POST":
-        full_name = request.form.get("full_name", "").strip()
-        specialization = request.form.get("specialization", "").strip() or None
-        if not full_name:
-            flash("Укажите ФИО тренера.", "error")
-        else:
-            db.session.add(Trainer(full_name=full_name, specialization=specialization))
-            db.session.commit()
+        try:
+            trainer_service.create_trainer(
+                request.form.get("full_name"),
+                request.form.get("specialization"),
+            )
             flash("Тренер добавлен.", "success")
             return redirect(url_for("web.trainers"))
-    return render_template("trainers.html", trainers=Trainer.query.order_by(Trainer.id.desc()).all())
+        except ValueError as error:
+            db.session.rollback()
+            flash(str(error), "error")
+    query = request.args.get("q", "")
+    return render_template("trainers.html", trainers=trainer_service.search_trainers(query), query=query)
+
+
+@bp.route("/trainers/<int:trainer_id>/edit", methods=["GET", "POST"])
+def edit_trainer(trainer_id):
+    trainer = db.get_or_404(Trainer, trainer_id)
+    if request.method == "POST":
+        try:
+            trainer_service.update_trainer(
+                trainer,
+                request.form.get("full_name"),
+                request.form.get("specialization"),
+            )
+            flash("Данные тренера обновлены.", "success")
+            return redirect(url_for("web.trainers"))
+        except ValueError as error:
+            db.session.rollback()
+            flash(str(error), "error")
+    return render_template("edit_trainer.html", trainer=trainer)
 
 
 @bp.post("/trainers/<int:trainer_id>/delete")
@@ -146,12 +194,18 @@ def bookings():
                 raise ValueError("Дата тренировки не входит в срок абонемента.")
             if subscription.visit_limit is not None and subscription.visits_used >= subscription.visit_limit:
                 raise ValueError("Лимит посещений абонемента исчерпан.")
-            if Booking.query.filter_by(client_id=client.id, training_id=training.id).first():
+            existing_booking = Booking.query.filter_by(client_id=client.id, training_id=training.id).first()
+            if existing_booking and existing_booking.status != "cancelled":
                 raise ValueError("Клиент уже записан на эту тренировку.")
             occupied = Booking.query.filter_by(training_id=training.id, status="active").count()
             if occupied >= training.capacity:
                 raise ValueError("Свободных мест нет.")
-            db.session.add(Booking(client_id=client.id, subscription_id=subscription.id, training_id=training.id))
+            if existing_booking:
+                existing_booking.subscription_id = subscription.id
+                existing_booking.status = "active"
+                existing_booking.attendance = None
+            else:
+                db.session.add(Booking(client_id=client.id, subscription_id=subscription.id, training_id=training.id))
             db.session.commit()
             flash("Клиент записан на тренировку.", "success")
             return redirect(url_for("web.bookings"))
@@ -182,7 +236,9 @@ def attendance():
             booking = db.get_or_404(Booking, int(request.form["booking_id"]))
             status = request.form["status"]
             if status not in {"present", "absent", "late"}:
-                raise ValueError
+                raise ValueError("Выберите корректный статус посещения.")
+            if booking.status == "cancelled":
+                raise ValueError("Нельзя отметить посещение отменённой записи.")
             employee = Employee.query.filter_by(username="local-admin").first()
             if employee is None:
                 employee = Employee(username="local-admin", password_hash="local-development")
