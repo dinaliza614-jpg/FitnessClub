@@ -1,5 +1,6 @@
-# GitHub Linguist: показывать реальные языки интерфейса и приложения.
-*.html linguist-language=HTML linguist-detectable=true
-*.css linguist-language=CSS linguist-detectable=true
-*.js linguist-language=JavaScript linguist-detectable=true
+# Keep the two primary implementation languages visible in GitHub statistics.
 *.py linguist-language=Python linguist-detectable=true
+*.html linguist-language=HTML linguist-detectable=true
+# Styles are part of the interface but are excluded from the two-language summary.
+*.css linguist-vendored=true
+*.js linguist-vendored=true
