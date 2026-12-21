@@ -48,6 +48,9 @@ def enforce_roles():
         return None
     if not current_user.is_authenticated:
         return redirect(url_for("web.login", next=request.path))
+    if not current_user.is_active:
+        logout_user()
+        return redirect(url_for("web.login"))
     if current_user.role == "main_admin":
         return None
     if endpoint not in ROLE_ENDPOINTS.get(current_user.role, set()):
