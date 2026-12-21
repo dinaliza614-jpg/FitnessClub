@@ -10,7 +10,7 @@
 <body class="app-shell">
 {% if current_user.is_authenticated %}
 <aside class="sidebar">
-  <a class="brand" href="{{ url_for('web.dashboard') }}"><span class="brand-mark">F</span><span>fitness<span class="brand-light">club</span><small>MANAGEMENT SYSTEM</small></span></a>
+  <a class="brand" href="{{ url_for('web.trainings' if current_user.role in ['trainer', 'visitor'] else 'web.dashboard') }}"><span class="brand-mark">F</span><span>fitness<span class="brand-light">club</span><small>MANAGEMENT SYSTEM</small></span></a>
   <nav class="main-nav" aria-label="Основная навигация">
     {% if current_user.role in ['main_admin','admin'] %}
     <section class="nav-group"><div class="nav-caption">ОБЩЕЕ</div>
