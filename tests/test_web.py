@@ -129,3 +129,58 @@ def test_client_data_survives_application_restart(tmp_path):
     with second_app.app_context():
         db.session.remove()
         db.drop_all()
+
+
+def test_attendance_updates_subscription_counter_only_once(client, app):
+    with app.app_context():
+        customer = Client(full_name="Учёт Посещений", phone="+79990000003")
+        coach = Trainer(full_name="Тренер Учёта")
+        db.session.add_all([customer, coach])
+        db.session.flush()
+        subscription = Subscription(
+            client_id=customer.id, plan_name="5 занятий",
+            start_date=date(2026, 1, 1), end_date=date(2027, 1, 1),
+            status="active", visit_limit=5, visits_used=0,
+        )
+        training = Training(
+            trainer_id=coach.id, title="Силовая",
+            training_date=date(2026, 12, 22), start_time=time(11, 0),
+            duration_minutes=45, capacity=8,
+        )
+        db.session.add_all([subscription, training])
+        db.session.flush()
+        booking = Booking(client_id=customer.id, subscription_id=subscription.id, training_id=training.id)
+        db.session.add(booking)
+        db.session.commit()
+        booking_id, subscription_id = booking.id, subscription.id
+
+    client.post("/attendance", data={"booking_id": booking_id, "status": "present"})
+    client.post("/attendance", data={"booking_id": booking_id, "status": "present"})
+    with app.app_context():
+        assert db.session.get(Subscription, subscription_id).visits_used == 1
+
+    client.post("/attendance", data={"booking_id": booking_id, "status": "absent"})
+    with app.app_context():
+        assert db.session.get(Subscription, subscription_id).visits_used == 0
+
+
+def test_missing_client_returns_404_and_related_client_cannot_be_deleted(client, app):
+    assert client.get("/clients/99999/edit").status_code == 404
+
+    with app.app_context():
+        customer = Client(full_name="Связанный Клиент", phone="+79990000004")
+        db.session.add(customer)
+        db.session.flush()
+        subscription = Subscription(
+            client_id=customer.id, plan_name="Месячный",
+            start_date=date(2026, 1, 1), end_date=date(2027, 1, 1),
+            status="active", visit_limit=None, visits_used=0,
+        )
+        db.session.add(subscription)
+        db.session.commit()
+        customer_id = customer.id
+
+    response = client.post(f"/clients/{customer_id}/delete", follow_redirects=True)
+    assert "Нельзя удалить клиента".encode() in response.data
+    with app.app_context():
+        assert db.session.get(Client, customer_id) is not None
