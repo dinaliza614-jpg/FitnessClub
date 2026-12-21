@@ -203,7 +203,6 @@ def bookings():
             if existing_booking:
                 existing_booking.subscription_id = subscription.id
                 existing_booking.status = "active"
-                existing_booking.attendance = None
             else:
                 db.session.add(Booking(client_id=client.id, subscription_id=subscription.id, training_id=training.id))
             db.session.commit()
