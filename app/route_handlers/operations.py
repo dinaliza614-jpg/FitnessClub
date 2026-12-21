@@ -6,6 +6,7 @@ from app import db
 from app.models import Attendance, Booking, Client, Employee, Subscription, Trainer, Training
 from app.modules.attendance import mark_attendance, visit_counter_delta
 from app.modules.bookings import validate_booking
+from app.modules.freezes import create_subscription_freeze
 from app.modules.queries import training_query
 from app.routes import bp, _audit, _csv_response
 
@@ -38,6 +39,26 @@ def subscriptions():
     return render_template("subscriptions.html",
         subscriptions=Subscription.query.order_by(Subscription.id.desc()).all(),
         clients=Client.query.order_by(Client.full_name).all())
+
+
+@bp.post("/subscriptions/<int:subscription_id>/freeze")
+def freeze_subscription(subscription_id):
+    subscription = db.get_or_404(Subscription, subscription_id)
+    try:
+        freeze_start = date.fromisoformat(request.form["start_date"])
+        freeze_end = date.fromisoformat(request.form["end_date"])
+        freeze = create_subscription_freeze(subscription, freeze_start, freeze_end)
+        _audit("freeze", "subscription", subscription.id, new_values={
+            "freeze_id": freeze.id,
+            "start_date": freeze_start,
+            "end_date": freeze_end,
+            "extended_end_date": subscription.end_date,
+        })
+        flash("Заморозка оформлена, срок абонемента продлён.", "success")
+    except (ValueError, KeyError) as error:
+        db.session.rollback()
+        flash(str(error) or "Проверьте даты заморозки.", "error")
+    return redirect(url_for("web.subscriptions"))
 
 
 @bp.route("/trainings", methods=["GET", "POST"])
