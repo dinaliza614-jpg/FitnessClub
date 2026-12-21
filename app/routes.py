@@ -60,7 +60,8 @@ def enforce_roles():
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("web.dashboard"))
+        destination = "web.trainings" if current_user.role in {"trainer", "visitor"} else "web.dashboard"
+        return redirect(url_for(destination))
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
@@ -68,7 +69,8 @@ def login():
         if employee and check_password_hash(employee.password_hash, password):
             login_user(employee)
             _audit("login", "employee", employee.id, new_values={"username": employee.username})
-            return redirect(url_for("web.dashboard"))
+            destination = "web.trainings" if employee.role in {"trainer", "visitor"} else "web.dashboard"
+            return redirect(url_for(destination))
         flash("Неверный логин или пароль.", "error")
     return render_template("login.html")
 
