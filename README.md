@@ -11,7 +11,8 @@
 - Python
 - Flask
 - SQLAlchemy
-- PostgreSQL
+- SQLite для локального запуска
+- PostgreSQL при отдельной настройке сервера
 - Psycopg 3 (драйвер PostgreSQL)
 - Flask-Login для авторизации сотрудников
 - pytest для тестирования
@@ -28,20 +29,61 @@
 - app/attendance.py — учёт посещений.
 - docs/data_model.md — описание модели данных и бизнес-правил.
 - tests/ — автоматические тесты pytest.
+- init_db.py — создание базы данных и таблиц.
 
-## Подготовка окружения
+## Локальная настройка
 
-1. Создать виртуальное окружение: python -m venv .venv.
-2. Активировать его.
-3. Установить зависимости: pip install -r requirements.txt.
-4. Создать базу PostgreSQL fitness_club.
-5. Указать переменную окружения DATABASE_URL для подключения.
+### 1. Создать виртуальное окружение
 
-Пример строки подключения: postgresql+psycopg://postgres:password@localhost:5432/fitness_club
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+### 2. Установить зависимости
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+### 3. Создать базу данных
+
+По умолчанию используется SQLite. Отдельно устанавливать или запускать сервер базы данных не требуется.
+
+Выполнить:
+
+```powershell
+python init_db.py
+```
+
+Команда создаст файл базы данных в каталоге instance и таблицы, описанные в app/models.py.
+
+Ожидаемое сообщение:
+
+```text
+База данных и таблицы успешно созданы.
+```
+
+Повторный запуск команды не удаляет существующие данные: db.create_all() создаёт только отсутствующие таблицы.
+
+### 4. Настройка PostgreSQL (необязательно)
+
+Если требуется PostgreSQL, сначала создайте базу данных fitness_club на установленном сервере PostgreSQL, затем задайте переменную окружения DATABASE_URL.
+
+Пример для PowerShell:
+
+```powershell
+$env:DATABASE_URL = "postgresql+psycopg://postgres:password@localhost:5432/fitness_club"
+python init_db.py
+```
 
 ## Запуск тестов
 
+```powershell
 pytest
+```
 
 ## Правило MVP для абонементов
 
