@@ -48,7 +48,8 @@ def enforce_roles():
         return None
     if not current_user.is_authenticated:
         return redirect(url_for("web.login", next=request.path))
-    if not current_user.is_active:
+    account_is_active = db.session.query(Employee.is_active).filter_by(id=current_user.id).scalar()
+    if not account_is_active:
         logout_user()
         return redirect(url_for("web.login"))
     if current_user.role == "main_admin":
