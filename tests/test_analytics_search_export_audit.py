@@ -39,9 +39,11 @@ def test_training_search_combines_filters_and_sorting(client, app):
         f"&date_to={(date.today() + timedelta(days=1)).isoformat()}&capacity_min=8&sort=date_desc"
     )
     assert response.status_code == 200
-    assert b"Йога продвинутая" in response.data
-    assert response.data.find(b"Йога продвинутая") < response.data.find(b"Йога для начинающих")
-    assert b"Найдено: 2" in response.data
+    advanced = "Йога продвинутая".encode("utf-8")
+    beginner = "Йога для начинающих".encode("utf-8")
+    assert advanced in response.data
+    assert response.data.find(advanced) < response.data.find(beginner)
+    assert "Найдено: 2".encode("utf-8") in response.data
 
 
 def test_training_filter_empty_result_and_reset(client):
