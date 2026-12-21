@@ -7,7 +7,7 @@
 """
 
 import os
-os.environ.pop("DATABASE_URL", None)
+os.environ["DATABASE_URL"] = "sqlite:///fitness_club.db"
 
 from project_bootstrap import ensure_project_environment
 
