@@ -68,3 +68,12 @@
 .status-inactive{background:#f1f3f6;color:#788397}
 .inline-status-form button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:700px){.role-form{flex-wrap:wrap}.role-form select{min-width:130px;max-width:100%}}
+
+
+/* Password visibility control */
+.password-field{position:relative;display:flex;align-items:center;width:100%}
+.password-field input{padding-right:46px}
+.password-field .password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:36px;height:34px;padding:0;margin:0;background:transparent;color:#8290a6;display:grid;place-items:center;border-radius:7px}
+.password-field .password-toggle:hover{background:#f0f3fa;color:#4f6fae;transform:translateY(-50%)}
+.password-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.password-toggle.is-visible{color:#4f6fae}
