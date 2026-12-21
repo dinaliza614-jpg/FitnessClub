@@ -1,7 +1,16 @@
 """Единственная точка запуска FitnessClub из PyCharm."""
 
 import os
-os.environ["DATABASE_URL"] = "sqlite:///fitness_club.db"
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+DATABASE_DIR = PROJECT_ROOT / "instance"
+DATABASE_DIR.mkdir(exist_ok=True)
+DATABASE_FILE = DATABASE_DIR / "fitness_club.db"
+
+# Абсолютный путь исключает ситуацию, когда скрипт и Flask CLI открывают
+# разные SQLite-файлы из-за разной текущей рабочей папки.
+os.environ["DATABASE_URL"] = f"sqlite:///{DATABASE_FILE.as_posix()}"
 
 from project_bootstrap import ensure_project_environment
 
@@ -11,12 +20,11 @@ import subprocess
 
 from app import create_app
 from demo_accounts import seed_demo_accounts
-from project_bootstrap import PROJECT_ROOT, project_python
+from project_bootstrap import project_python
 
 
 def main():
     app = create_app()
-    # Аккаунты автоматически синхронизируются с той же БД, что использует сайт.
     seed_demo_accounts(app)
 
     command = [
@@ -25,12 +33,13 @@ def main():
         "--app", "app:create_app",
         "run",
         "--debug",
+        "--no-reload",
         "--host", "127.0.0.1",
         "--port", "5000",
     ]
-    print("\nСайт запущен: http://127.0.0.1:5000", flush=True)
-    print("Аккаунты автоматически подготовлены. Пароль: Demo12345", flush=True)
-    print("Для остановки нажмите Ctrl+C.\n", flush=True)
+    print("\nПроверка завершена: демонстрационные аккаунты подготовлены.", flush=True)
+    print("Сайт: http://127.0.0.1:5000", flush=True)
+    print("Для остановки нажмите Stop в PyCharm.\n", flush=True)
     subprocess.call(command, cwd=PROJECT_ROOT)
 
 
