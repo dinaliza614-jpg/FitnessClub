@@ -1,0 +1,191 @@
+from datetime import date, time
+
+from app import db
+from werkzeug.security import generate_password_hash
+
+from app.models import Booking, Client, Employee, Subscription, Trainer, Training
+
+
+def test_home_page_opens(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Управляйте клубом".encode("utf-8") in response.data
+
+
+def test_client_can_be_created_searched_edited_and_deleted(client, app):
+    response = client.post("/clients", data={
+        "full_name": "Иван Иванов",
+        "phone": "+7 900 123-45-67",
+        "email": "ivan@example.com",
+    }, follow_redirects=True)
+    assert response.status_code == 200
+    assert "Клиент добавлен".encode() in response.data
+
+    with app.app_context():
+        record = Client.query.filter_by(phone="+7 900 123-45-67").one()
+        client_id = record.id
+
+    response = client.get("/clients?q=Иван")
+    assert "Иван Иванов".encode() in response.data
+
+    response = client.post(f"/clients/{client_id}/edit", data={
+        "full_name": "Иван Петров",
+        "phone": "+7 900 123-45-67",
+        "email": "ivan.petrov@example.com",
+    }, follow_redirects=True)
+    assert "Иван Петров".encode() in response.data
+
+    response = client.post(f"/clients/{client_id}/delete", follow_redirects=True)
+    assert "Клиент удалён".encode() in response.data
+    assert client.get("/clients").status_code == 200
+
+
+def test_duplicate_phone_and_invalid_client_data_are_rejected(client, app):
+    payload = {"full_name": "Анна Смирнова", "phone": "1234567890", "email": ""}
+    client.post("/clients", data=payload)
+    duplicate = client.post("/clients", data={**payload, "full_name": "Мария Иванова"}, follow_redirects=True)
+    assert "уже существует".encode() in duplicate.data
+
+    invalid = client.post("/clients", data={"full_name": "A", "phone": "12"}, follow_redirects=True)
+    assert "корректный номер".encode() in invalid.data or "от 2 до 150".encode() in invalid.data
+
+    with app.app_context():
+        assert Client.query.count() == 1
+
+
+def test_trainer_can_be_created_searched_edited_and_deleted(client, app):
+    response = client.post("/trainers", data={
+        "full_name": "Ольга Орлова",
+        "specialization": "Йога",
+    }, follow_redirects=True)
+    assert response.status_code == 200
+
+    with app.app_context():
+        trainer_id = Trainer.query.filter_by(full_name="Ольга Орлова").one().id
+
+    assert "Ольга Орлова".encode() in client.get("/trainers?q=Йога").data
+    updated = client.post(f"/trainers/{trainer_id}/edit", data={
+        "full_name": "Ольга Орлова",
+        "specialization": "Пилатес",
+    }, follow_redirects=True)
+    assert "Пилатес".encode() in updated.data
+
+    deleted = client.post(f"/trainers/{trainer_id}/delete", follow_redirects=True)
+    assert "Тренер удалён".encode() in deleted.data
+
+
+def test_cancelled_booking_can_be_booked_again_without_duplicate(client, app):
+    with app.app_context():
+        customer = Client(full_name="Тест Клиент", phone="+79990000001")
+        coach = Trainer(full_name="Тест Тренер")
+        db.session.add_all([customer, coach])
+        db.session.flush()
+        subscription = Subscription(
+            client_id=customer.id, plan_name="10 занятий",
+            start_date=date(2026, 1, 1), end_date=date(2027, 1, 1),
+            status="active", visit_limit=10, visits_used=0,
+        )
+        training = Training(
+            trainer_id=coach.id, title="Функциональная",
+            training_date=date(2026, 12, 22), start_time=time(10, 0),
+            duration_minutes=60, capacity=5,
+        )
+        db.session.add_all([subscription, training])
+        db.session.commit()
+        customer_id, subscription_id, training_id = customer.id, subscription.id, training.id
+
+    data = {"client_id": customer_id, "subscription_id": subscription_id, "training_id": training_id}
+    client.post("/bookings", data=data)
+    with app.app_context():
+        booking_id = Booking.query.one().id
+    client.post(f"/bookings/{booking_id}/cancel")
+    response = client.post("/bookings", data=data, follow_redirects=True)
+
+    assert "Клиент записан".encode() in response.data
+    with app.app_context():
+        assert Booking.query.count() == 1
+        assert Booking.query.one().status == "active"
+
+
+def test_client_data_survives_application_restart(tmp_path):
+    database_uri = f"sqlite:///{tmp_path / 'persistent.db'}"
+
+    class PersistentConfig:
+        TESTING = True
+        SECRET_KEY = "test-key"
+        SQLALCHEMY_DATABASE_URI = database_uri
+        SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    first_app = __import__("app").create_app(PersistentConfig)
+    with first_app.app_context():
+        db.create_all()
+        db.session.add(Client(full_name="Сохранённый клиент", phone="+79990000002"))
+        db.session.add(Employee(username="restart-admin", password_hash=generate_password_hash("restart-pass"), role="main_admin"))
+        db.session.commit()
+        db.session.remove()
+
+    second_app = __import__("app").create_app(PersistentConfig)
+    second_client = second_app.test_client()
+    second_client.post("/login", data={"username": "restart-admin", "password": "restart-pass"})
+    response = second_client.get("/clients")
+    assert response.status_code == 200
+    assert "Сохранённый клиент".encode() in response.data
+
+    with second_app.app_context():
+        db.session.remove()
+        db.drop_all()
+
+
+def test_attendance_updates_subscription_counter_only_once(client, app):
+    with app.app_context():
+        customer = Client(full_name="Учёт Посещений", phone="+79990000003")
+        coach = Trainer(full_name="Тренер Учёта")
+        db.session.add_all([customer, coach])
+        db.session.flush()
+        subscription = Subscription(
+            client_id=customer.id, plan_name="5 занятий",
+            start_date=date(2026, 1, 1), end_date=date(2027, 1, 1),
+            status="active", visit_limit=5, visits_used=0,
+        )
+        training = Training(
+            trainer_id=coach.id, title="Силовая",
+            training_date=date(2026, 12, 22), start_time=time(11, 0),
+            duration_minutes=45, capacity=8,
+        )
+        db.session.add_all([subscription, training])
+        db.session.flush()
+        booking = Booking(client_id=customer.id, subscription_id=subscription.id, training_id=training.id)
+        db.session.add(booking)
+        db.session.commit()
+        booking_id, subscription_id = booking.id, subscription.id
+
+    client.post("/attendance", data={"booking_id": booking_id, "status": "present"})
+    client.post("/attendance", data={"booking_id": booking_id, "status": "present"})
+    with app.app_context():
+        assert db.session.get(Subscription, subscription_id).visits_used == 1
+
+    client.post("/attendance", data={"booking_id": booking_id, "status": "absent"})
+    with app.app_context():
+        assert db.session.get(Subscription, subscription_id).visits_used == 0
+
+
+def test_missing_client_returns_404_and_related_client_cannot_be_deleted(client, app):
+    assert client.get("/clients/99999/edit").status_code == 404
+
+    with app.app_context():
+        customer = Client(full_name="Связанный Клиент", phone="+79990000004")
+        db.session.add(customer)
+        db.session.flush()
+        subscription = Subscription(
+            client_id=customer.id, plan_name="Месячный",
+            start_date=date(2026, 1, 1), end_date=date(2027, 1, 1),
+            status="active", visit_limit=None, visits_used=0,
+        )
+        db.session.add(subscription)
+        db.session.commit()
+        customer_id = customer.id
+
+    response = client.post(f"/clients/{customer_id}/delete", follow_redirects=True)
+    assert "Нельзя удалить клиента".encode() in response.data
+    with app.app_context():
+        assert db.session.get(Client, customer_id) is not None

@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Изменить тренера — FitnessClub{% endblock %}{% block heading %}Изменить тренера{% endblock %}{% block content %}
+<section class="panel"><form method="post" class="form-grid"><label>ФИО<input name="full_name" value="{{ trainer.full_name }}" required maxlength="150"></label><label>Специализация<input name="specialization" value="{{ trainer.specialization or '' }}" maxlength="100"></label><button>Сохранить изменения</button><a class="table-link" href="{{ url_for('web.trainers') }}">Вернуться к тренерам</a></form></section>{% endblock %}

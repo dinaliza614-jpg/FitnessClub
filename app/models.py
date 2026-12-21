@@ -12,7 +12,7 @@ class Client(db.Model):
     phone = db.Column(db.String(20), nullable=False, unique=True)
     email = db.Column(db.String(254), unique=True)
     subscriptions = relationship("Subscription", back_populates="client")
-    bookings = relationship("Booking", back_populates="client")
+    bookings = relationship("Booking", back_populates="client", overlaps="subscription")
 
 
 class Employee(UserMixin, db.Model):
@@ -21,6 +21,7 @@ class Employee(UserMixin, db.Model):
     username = db.Column(db.String(80), nullable=False, unique=True)
     password_hash = db.Column(db.String(255), nullable=False)
     is_active = db.Column(db.Boolean, nullable=False, default=True)
+    role = db.Column(db.String(20), nullable=False, default="visitor")
 
 
 class Trainer(db.Model):
@@ -49,7 +50,7 @@ class Subscription(db.Model):
     visit_limit = db.Column(db.Integer)
     visits_used = db.Column(db.Integer, nullable=False, default=0)
     client = relationship("Client", back_populates="subscriptions")
-    bookings = relationship("Booking", back_populates="subscription")
+    bookings = relationship("Booking", back_populates="subscription", overlaps="bookings,client")
     freezes = relationship("SubscriptionFreeze", back_populates="subscription")
 
 
@@ -98,8 +99,8 @@ class Booking(db.Model):
     training_id = db.Column(ForeignKey("trainings.id"), nullable=False)
     status = db.Column(db.String(20), nullable=False, default="active")
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    client = relationship("Client", back_populates="bookings")
-    subscription = relationship("Subscription", back_populates="bookings")
+    client = relationship("Client", back_populates="bookings", overlaps="bookings")
+    subscription = relationship("Subscription", back_populates="bookings", overlaps="bookings,client")
     training = relationship("Training", back_populates="bookings")
     attendance = relationship("Attendance", back_populates="booking", uselist=False)
 
@@ -113,3 +114,16 @@ class Attendance(db.Model):
     recorded_by = db.Column(ForeignKey("employees.id"), nullable=False)
     recorded_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     booking = relationship("Booking", back_populates="attendance")
+
+
+class ActionLog(db.Model):
+    __tablename__ = "action_logs"
+    id = db.Column(db.Integer, primary_key=True)
+    occurred_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
+    action = db.Column(db.String(80), nullable=False, index=True)
+    entity_type = db.Column(db.String(80), nullable=False, index=True)
+    entity_id = db.Column(db.Integer, nullable=True, index=True)
+    result = db.Column(db.String(20), nullable=False, default="success")
+    actor = db.Column(db.String(120), nullable=False, default="Локальный пользователь")
+    old_values = db.Column(db.Text)
+    new_values = db.Column(db.Text)

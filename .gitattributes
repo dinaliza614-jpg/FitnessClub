@@ -1,0 +1,6 @@
+# Keep the two primary implementation languages visible in GitHub statistics.
+*.py linguist-language=Python linguist-detectable=true
+*.html linguist-language=HTML linguist-detectable=true
+# Styles are part of the interface but are excluded from the two-language summary.
+*.css linguist-vendored=true
+*.js linguist-vendored=true
