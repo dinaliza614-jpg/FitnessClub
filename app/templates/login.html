@@ -1,6 +1,17 @@
-{% extends "base.html" %}{% block title %}Вход — FitnessClub{% endblock %}{% block auth_content %}
+{% extends "base.html" %}
+{% block title %}Вход — FitnessClub{% endblock %}
+{% block auth_content %}
 <section class="auth-card">
-<div class="auth-brand"><span class="brand-mark">F</span> fitness<span class="brand-light">club</span></div>
-<p class="eyebrow">ПАНЕЛЬ УПРАВЛЕНИЯ ФИТНЕС-КЛУБОМ</p><h1>С возвращением</h1><p>Войдите под своей учётной записью, чтобы продолжить.</p>
-<form method="post"><label>Логин<input name="username" autocomplete="username" required autofocus placeholder="Введите логин"></label><label>Пароль<input type="password" name="password" autocomplete="current-password" required placeholder="Введите пароль"></label><button type="submit">Войти в систему →</button></form>
-<div class="auth-foot">Доступ предоставляется в соответствии с назначенной ролью.</div></section>{% endblock %}
+  <div class="auth-brand"><span class="brand-mark">F</span> fitness<span class="brand-light">club</span></div>
+  <p class="eyebrow">ПАНЕЛЬ ФИТНЕС-КЛУБА</p>
+  <h1>С возвращением</h1>
+  <p>Войдите в свою учётную запись, чтобы продолжить.</p>
+  <form method="post" class="auth-form">
+    <label>Логин<input name="username" autocomplete="username" required autofocus placeholder="Введите логин"></label>
+    <label>Пароль<input type="password" name="password" autocomplete="current-password" required placeholder="Введите пароль"></label>
+    <button type="submit">Войти в систему <span aria-hidden="true">→</span></button>
+  </form>
+  <div class="auth-switch">Ещё нет аккаунта? <a href="{{ url_for('web.register') }}">Зарегистрироваться</a></div>
+  <div class="auth-foot">Новые аккаунты получают роль «Посетитель». Другие роли назначает главный администратор.</div>
+</section>
+{% endblock %}
