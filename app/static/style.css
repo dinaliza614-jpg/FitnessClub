@@ -60,3 +60,11 @@
 .main-nav .nav-group a.active{background:#263b5d;color:#fff;box-shadow:inset 3px 0 0 #91a9f3}
 .main-nav .nav-group a.active .nav-icon{color:#c3d0ff}
 .main-nav .nav-group a:focus-visible,.logout-link:focus-visible{outline:2px solid #9db4ff;outline-offset:2px}
+
+
+/* Account status controls */
+.inline-status-form{display:inline-flex;margin:6px 0 0}
+.status-active{background:#e8f5ee;color:#26734a}
+.status-inactive{background:#f1f3f6;color:#788397}
+.inline-status-form button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:700px){.role-form{flex-wrap:wrap}.role-form select{min-width:130px;max-width:100%}}
