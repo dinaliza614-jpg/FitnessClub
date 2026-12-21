@@ -20,7 +20,7 @@ python -m pytest -v
 
 ## Результаты
 
-**GitHub Actions: PASS — 17 passed in 0.69s** (Python 3.11, SQLite, commit `da685735866c8be41b635d4eaef6c4e5359a7081`). После добавления подтверждений в HTML-формах workflow также запускается повторно.
+**GitHub Actions: PASS — 17 passed in 0.98s** (Python 3.11, SQLite, commit `776d3ea2c7a86e3f8aaa11a25df5f93b235bd496`). В проверенный коммит уже включены подтверждения перед удалением и отменой записи.
 
 ## Ручная приёмочная проверка
 
