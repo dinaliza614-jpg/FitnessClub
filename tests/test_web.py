@@ -1,7 +1,9 @@
 from datetime import date, time
 
 from app import db
-from app.models import Booking, Client, Subscription, Trainer, Training
+from werkzeug.security import generate_password_hash
+
+from app.models import Booking, Client, Employee, Subscription, Trainer, Training
 
 
 def test_home_page_opens(client):
@@ -118,11 +120,14 @@ def test_client_data_survives_application_restart(tmp_path):
     with first_app.app_context():
         db.create_all()
         db.session.add(Client(full_name="Сохранённый клиент", phone="+79990000002"))
+        db.session.add(Employee(username="restart-admin", password_hash=generate_password_hash("restart-pass"), role="main_admin"))
         db.session.commit()
         db.session.remove()
 
     second_app = __import__("app").create_app(PersistentConfig)
-    response = second_app.test_client().get("/clients")
+    second_client = second_app.test_client()
+    second_client.post("/login", data={"username": "restart-admin", "password": "restart-pass"})
+    response = second_client.get("/clients")
     assert response.status_code == 200
     assert "Сохранённый клиент".encode() in response.data
 
