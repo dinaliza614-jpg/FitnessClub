@@ -1,11 +1,17 @@
 """
 ТЕСТОВЫЕ АККАУНТЫ FITNESS CLUB
 
-Откройте этот файл в PyCharm и нажмите Run.
-Чтобы изменить данные, отредактируйте список DEMO_ACCOUNTS ниже.
-Скрипт синхронизирует только указанные аккаунты, не удаляя остальные записи.
-Пароли сохраняются в базе только в виде хеша.
+В PyCharm откройте этот файл и нажмите Run.
+Перед запуском скрипт автоматически подготовит .venv проекта и установит зависимости.
+Изменяйте логины, пароли и роли в списке DEMO_ACCOUNTS ниже.
 """
+
+import os
+os.environ.pop("DATABASE_URL", None)
+
+from project_bootstrap import ensure_project_environment
+
+ensure_project_environment()
 
 from pathlib import Path
 
@@ -29,7 +35,6 @@ ALLOWED_ROLES = {"main_admin", "admin", "trainer", "visitor"}
 
 def main():
     app = create_app()
-
     with app.app_context():
         db.create_all()
         database = db.engine.url.database
@@ -37,7 +42,6 @@ def main():
             database = str(Path(database).resolve())
         print(f"База данных приложения: {database or db.engine.url}")
 
-        # Validate all rows before writing anything.
         for account in DEMO_ACCOUNTS:
             username = account["username"].strip()
             password = account["password"]
@@ -68,9 +72,9 @@ def main():
             db.session.rollback()
             raise
 
-        print("\nГотово. Все четыре тестовые учётные записи обновлены.")
+        print("\nГотово. Все четыре тестовые учётные записи созданы или обновлены.")
         print("Пароль для всех: Demo12345")
-        print("Запустите сайт из того же проекта и войдите по указанному логину.")
+        print("Теперь запустите run_app.py кнопкой Run.")
 
 
 if __name__ == "__main__":
