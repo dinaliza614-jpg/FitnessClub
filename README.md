@@ -48,7 +48,7 @@ python run_app.py
 Тесты после подготовки окружения:
 
 ```powershell
-.\\.venv\\Scripts\\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m pytest -v
 ```
 
 ## 5. Архитектура
