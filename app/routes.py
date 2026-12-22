@@ -45,7 +45,9 @@ ROLE_ENDPOINTS = {
 @bp.before_app_request
 def enforce_roles():
     endpoint = request.endpoint
-    if endpoint in {"web.login", "web.register", "web.dashboard", "static"} or endpoint is None:
+    if endpoint in {"web.login", "web.register", "static"} or endpoint is None:
+        return None
+    if endpoint == "web.dashboard" and not current_user.is_authenticated:
         return None
     if not current_user.is_authenticated:
         return redirect(url_for("web.login", next=request.path))
