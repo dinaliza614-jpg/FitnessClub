@@ -24,7 +24,7 @@ def preview_clients_csv(raw: bytes):
         reader = csv.DictReader(io.StringIO(text))
         if not reader.fieldnames or not CLIENT_COLUMNS.issubset(set(reader.fieldnames)):
             raise ValueError("В CSV обязательны столбцы full_name, phone, email.")
-        rows, seen = [], set()
+        rows, seen_phones, seen_emails = [], set(), set()
         for line, item in enumerate(reader, start=2):
             if line > MAX_IMPORT_ROWS + 1:
                 raise ValueError(f"Допускается не более {MAX_IMPORT_ROWS} строк за один импорт.")
@@ -36,10 +36,14 @@ def preview_clients_csv(raw: bytes):
                 reason = "Не заполнен телефон или превышено 20 символов."
             elif row["email"] and ("@" not in row["email"] or len(row["email"]) > 254):
                 reason = "Некорректный e-mail."
-            elif row["phone"] in seen:
+            elif row["phone"] in seen_phones:
                 reason = "Дубликат телефона внутри файла."
+            elif row["email"] and row["email"] in seen_emails:
+                reason = "Дубликат e-mail внутри файла."
             else:
-                seen.add(row["phone"])
+                seen_phones.add(row["phone"])
+                if row["email"]:
+                    seen_emails.add(row["email"])
                 if Client.query.filter_by(phone=row["phone"]).first():
                     reason = "Клиент с таким телефоном уже существует."
                 elif row["email"] and Client.query.filter_by(email=row["email"]).first():

@@ -16,9 +16,11 @@
   </tbody></table></div>
   <form method="post" action="{{ url_for('web.confirm_client_import') }}" onsubmit="return confirm('Импортировать все корректные строки?')"><button>Подтвердить импорт</button></form>
   {% endif %}
+  {% if has_import_errors %}<p><a class="table-link" href="{{ url_for('web.download_import_errors') }}">Скачать отчёт об ошибках импорта ↓</a></p>{% endif %}
 </section>
 <section class="panel">
   <div class="panel-head"><div><p class="eyebrow">МАССОВЫЕ ДЕЙСТВИЯ</p><h2>Записи на тренировки</h2></div><span class="count">{{ bookings|length }} записей</span></div>
+  {% if bulk_results %}<div class="table-wrap"><table><thead><tr><th>ID записи</th><th>Результат</th><th>Причина</th></tr></thead><tbody>{% for item in bulk_results %}<tr><td>{{ item[0] }}</td><td>{{ "Успешно" if item[1] else "Отклонено" }}</td><td>{{ item[2] }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
   <form method="post" action="{{ url_for('web.bulk_bookings') }}">
     <label>Операция<select name="operation" required><option value="cancel">Отменить выбранные активные записи</option><option value="present">Отметить присутствие</option><option value="absent">Отметить отсутствие</option></select></label>
     <p class="muted">Выберите записи. Отменённые записи нельзя отметить как посещённые. Для посещений проверяется лимит абонемента.</p>

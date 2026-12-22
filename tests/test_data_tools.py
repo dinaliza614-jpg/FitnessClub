@@ -133,3 +133,25 @@ def test_backup_rejects_unknown_file(app, tmp_path):
     with app.app_context():
         with pytest.raises(ValueError):
             restore_backup(tmp_path / "fake.sqlite3")
+
+
+def test_import_detects_duplicate_email_inside_file(app):
+    with app.app_context():
+        rows = preview_clients_csv(csv_bytes(
+            "full_name,phone,email\\nПервый,79990000007,same@example.test\\nВторой,79990000008,same@example.test\\n"
+        ))
+        assert rows[0]["valid"] is True
+        assert rows[1]["valid"] is False
+        assert "Дубликат e-mail" in rows[1]["error"]
+
+
+def test_data_tools_screen_is_denied_to_visitor(app):
+    from werkzeug.security import generate_password_hash
+    from app.models import Employee
+    with app.app_context():
+        db.session.add(Employee(username="limited-visitor", password_hash=generate_password_hash("test-password"), role="visitor"))
+        db.session.commit()
+    client = app.test_client()
+    client.post("/login", data={"username": "limited-visitor", "password": "test-password"})
+    response = client.get("/data-tools")
+    assert response.status_code == 403
