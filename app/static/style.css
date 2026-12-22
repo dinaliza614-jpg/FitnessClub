@@ -113,7 +113,7 @@ tbody tr:hover{background:#fafbfe}
 tbody tr:last-child td{border-bottom:0}
 .empty{padding:28px 16px;color:#8794a8;text-align:center}
 .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.actions form{margin:0}
+.actions form{margin:0}\n.booking-action{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;min-width:220px;align-items:center}.booking-action select{min-height:35px;padding:6px 8px;font-size:11px}.booking-action button{min-height:35px}
 .muted{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
 .status{display:inline-flex;align-items:center;padding:5px 10px;border-radius:30px;background:#eef2fa;color:#536d9e;font-size:11px;font-weight:600;white-space:nowrap}
 .status-active{background:var(--success-bg);color:var(--success)}
@@ -297,3 +297,13 @@ tbody tr:last-child td{border-bottom:0}
   .public-cta{align-items:flex-start;flex-direction:column;padding:24px}
   .public-footer-inner{flex-direction:column}
 }
+
+.subscription-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.subscription-card{padding:20px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-soft)}
+.subscription-card .panel-head{margin-bottom:17px}
+.subscription-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.subscription-facts div{display:grid;gap:4px}
+.subscription-facts span{color:var(--muted);font-size:11px}
+.subscription-facts strong{color:var(--ink-soft);font-size:13px}
+.subscription-freezes{margin-top:17px;padding-top:13px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:12px}
+.subscription-freezes p{margin:5px 0 0;color:var(--muted);font-size:12px}

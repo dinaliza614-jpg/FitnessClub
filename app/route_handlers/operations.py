@@ -103,8 +103,20 @@ def trainings():
     except ValueError as error:
         rows, sort, filter_error = [], "date_asc", str(error)
         flash(filter_error, "error")
+    visitor_subscriptions = []
+    visitor_booked_ids = set()
+    if current_user.role == "visitor" and current_user.client_id:
+        visitor_subscriptions = Subscription.query.filter_by(
+            client_id=current_user.client_id, status="active"
+        ).order_by(Subscription.end_date).all()
+        visitor_booked_ids = {
+            item.training_id for item in Booking.query.filter_by(
+                client_id=current_user.client_id, status="active"
+            ).all()
+        }
     return render_template("trainings.html", trainings=rows, trainers=Trainer.query.order_by(Trainer.full_name).all(),
-                           filters=request.args, sort=sort, total_count=len(rows), filter_error=filter_error)
+                           filters=request.args, sort=sort, total_count=len(rows), filter_error=filter_error,
+                           visitor_subscriptions=visitor_subscriptions, visitor_booked_ids=visitor_booked_ids)
 
 
 @bp.get("/export/trainings.csv")

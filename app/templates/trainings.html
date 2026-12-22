@@ -1,5 +1,60 @@
-{% extends "base.html" %}{% block title %}Расписание — FitnessClub{% endblock %}{% block heading %}Расписание тренировок{% endblock %}{% block content %}
-{% if current_user.role in ['main_admin', 'admin'] %}<section class="panel"><div class="panel-head"><h2>Добавить тренировку</h2></div>{% if trainers %}<form method="post" class="form-grid"><label>Название<input name="title" required placeholder="Функциональная тренировка"></label><label>Тренер<select name="trainer_id">{% for t in trainers %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}</select></label><label>Дата<input type="date" name="training_date" required></label><label>Время<input type="time" name="start_time" required></label><label>Длительность, мин<input type="number" name="duration_minutes" min="1" value="60" required></label><label>Вместимость<input type="number" name="capacity" min="1" value="10" required></label><button>Добавить тренировку</button></form>{% else %}<p class="empty">Сначала добавьте тренера.</p>{% endif %}</section>{% endif %}
-<section class="panel"><div class="panel-head"><div><h2>Поиск и фильтрация</h2><p class="muted">Фильтры можно применять одновременно.</p></div><span class="count">Найдено: {{ total_count }}</span></div>
-<form method="get" class="filter-grid"><label>Поиск по названию или тренеру<input name="q" value="{{ filters.get('q','') }}" placeholder="Например, йога"></label><label>Тренер<select name="trainer_id"><option value="">Все тренеры</option>{% for t in trainers %}<option value="{{ t.id }}" {% if filters.get('trainer_id') == t.id|string %}selected{% endif %}>{{ t.full_name }}</option>{% endfor %}</select></label><label>Дата с<input type="date" name="date_from" value="{{ filters.get('date_from','') }}"></label><label>Дата по<input type="date" name="date_to" value="{{ filters.get('date_to','') }}"></label><label>Вместимость от<input type="number" min="1" name="capacity_min" value="{{ filters.get('capacity_min','') }}" placeholder="Например, 10"></label><label>Сортировка<select name="sort">{% for value,label in [('date_asc','Дата: сначала ранние'),('date_desc','Дата: сначала поздние'),('title_asc','Название: А—Я'),('title_desc','Название: Я—А'),('capacity_asc','Вместимость: по возрастанию'),('capacity_desc','Вместимость: по убыванию')] %}<option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><div class="filter-actions"><button>Применить</button><a class="secondary-link" href="{{ url_for('web.trainings') }}"><span class="reset-icon" aria-hidden="true">↺</span></a></div></form></section>
-<section class="panel"><div class="panel-head"><h2>Занятия</h2><a class="table-link" href="{{ url_for('web.export_trainings', **filters) }}">Экспортировать CSV ↓</a> <a class="table-link" href="{{ url_for('web.export_trainings_xlsx', **filters) }}">Excel ↓</a></div><div class="table-wrap"><table><thead><tr><th>Занятие</th><th>Тренер</th><th>Дата</th><th>Время</th><th>Минут</th><th>Мест</th></tr></thead><tbody>{% for t in trainings %}<tr><td>{{ t.title }}</td><td>{{ t.trainer.full_name }}</td><td>{{ t.training_date.strftime('%d.%m.%y') }}</td><td>{{ t.start_time.strftime('%H:%M') }}</td><td>{{ t.duration_minutes }}</td><td>{{ t.capacity }}</td></tr>{% else %}<tr><td colspan="6" class="empty">Ничего не найдено. Измените условия поиска или сбросьте фильтры.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Расписание — FitnessClub{% endblock %}
+{% block heading %}{{ 'Моё расписание' if current_user.role == 'trainer' else 'Расписание тренировок' }}{% endblock %}
+{% block breadcrumb %}{{ 'РАСПИСАНИЕ И ЗАПИСЬ' if current_user.role == 'visitor' else 'ТРЕНИРОВКИ' }}{% endblock %}
+{% block content %}
+{% if current_user.role in ['main_admin', 'admin'] %}
+<section class="panel">
+  <div class="panel-head"><div><p class="eyebrow">НОВОЕ ЗАНЯТИЕ</p><h2>Добавить тренировку</h2></div></div>
+  {% if trainers %}<form method="post" class="form-grid">
+    <label>Название занятия<input name="title" required maxlength="120" placeholder="Например, функциональная тренировка"></label>
+    <label>Тренер<select name="trainer_id" required>{% for t in trainers %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}</select></label>
+    <label>Дата<input type="date" name="training_date" required></label>
+    <label>Время<input type="time" name="start_time" required></label>
+    <label>Длительность, минут<input type="number" name="duration_minutes" min="1" value="60" required></label>
+    <label>Количество мест<input type="number" name="capacity" min="1" value="10" required></label>
+    <button type="submit">Добавить занятие</button>
+  </form>{% else %}<p class="empty">Сначала добавьте тренера — после этого можно составить расписание.</p>{% endif %}
+</section>
+{% endif %}
+{% if current_user.role == 'visitor' %}
+  {% if not current_user.client_id %}
+  <div class="alert warning">Ваш аккаунт ещё не связан с карточкой клиента. Обратитесь к администратору клуба, чтобы оформить абонемент и открыть запись.</div>
+  {% elif not visitor_subscriptions %}
+  <div class="alert warning">Чтобы записаться на занятие, нужен действующий абонемент. После оформления он появится в вашем личном кабинете.</div>
+  {% else %}
+  <div class="alert success">Абонемент активен. Выберите занятие ниже и нажмите «Записаться».</div>
+  {% endif %}
+{% elif current_user.role == 'trainer' and not current_user.trainer_id %}
+<div class="alert warning">Ваш аккаунт пока не связан с карточкой тренера. Обратитесь к главному администратору.</div>
+{% endif %}
+<section class="panel">
+  <div class="panel-head"><div><p class="eyebrow">НАЙДИТЕ ПОДХОДЯЩЕЕ ЗАНЯТИЕ</p><h2>Поиск и фильтрация</h2><p class="muted">Можно одновременно выбрать тренера, период и минимальную вместимость.</p></div><span class="count">Найдено: {{ total_count }}</span></div>
+  <form method="get" class="filter-grid">
+    <label>Поиск по названию или тренеру<input name="q" value="{{ filters.get('q','') }}" placeholder="Например, йога"></label>
+    {% if current_user.role != 'trainer' %}<label>Тренер<select name="trainer_id"><option value="">Все тренеры</option>{% for t in trainers %}<option value="{{ t.id }}" {% if filters.get('trainer_id') == t.id|string %}selected{% endif %}>{{ t.full_name }}</option>{% endfor %}</select></label>{% endif %}
+    <label>Дата с<input type="date" name="date_from" value="{{ filters.get('date_from','') }}"></label>
+    <label>Дата по<input type="date" name="date_to" value="{{ filters.get('date_to','') }}"></label>
+    {% if current_user.role in ['main_admin','admin'] %}<label>Мест от<input type="number" min="1" name="capacity_min" value="{{ filters.get('capacity_min','') }}" placeholder="Например, 10"></label>{% endif %}
+    <label>Сортировка<select name="sort">{% for value,label in [('date_asc','Сначала ближайшие'),('date_desc','Сначала поздние'),('title_asc','Название: А—Я'),('title_desc','Название: Я—А'),('capacity_asc','Вместимость: по возрастанию'),('capacity_desc','Вместимость: по убыванию')] %}<option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <div class="filter-actions"><button type="submit">Применить</button><a class="reset-icon" href="{{ url_for('web.trainings') }}" title="Сбросить фильтры" aria-label="Сбросить фильтры">↺</a></div>
+  </form>
+</section>
+<section class="panel">
+  <div class="panel-head"><div><p class="eyebrow">АКТУАЛЬНОЕ РАСПИСАНИЕ</p><h2>Занятия</h2></div>
+    {% if current_user.role in ['main_admin','admin'] %}<div class="actions"><a class="table-link" href="{{ url_for('web.export_trainings', **filters) }}">CSV ↓</a><a class="table-link" href="{{ url_for('web.export_trainings_xlsx', **filters) }}">Excel ↓</a></div>{% endif %}
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Занятие</th><th>Тренер</th><th>Дата</th><th>Время</th><th>Длительность</th><th>Места</th>{% if current_user.role == 'visitor' %}<th>Запись</th>{% endif %}</tr></thead><tbody>
+  {% for t in trainings %}<tr>
+    <td><strong>{{ t.title }}</strong></td><td>{{ t.trainer.full_name }}</td><td>{{ t.training_date.strftime('%d.%m.%Y') }}</td><td>{{ t.start_time.strftime('%H:%M') }}</td><td>{{ t.duration_minutes }} мин.</td>
+    <td>{{ t.bookings|selectattr('status','equalto','active')|list|length }} / {{ t.capacity }}</td>
+    {% if current_user.role == 'visitor' %}<td>
+      {% if t.id in visitor_booked_ids %}<span class="status status-active">Вы записаны</span>
+      {% elif visitor_subscriptions %}<form method="post" action="{{ url_for('web.create_my_booking') }}" class="booking-action"><input type="hidden" name="training_id" value="{{ t.id }}"><select name="subscription_id" aria-label="Выберите абонемент для занятия {{ t.title }}">{% for sub in visitor_subscriptions %}<option value="{{ sub.id }}">{{ sub.plan_name }} · до {{ sub.end_date.strftime('%d.%m.%Y') }}</option>{% endfor %}</select><button class="small" type="submit">Записаться</button></form>
+      {% else %}<span class="muted">Нужен абонемент</span>{% endif %}
+    </td>{% endif %}
+  </tr>{% else %}<tr><td colspan="{{ 7 if current_user.role == 'visitor' else 6 }}" class="empty">Занятий по выбранным условиям нет. Попробуйте изменить фильтры.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if current_user.role == 'visitor' %}<p class="muted">После записи занятие появится в разделе «Мои записи».</p>{% endif %}
+</section>
+{% endblock %}

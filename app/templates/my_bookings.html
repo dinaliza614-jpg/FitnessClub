@@ -3,9 +3,18 @@
 {% block heading %}Мои записи{% endblock %}
 {% block breadcrumb %}ЛИЧНЫЙ КАБИНЕТ{% endblock %}
 {% block content %}
-<section class="panel"><div class="panel-head"><div><p class="eyebrow">ПЕРСОНАЛЬНЫЕ ДАННЫЕ</p><h2>Записи на тренировки</h2></div></div>
-{% if link_missing %}<p class="empty">Учётная запись пока не связана с карточкой клиента. Обратитесь к администратору клуба.</p>
-{% else %}<div class="table-wrap"><table><thead><tr><th>Тренировка</th><th>Тренер</th><th>Дата</th><th>Время</th><th>Статус</th></tr></thead><tbody>
-{% for booking in bookings %}<tr><td>{{ booking.training.title }}</td><td>{{ booking.training.trainer.full_name }}</td><td>{{ booking.training.training_date.strftime('%d.%m.%Y') }}</td><td>{{ booking.training.start_time.strftime('%H:%M') }}</td><td>{{ {'active':'Активна','cancelled':'Отменена','attended':'Посещена','missed':'Пропуск'}.get(booking.status, booking.status) }}</td></tr>{% else %}<tr><td colspan="5" class="empty">У вас пока нет записей на тренировки.</td></tr>{% endfor %}
-</tbody></table></div>{% endif %}</section>
+<section class="panel">
+  <div class="panel-head"><div><p class="eyebrow">ВАШИ ЗАНЯТИЯ</p><h2>Записи на тренировки</h2><p class="muted">Здесь собраны все ваши бронирования и их текущий статус.</p></div><a class="button secondary" href="{{ url_for('web.trainings') }}">Выбрать занятие</a></div>
+  {% if link_missing %}<div class="empty">Аккаунт пока не связан с карточкой клиента. Обратитесь к администратору клуба.</div>
+  {% else %}
+  {% if not active_subscriptions %}<div class="alert warning">Нет действующего абонемента. После оформления он отобразится здесь, и вы сможете записываться на занятия.</div>{% endif %}
+  <div class="table-wrap"><table><thead><tr><th>Тренировка</th><th>Тренер</th><th>Дата и время</th><th>Статус</th><th>Действие</th></tr></thead><tbody>
+  {% for booking in bookings %}<tr>
+    <td><strong>{{ booking.training.title }}</strong></td><td>{{ booking.training.trainer.full_name }}</td><td>{{ booking.training.training_date.strftime('%d.%m.%Y') }} · {{ booking.training.start_time.strftime('%H:%M') }}</td>
+    <td><span class="status {{ 'status-active' if booking.status == 'active' else '' }}">{{ {'active':'Активна','cancelled':'Отменена','attended':'Посещена','missed':'Пропуск'}.get(booking.status, booking.status) }}</span></td>
+    <td>{% if booking.status == 'active' %}<form method="post" action="{{ url_for('web.cancel_my_booking', booking_id=booking.id) }}" onsubmit="return confirm('Отменить запись на это занятие?')"><button class="danger small" type="submit">Отменить</button></form>{% else %}<span class="muted">—</span>{% endif %}</td>
+  </tr>{% else %}<tr><td colspan="5" class="empty">Пока нет записей. Откройте расписание и выберите тренировку.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% endif %}
+</section>
 {% endblock %}

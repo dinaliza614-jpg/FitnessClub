@@ -38,7 +38,7 @@ ROLE_ENDPOINTS = {
     "trainer": {
         "web.trainings", "web.attendance", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read",
     },
-    "visitor": {"web.trainings", "web.my_bookings", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read"},
+    "visitor": {"web.trainings", "web.my_bookings", "web.my_membership", "web.create_my_booking", "web.cancel_my_booking", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read"},
 }
 
 
@@ -61,7 +61,7 @@ def enforce_roles():
         return redirect(url_for("web.trainings"))
     if endpoint not in ROLE_ENDPOINTS.get(current_user.role, set()):
         abort(403)
-    if current_user.role == "visitor" and request.method != "GET" and endpoint not in {"web.profile", "web.mark_notifications_read"}:
+    if current_user.role == "visitor" and request.method != "GET" and endpoint not in {"web.profile", "web.mark_notifications_read", "web.create_my_booking", "web.cancel_my_booking"}:
         abort(403)
     if current_user.role == "trainer" and endpoint == "web.trainings" and request.method != "GET":
         abort(403)
@@ -94,28 +94,43 @@ def register():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
         confirm = request.form.get("confirm_password", "")
-        if len(username) < 3 or len(username) > 80:
-            flash("Логин должен содержать от 3 до 80 символов.", "error")
-        elif len(password) < 8:
-            flash("Пароль должен содержать не менее 8 символов.", "error")
-        elif password != confirm:
-            flash("Пароли не совпадают.", "error")
-        elif Employee.query.filter_by(username=username).first():
-            flash("Пользователь с таким логином уже существует.", "error")
-        else:
+        try:
+            full_name, phone, email = client_service.validate_client_data(
+                request.form.get("full_name"), request.form.get("phone"), request.form.get("email")
+            )
+            if len(username) < 3 or len(username) > 80:
+                raise ValueError("Логин должен содержать от 3 до 80 символов.")
+            if len(password) < 8:
+                raise ValueError("Пароль должен содержать не менее 8 символов.")
+            if password != confirm:
+                raise ValueError("Пароли не совпадают.")
+            if Employee.query.filter_by(username=username).first():
+                raise ValueError("Пользователь с таким логином уже существует.")
+            if Client.query.filter_by(phone=phone).first():
+                raise ValueError("Клиент с таким телефоном уже зарегистрирован.")
+            if email and Client.query.filter_by(email=email).first():
+                raise ValueError("Клиент с таким e-mail уже зарегистрирован.")
+            client = Client(full_name=full_name, phone=phone, email=email)
+            db.session.add(client)
+            db.session.flush()
             employee = Employee(
                 username=username,
                 password_hash=generate_password_hash(password),
                 role="visitor",
+                client_id=client.id,
             )
             db.session.add(employee)
             db.session.commit()
-            _audit("register", "employee", employee.id, new_values={"username": username, "role": "visitor"})
+            _audit("register", "employee", employee.id, new_values={
+                "username": username, "role": "visitor", "client_id": client.id
+            })
             login_user(employee)
-            flash("Регистрация завершена. Добро пожаловать!", "success")
+            flash("Аккаунт создан. Теперь выберите тренировку в расписании.", "success")
             return redirect(url_for("web.trainings"))
+        except (ValueError, IntegrityError) as error:
+            db.session.rollback()
+            flash(str(error) if isinstance(error, ValueError) else "Аккаунт или контактные данные уже существуют.", "error")
     return render_template("register.html")
-
 
 @bp.get("/logout")
 @login_required
