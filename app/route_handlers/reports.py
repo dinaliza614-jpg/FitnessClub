@@ -6,6 +6,7 @@ from app import db
 from app.models import ActionLog
 from app.modules.analytics import build_analytics
 from app.routes import bp, _audit, _csv_response
+from app.modules.xlsx_export import xlsx_response
 
 
 def _period_from_args():
@@ -120,4 +121,58 @@ def export_logs():
         ["ID", "Дата и время (UTC)", "Действие", "Тип объекта", "ID объекта",
          "Результат", "Пользователь", "Старые значения", "Новые значения"], rows)
     _audit("export", "action_log", new_values={"exported_rows": len(entries), "filters": request.args.to_dict()})
+    return response
+
+
+@bp.get("/export/analytics.xlsx")
+def export_analytics_xlsx():
+    try:
+        date_from, date_to = _period_from_args()
+    except ValueError as error:
+        flash(str(error) or "Некорректный период.", "error")
+        return redirect(url_for("web.analytics"))
+    report = build_analytics(date_from, date_to)
+    rows = [
+        ["Период", f"{date_from:%d.%m.%Y} — {date_to:%d.%m.%Y}"],
+        ["Показатель", "Значение"],
+        ["Тренировок", report["trainings_count"]],
+        ["Записей", report["bookings_count"]],
+        ["Активных записей", report["active_bookings"]],
+        ["Уникальных клиентов", report["clients_count"]],
+        ["Посещено (включая опоздания)", report["attended_count"]],
+        ["Отсутствий", report["absent_count"]],
+        ["Загрузка мест, %", report["occupancy_percent"]],
+        ["Занятых мест", report["occupied_bookings"]],
+        ["Отменённых записей", report["cancelled_bookings"]],
+        [],
+        ["Категория тренировок", "Количество записей"],
+        *report["category_rows"],
+        [],
+        ["Тренер", "Количество тренировок", "Количество записей"],
+        *report["trainer_rows"],
+        [],
+        ["Статус посещения", "Количество"],
+        *report["status_rows"],
+    ]
+    response = xlsx_response("fitnessclub_analytics.xlsx", "Аналитика", ["Раздел", "Значение"], rows)
+    _audit("export", "analytics", new_values={"format": "xlsx", "date_from": date_from, "date_to": date_to})
+    return response
+
+
+@bp.get("/export/logs.xlsx")
+def export_logs_xlsx():
+    try:
+        entries = _filtered_logs().all()
+    except ValueError:
+        flash("Проверьте формат дат фильтра журнала.", "error")
+        return redirect(url_for("web.logs"))
+    rows = [[item.id, item.occurred_at.strftime("%d.%m.%Y %H:%M:%S"), item.action,
+             item.entity_type, item.entity_id or "", item.result, item.actor,
+             item.old_values or "", item.new_values or ""] for item in entries]
+    response = xlsx_response(
+        "fitnessclub_action_log.xlsx", "Журнал действий",
+        ["ID", "Дата и время (UTC)", "Действие", "Тип объекта", "ID объекта",
+         "Результат", "Пользователь", "Старые значения", "Новые значения"], rows,
+    )
+    _audit("export", "action_log", new_values={"format": "xlsx", "exported_rows": len(entries), "filters": request.args.to_dict()})
     return response
