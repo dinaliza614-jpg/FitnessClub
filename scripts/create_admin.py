@@ -1,3 +1,7 @@
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from getpass import getpass
 from werkzeug.security import generate_password_hash
 from app import create_app, db
