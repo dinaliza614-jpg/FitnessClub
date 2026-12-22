@@ -15,6 +15,12 @@ def main():
             if "role" not in columns:
                 db.session.execute(text("ALTER TABLE employees ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'visitor'"))
                 db.session.commit()
+        columns = {column["name"] for column in inspector.get_columns("employees")}
+        if "client_id" not in columns:
+            db.session.execute(text("ALTER TABLE employees ADD COLUMN client_id INTEGER REFERENCES clients(id)"))
+        if "trainer_id" not in columns:
+            db.session.execute(text("ALTER TABLE employees ADD COLUMN trainer_id INTEGER REFERENCES trainers(id)"))
+        db.session.commit()
         print("База данных и таблицы успешно созданы. Существующие данные сохранены.")
 
 if __name__ == "__main__":
