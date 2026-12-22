@@ -12,7 +12,8 @@ from app import db
 from app.modules import clients as client_service
 from app.modules import trainers as trainer_service
 from app.modules.audit import record_action
-from app.models import ActionLog, Attendance, Booking, Client, Employee, Subscription, Trainer, Training
+from app.models import ActionLog, Attendance, Booking, Client, Employee, Notification, Subscription, Trainer, Training
+from app.modules.notifications import notify_user, notify_role
 
 bp = Blueprint("web", __name__)
 
@@ -32,12 +33,12 @@ ROLE_ENDPOINTS = {
         "web.trainers", "web.edit_trainer", "web.delete_trainer",
         "web.subscriptions", "web.freeze_subscription", "web.trainings", "web.export_trainings",
         "web.bookings", "web.cancel_booking", "web.attendance", "web.export_trainings_xlsx",
-        "web.analytics", "web.export_analytics", "web.export_analytics_xlsx", "web.logs", "web.export_logs", "web.export_logs_xlsx", "web.logout",
+        "web.analytics", "web.export_analytics", "web.export_analytics_xlsx", "web.logs", "web.export_logs", "web.export_logs_xlsx", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read",
     },
     "trainer": {
-        "web.trainings", "web.attendance", "web.analytics", "web.logout",
+        "web.trainings", "web.attendance", "web.analytics", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read",
     },
-    "visitor": {"web.trainings", "web.logout"},
+    "visitor": {"web.trainings", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read"},
 }
 
 
@@ -125,6 +126,38 @@ def logout():
     return redirect(url_for("web.login"))
 
 
+@bp.route("/profile", methods=["GET", "POST"])
+@login_required
+def profile():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        current_password = request.form.get("current_password", "")
+        new_password = request.form.get("new_password", "")
+        confirm_password = request.form.get("confirm_password", "")
+        if len(username) < 3 or len(username) > 80:
+            flash("Логин должен содержать от 3 до 80 символов.", "error")
+        elif not check_password_hash(current_user.password_hash, current_password):
+            flash("Текущий пароль указан неверно.", "error")
+        elif Employee.query.filter(Employee.username == username, Employee.id != current_user.id).first():
+            flash("Этот логин уже занят.", "error")
+        elif new_password and len(new_password) < 8:
+            flash("Новый пароль должен содержать не менее 8 символов.", "error")
+        elif new_password and new_password != confirm_password:
+            flash("Новый пароль и подтверждение не совпадают.", "error")
+        else:
+            old_username = current_user.username
+            current_user.username = username
+            if new_password:
+                current_user.password_hash = generate_password_hash(new_password)
+            db.session.commit()
+            _audit("profile_update", "employee", current_user.id,
+                   old_values={"username": old_username},
+                   new_values={"username": username, "password_changed": bool(new_password)})
+            flash("Профиль обновлён.", "success")
+            return redirect(url_for("web.profile"))
+    return render_template("profile.html")
+
+
 @bp.route("/staff", methods=["GET", "POST"])
 @login_required
 def staff():
@@ -145,7 +178,26 @@ def staff():
             _audit("create", "employee", employee.id, new_values={"username": username, "role": role})
             flash("Учётная запись создана.", "success")
             return redirect(url_for("web.staff"))
-    return render_template("staff.html", employees=Employee.query.order_by(Employee.id).all(), role_labels=ROLE_LABELS)
+    search = request.args.get("q", "").strip()
+    role_filter = request.args.get("role", "").strip()
+    status_filter = request.args.get("status", "").strip()
+    statement = Employee.query
+    if search:
+        statement = statement.filter(Employee.username.ilike(f"%{search}%"))
+    if role_filter in ROLE_LABELS:
+        statement = statement.filter(Employee.role == role_filter)
+    if status_filter == "active":
+        statement = statement.filter(Employee.is_active.is_(True))
+    elif status_filter == "blocked":
+        statement = statement.filter(Employee.is_active.is_(False))
+    employees = statement.order_by(Employee.id).all()
+    stats = {
+        "total": Employee.query.count(),
+        "active": Employee.query.filter_by(is_active=True).count(),
+        "blocked": Employee.query.filter_by(is_active=False).count(),
+        "admins": Employee.query.filter(Employee.role.in_(["main_admin", "admin"]), Employee.is_active.is_(True)).count(),
+    }
+    return render_template("staff.html", employees=employees, role_labels=ROLE_LABELS, filters=request.args, stats=stats)
 
 
 @bp.post("/staff/<int:employee_id>/role")
@@ -164,6 +216,7 @@ def update_staff_role(employee_id):
     else:
         old_role = employee.role
         employee.role = role
+        notify_user(employee.id, "role_changed", "Изменена роль учётной записи", f"Ваша роль изменена: {ROLE_LABELS.get(old_role, old_role)} → {ROLE_LABELS.get(role, role)}.")
         db.session.commit()
         _audit("role_change", "employee", employee.id, old_values={"role": old_role}, new_values={"role": role})
         flash("Роль пользователя обновлена.", "success")
@@ -183,11 +236,25 @@ def toggle_staff_status(employee_id):
     else:
         old_status = employee.is_active
         employee.is_active = not employee.is_active
+        if employee.is_active:
+            notify_user(employee.id, "account_unblocked", "Учётная запись разблокирована", "Администратор восстановил доступ к вашей учётной записи.")
+        else:
+            notify_user(employee.id, "account_blocked", "Учётная запись заблокирована", "Доступ к вашей учётной записи отключён администратором.")
         db.session.commit()
         _audit("account_status_change", "employee", employee.id,
                old_values={"is_active": old_status}, new_values={"is_active": employee.is_active})
         flash("Учётная запись включена." if employee.is_active else "Учётная запись отключена.", "success")
     return redirect(url_for("web.staff"))
+
+
+@bp.get("/staff/<int:employee_id>/activity")
+@login_required
+def staff_activity(employee_id):
+    if current_user.role != "main_admin":
+        abort(403)
+    employee = db.get_or_404(Employee, employee_id)
+    entries = ActionLog.query.filter_by(actor=employee.username).order_by(ActionLog.occurred_at.desc()).limit(200).all()
+    return render_template("user_activity.html", employee=employee, entries=entries)
 
 
 def _audit(action, entity_type, entity_id=None, result="success", old_values=None, new_values=None):
@@ -211,4 +278,4 @@ def _csv_response(filename, headers, rows):
 
 
 # Route handlers register themselves on the shared "web" blueprint.
-from app.route_handlers import clients, trainers, operations, reports  # noqa: E402,F401
+from app.route_handlers import clients, trainers, operations, reports, notifications  # noqa: E402,F401
