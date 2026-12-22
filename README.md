@@ -103,7 +103,7 @@ python scripts/init_db.py
 
 Модели находятся в `app/models.py`. Связи и ограничения обеспечиваются SQLAlchemy и ограничениями БД. Для SQLite включена проверка внешних ключей. Основные правила предметной области вынесены в `app/modules/`, а HTTP-обработчики находятся в `app/route_handlers/`.
 
-Подробная схема: [docs/erd.md](docs/erd.md). Описание сущностей и ограничений: [docs/data_model.md](docs/data_model.md). Матрица ролей и операций: [docs/access_matrix.md](docs/access_matrix.md).
+Подробная схема: [docs/erd.md](docs/erd.md). Описание сущностей и ограничений: [docs/data_model.md](docs/data_model.md). Матрица ролей и операций: [docs/access_matrix.md](docs/access_matrix.md). Приёмочные сценарии: [docs/test_scenarios.md](docs/test_scenarios.md).
 
 ## Запуск тестов
 
