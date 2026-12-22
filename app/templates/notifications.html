@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Уведомления — FitnessClub{% endblock %}
+{% block heading %}Уведомления{% endblock %}
+{% block breadcrumb %}ЛИЧНЫЙ КАБИНЕТ{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head"><div><p class="eyebrow">ВАЖНЫЕ СОБЫТИЯ</p><h2>Ваши уведомления</h2><p class="muted">Непрочитанных: {{ unread_count }}</p></div>
+  {% if unread_count %}<form method="post" action="{{ url_for('web.mark_notifications_read') }}"><button class="secondary">Отметить все прочитанными</button></form>{% endif %}</div>
+  <div class="notification-list">
+  {% for item in notifications %}
+    <article class="notification-item {{ 'unread' if not item.is_read else '' }}">
+      <div class="notification-mark">{{ '●' if not item.is_read else '○' }}</div>
+      <div class="notification-body"><strong>{{ item.title }}</strong><p>{{ item.message }}</p><small>{{ item.created_at.strftime('%d.%m.%Y %H:%M') }} · {{ 'Не прочитано' if not item.is_read else 'Прочитано' }}</small></div>
+    </article>
+  {% else %}<div class="empty">Уведомлений пока нет.</div>{% endfor %}
+  </div>
+</section>
+{% endblock %}
