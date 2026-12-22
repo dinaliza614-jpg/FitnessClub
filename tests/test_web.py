@@ -1,5 +1,8 @@
 from datetime import date, time
 
+import pytest
+from sqlalchemy.exc import IntegrityError
+
 from app import db
 from werkzeug.security import generate_password_hash
 
@@ -189,3 +192,49 @@ def test_missing_client_returns_404_and_related_client_cannot_be_deleted(client,
     assert "Нельзя удалить клиента".encode() in response.data
     with app.app_context():
         assert db.session.get(Client, customer_id) is not None
+
+
+
+def test_overlapping_trainings_for_same_trainer_are_rejected(client, app):
+    client.post("/trainers", data={
+        "full_name": "Тренер Расписания",
+        "specialization": "Функциональный тренинг",
+    })
+    with app.app_context():
+        trainer_id = Trainer.query.filter_by(full_name="Тренер Расписания").one().id
+
+    base_data = {
+        "trainer_id": trainer_id,
+        "training_date": "2026-12-23",
+        "duration_minutes": "60",
+        "capacity": "10",
+    }
+    first = client.post("/trainings", data={
+        **base_data, "title": "Первая тренировка", "start_time": "10:00"
+    }, follow_redirects=True)
+    assert "Тренировка добавлена".encode() in first.data
+
+    overlapping = client.post("/trainings", data={
+        **base_data, "title": "Пересекающаяся тренировка", "start_time": "10:30"
+    }, follow_redirects=True)
+    assert "У тренера уже есть занятие в это время".encode() in overlapping.data
+
+    with app.app_context():
+        assert Training.query.filter_by(trainer_id=trainer_id).count() == 1
+
+
+def test_database_rejects_subscription_with_missing_client(app):
+    with app.app_context():
+        db.session.add(Subscription(
+            client_id=99999,
+            plan_name="Некорректный абонемент",
+            start_date=date(2026, 1, 1),
+            end_date=date(2026, 12, 31),
+            status="active",
+            visit_limit=10,
+            visits_used=0,
+        ))
+        with pytest.raises(IntegrityError):
+            db.session.commit()
+        db.session.rollback()
+        assert Subscription.query.count() == 0

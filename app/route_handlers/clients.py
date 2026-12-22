@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from app import db
 from app.models import Client, Subscription, Trainer, Training, Booking
 from app.modules import clients as client_service
-from app.routes import bp, _audit
+from app.routes import bp, _audit, _csv_response
 
 @bp.get("/")
 def dashboard():
@@ -34,8 +34,11 @@ def clients():
             db.session.rollback()
             _audit("create", "client", result="error", new_values={"error": str(error)})
             flash(str(error) if isinstance(error, ValueError) else "Клиент с такими контактными данными уже существует.", "error")
-    query = request.args.get("q", "")
-    return render_template("clients.html", clients=client_service.search_clients(query), query=query)
+    query, sort = client_service.client_query(request.args)
+    rows = query.all()
+    return render_template(
+        "clients.html", clients=rows, filters=request.args, sort=sort, total_count=len(rows)
+    )
 
 
 @bp.route("/clients/<int:client_id>/edit", methods=["GET", "POST"])
@@ -70,3 +73,19 @@ def delete_client(client_id):
         _audit("delete", "client", client_id, old_values=old)
         flash("Клиент удалён.", "success")
     return redirect(url_for("web.clients"))
+
+
+
+@bp.get("/export/clients.csv")
+def export_clients():
+    statement, _sort = client_service.client_query(request.args)
+    rows = statement.all()
+    response = _csv_response(
+        "fitnessclub_clients.csv",
+        ["ID", "ФИО клиента", "Телефон", "Электронная почта"],
+        [[item.id, item.full_name, item.phone, item.email or ""] for item in rows],
+    )
+    _audit("export", "client", new_values={
+        "exported_rows": len(rows), "filters": request.args.to_dict()
+    })
+    return response

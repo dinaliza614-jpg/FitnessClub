@@ -1,8 +1,10 @@
 """Business operations and schedule validation for trainers."""
+from datetime import datetime, timedelta
+
 from sqlalchemy import or_
 
 from app import db
-from app.models import Trainer
+from app.models import Trainer, Training
 
 
 def intervals_overlap(first_start, first_end, second_start, second_end):
@@ -52,3 +54,19 @@ def update_trainer(trainer, full_name, specialization=None):
     trainer.specialization = specialization
     db.session.commit()
     return trainer
+
+
+def ensure_trainer_available(trainer_id, training_date, start_time, duration_minutes, exclude_training_id=None):
+    """Reject a training that overlaps another training assigned to the same trainer."""
+    new_start = datetime.combine(training_date, start_time)
+    new_end = new_start + timedelta(minutes=duration_minutes)
+
+    statement = Training.query.filter_by(trainer_id=trainer_id)
+    if exclude_training_id is not None:
+        statement = statement.filter(Training.id != exclude_training_id)
+
+    for existing in statement.all():
+        existing_start = datetime.combine(existing.training_date, existing.start_time)
+        existing_end = existing_start + timedelta(minutes=existing.duration_minutes)
+        if intervals_overlap(new_start, new_end, existing_start, existing_end):
+            raise ValueError("У тренера уже есть занятие в это время.")

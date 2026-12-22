@@ -28,11 +28,11 @@ ROLE_LABELS = {
 # must be explicitly assigned to a role before it becomes accessible.
 ROLE_ENDPOINTS = {
     "admin": {
-        "web.dashboard", "web.clients", "web.edit_client", "web.delete_client",
+        "web.dashboard", "web.clients", "web.export_clients", "web.edit_client", "web.delete_client",
         "web.trainers", "web.edit_trainer", "web.delete_trainer",
         "web.subscriptions", "web.freeze_subscription", "web.trainings", "web.export_trainings",
         "web.bookings", "web.cancel_booking", "web.attendance",
-        "web.analytics", "web.export_analytics", "web.logs", "web.logout",
+        "web.analytics", "web.export_analytics", "web.logs", "web.export_logs", "web.logout",
     },
     "trainer": {
         "web.trainings", "web.attendance", "web.analytics", "web.logout",
