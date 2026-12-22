@@ -31,9 +31,17 @@ def seed_demo_accounts(app):
 
     from app import db
     from app.models import Employee
+    from sqlalchemy import inspect, text
 
     with app.app_context():
         db.create_all()
+        # create_all() does not add columns to an existing SQLite table.
+        columns = {column["name"] for column in inspect(db.engine).get_columns("employees")}
+        if "client_id" not in columns:
+            db.session.execute(text("ALTER TABLE employees ADD COLUMN client_id INTEGER REFERENCES clients(id)"))
+        if "trainer_id" not in columns:
+            db.session.execute(text("ALTER TABLE employees ADD COLUMN trainer_id INTEGER REFERENCES trainers(id)"))
+        db.session.commit()
         print(f"База данных приложения: {DATABASE_FILE.resolve()}", flush=True)
 
         usernames = [item["username"].strip() for item in DEMO_ACCOUNTS]
