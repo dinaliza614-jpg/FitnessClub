@@ -2,7 +2,7 @@ name: Python tests
 
 on:
   push:
-    branches: [main, working-site, stable-redesign, demo-ready, architecture-redesign, kt3-kt5-storage-refactor-ui]
+    branches: [main]
   pull_request:
     branches: [main]
 
