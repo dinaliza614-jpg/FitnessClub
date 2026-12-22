@@ -1,4 +1,5 @@
 """HTTP routes for client records."""
+from datetime import date
 from flask import abort, flash, redirect, render_template, request, url_for
 from sqlalchemy.exc import IntegrityError
 from app import db
@@ -9,6 +10,12 @@ from app.modules.xlsx_export import xlsx_response
 
 @bp.get("/")
 def dashboard():
+    from flask_login import current_user
+    if not current_user.is_authenticated:
+        return render_template(
+            "home.html",
+            upcoming_trainings=Training.query.filter(Training.training_date >= date.today()).order_by(Training.training_date, Training.start_time).limit(4).all(),
+        )
     return render_template(
         "dashboard.html",
         clients_count=Client.query.count(),

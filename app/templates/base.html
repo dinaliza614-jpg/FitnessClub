@@ -7,40 +7,40 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body class="app-shell">
+<body class="{% if current_user.is_authenticated %}app-shell{% else %}public-shell{% endif %}">
 {% if current_user.is_authenticated %}
 <aside class="sidebar">
   <a class="brand" href="{{ url_for('web.trainings' if current_user.role in ['trainer', 'visitor'] else 'web.dashboard') }}"><span class="brand-mark">F</span><span>fitness<span class="brand-light">club</span><small>MANAGEMENT SYSTEM</small></span></a>
   <nav class="main-nav" aria-label="Основная навигация">
     {% if current_user.role in ['main_admin','admin'] %}
     <section class="nav-group"><div class="nav-caption">ОБЩЕЕ</div>
-      <a class="nav-link {% if request.endpoint == 'web.dashboard' %}active{% endif %}" href="{{ url_for('web.dashboard') }}">▦ <span>Обзор</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.dashboard' %}active{% endif %}" href="{{ url_for('web.dashboard') }}"><span class="nav-icon" aria-hidden="true">▦</span><span>Обзор</span></a>
     </section>
     <section class="nav-group"><div class="nav-caption">УПРАВЛЕНИЕ КЛУБОМ</div>
-      <a class="nav-link {% if request.endpoint == 'web.clients' %}active{% endif %}" href="{{ url_for('web.clients') }}">♙ <span>Клиенты</span></a>
-      <a class="nav-link {% if request.endpoint == 'web.trainers' %}active{% endif %}" href="{{ url_for('web.trainers') }}">♧ <span>Тренеры</span></a>
-      <a class="nav-link {% if request.endpoint == 'web.subscriptions' %}active{% endif %}" href="{{ url_for('web.subscriptions') }}">▤ <span>Абонементы</span></a>
-      <a class="nav-link {% if request.endpoint == 'web.bookings' %}active{% endif %}" href="{{ url_for('web.bookings') }}">▣ <span>Записи</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.clients' %}active{% endif %}" href="{{ url_for('web.clients') }}"><span class="nav-icon" aria-hidden="true">♙</span><span>Клиенты</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.trainers' %}active{% endif %}" href="{{ url_for('web.trainers') }}"><span class="nav-icon" aria-hidden="true">♧</span><span>Тренеры</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.subscriptions' %}active{% endif %}" href="{{ url_for('web.subscriptions') }}"><span class="nav-icon" aria-hidden="true">▤</span><span>Абонементы</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.bookings' %}active{% endif %}" href="{{ url_for('web.bookings') }}"><span class="nav-icon" aria-hidden="true">▣</span><span>Записи</span></a>
     </section>
     {% endif %}
     <section class="nav-group"><div class="nav-caption">ТРЕНИРОВКИ</div>
-      <a class="nav-link {% if request.endpoint == 'web.trainings' %}active{% endif %}" href="{{ url_for('web.trainings') }}">◷ <span>Расписание</span></a>
-      {% if current_user.role in ['main_admin','admin','trainer'] %}<a class="nav-link {% if request.endpoint == 'web.attendance' %}active{% endif %}" href="{{ url_for('web.attendance') }}">✓ <span>Посещения</span></a>{% endif %}
+      <a class="nav-link {% if request.endpoint == 'web.trainings' %}active{% endif %}" href="{{ url_for('web.trainings') }}"><span class="nav-icon" aria-hidden="true">◷</span><span>{{ 'Моё расписание' if current_user.role == 'trainer' else 'Расписание тренировок' }}</span></a>
+      {% if current_user.role in ['main_admin','admin','trainer'] %}<a class="nav-link {% if request.endpoint == 'web.attendance' %}active{% endif %}" href="{{ url_for('web.attendance') }}"><span class="nav-icon" aria-hidden="true">✓</span><span>Посещения</span></a>{% endif %}
     </section>
     {% if current_user.role in ['main_admin','admin'] %}
     <section class="nav-group"><div class="nav-caption">АНАЛИТИКА</div>
-      <a class="nav-link {% if request.endpoint == 'web.analytics' %}active{% endif %}" href="{{ url_for('web.analytics') }}">⌁ <span>Аналитика</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.analytics' %}active{% endif %}" href="{{ url_for('web.analytics') }}"><span class="nav-icon" aria-hidden="true">⌁</span><span>Аналитика</span></a>
     </section>
     {% endif %}
     {% if current_user.role in ['main_admin','admin'] %}
     <section class="nav-group"><div class="nav-caption">СИСТЕМА</div>
-      <a class="nav-link {% if request.endpoint == 'web.logs' %}active{% endif %}" href="{{ url_for('web.logs') }}">≡ <span>Журнал действий</span></a>
-      {% if current_user.role == 'main_admin' %}<a class="nav-link {% if request.endpoint == 'web.staff' %}active{% endif %}" href="{{ url_for('web.staff') }}">⚙ <span>Пользователи и роли</span></a>{% endif %}
-      <a class="nav-link {% if request.endpoint == 'web.data_tools' %}active{% endif %}" href="{{ url_for('web.data_tools') }}">⇧ <span>Импорт и резервные копии</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.logs' %}active{% endif %}" href="{{ url_for('web.logs') }}"><span class="nav-icon" aria-hidden="true">≡</span><span>Журнал действий</span></a>
+      {% if current_user.role == 'main_admin' %}<a class="nav-link {% if request.endpoint == 'web.staff' %}active{% endif %}" href="{{ url_for('web.staff') }}"><span class="nav-icon" aria-hidden="true">⚙</span><span>Пользователи</span></a>{% endif %}
+      <a class="nav-link {% if request.endpoint == 'web.data_tools' %}active{% endif %}" href="{{ url_for('web.data_tools') }}"><span class="nav-icon" aria-hidden="true">⇧</span><span>Данные и копии</span></a>
     </section>
     {% endif %}
   </nav>
-  <div class="sidebar-bottom"><a class="nav-link" href="{{ url_for('web.profile') }}">♙ <span>Мой профиль</span></a><a class="nav-link" href="{{ url_for('web.notifications') }}">♧ <span>Уведомления{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</span></a>{% if current_user.role == 'visitor' %}<a class="nav-link" href="{{ url_for('web.my_bookings') }}">▣ <span>Мои записи</span></a>{% endif %}<div class="profile-mini"><span class="profile-avatar">{{ current_user.username[:1]|upper }}</span><div><b>{{ current_user.username }}</b><small>{{ {'main_admin':'Главный администратор','admin':'Администратор','trainer':'Тренер','visitor':'Посетитель'}.get(current_user.role, current_user.role) }}</small></div></div><a class="logout-link" href="{{ url_for('web.logout') }}">↪ Выйти</a></div>
+  <div class="sidebar-bottom"><a class="nav-link {% if request.endpoint == 'web.profile' %}active{% endif %}" href="{{ url_for('web.profile') }}"><span class="nav-icon" aria-hidden="true">♙</span><span>Мой профиль</span></a>{% if current_user.role == 'visitor' %}<a class="nav-link {% if request.endpoint == 'web.my_bookings' %}active{% endif %}" href="{{ url_for('web.my_bookings') }}"><span class="nav-icon" aria-hidden="true">▣</span><span>Мои записи</span></a>{% endif %}<a class="nav-link {% if request.endpoint == 'web.notifications' %}active{% endif %}" href="{{ url_for('web.notifications') }}"><span class="nav-icon" aria-hidden="true">♧</span><span>Уведомления{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</span></a><div class="profile-mini"><span class="profile-avatar">{{ current_user.username[:1]|upper }}</span><div><b>{{ current_user.username }}</b><small>{{ {'main_admin':'Главный администратор','admin':'Администратор','trainer':'Тренер','visitor':'Посетитель'}.get(current_user.role, current_user.role) }}</small></div></div><a class="logout-link" href="{{ url_for('web.logout') }}">↪ Выйти</a></div>
 </aside>
 <main class="main-area">
   <header class="topbar"><div><div class="breadcrumb">FITNESSCLUB <span>/</span> {% block breadcrumb %}ПАНЕЛЬ УПРАВЛЕНИЯ{% endblock %}</div><h1>{% block heading %}Обзор{% endblock %}</h1></div><div class="topbar-right"><a class="notification-link" href="{{ url_for('web.notifications') }}" title="Уведомления">♧{% if unread_notifications %}<span class="notification-count">{{ unread_notifications }}</span>{% endif %}</a><a class="top-user" href="{{ url_for('web.profile') }}">{{ current_user.username }}</a><span class="secure-pill"><i></i> Защищённый доступ</span></div></header>
