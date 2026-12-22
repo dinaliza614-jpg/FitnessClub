@@ -148,6 +148,8 @@ def profile():
         else:
             old_username = current_user.username
             current_user.username = username
+            if old_username != username:
+                ActionLog.query.filter_by(actor=old_username).update({"actor": username}, synchronize_session=False)
             if new_password:
                 current_user.password_hash = generate_password_hash(new_password)
             db.session.commit()
