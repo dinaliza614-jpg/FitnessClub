@@ -116,3 +116,40 @@ def test_root_redirects_trainer_and_visitor_to_allowed_trainings_page(client, ap
 def test_root_dashboard_is_available_to_admin(client):
     response = client.get("/", follow_redirects=False)
     assert response.status_code == 200
+
+
+def test_last_active_main_admin_cannot_be_blocked_or_demoted(client, app):
+    with app.app_context():
+        admins = Employee.query.filter_by(role="main_admin", is_active=True).count()
+        assert admins == 1
+        target = Employee.query.filter_by(role="main_admin", is_active=True).one()
+        target_id = target.id
+
+    response = client.post(f"/staff/{target_id}/status", follow_redirects=True)
+    assert "последнего активного главного администратора".encode() in response.data
+    response = client.post(
+        f"/staff/{target_id}/role",
+        data={"role": "admin"},
+        follow_redirects=True,
+    )
+    assert "последнего активного главного администратора".encode() in response.data
+    with app.app_context():
+        target = db.session.get(Employee, target_id)
+        assert target.is_active is True
+        assert target.role == "main_admin"
+
+
+def test_trainer_cannot_create_training_or_cancel_booking(client, app):
+    with app.app_context():
+        trainer = Employee.query.filter_by(role="trainer").first()
+        if trainer is None:
+            trainer = Employee(
+                username="write-guard-trainer",
+                password_hash=generate_password_hash("trainer-password"),
+                role="trainer",
+            )
+            db.session.add(trainer)
+            db.session.commit()
+    sign_in(client, trainer.username, "trainer-password" if trainer.username == "write-guard-trainer" else "test-password")
+    assert client.post("/trainings", data={}).status_code == 403
+    assert client.post("/bookings/1/cancel").status_code == 403
