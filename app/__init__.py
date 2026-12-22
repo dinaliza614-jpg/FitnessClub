@@ -35,4 +35,14 @@ def create_app(config_object="config.Config"):
 
     from app.routes import bp
     app.register_blueprint(bp)
+
+    @app.context_processor
+    def inject_user_notifications():
+        from flask_login import current_user
+        from app.models import Notification
+        unread = 0
+        if current_user.is_authenticated:
+            unread = Notification.query.filter_by(recipient_id=current_user.id, is_read=False).count()
+        return {"unread_notifications": unread}
+
     return app
