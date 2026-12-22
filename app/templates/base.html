@@ -27,7 +27,7 @@
       <a class="nav-link {% if request.endpoint == 'web.trainings' %}active{% endif %}" href="{{ url_for('web.trainings') }}">◷ <span>Расписание</span></a>
       {% if current_user.role in ['main_admin','admin','trainer'] %}<a class="nav-link {% if request.endpoint == 'web.attendance' %}active{% endif %}" href="{{ url_for('web.attendance') }}">✓ <span>Посещения</span></a>{% endif %}
     </section>
-    {% if current_user.role in ['main_admin','admin','trainer'] %}
+    {% if current_user.role in ['main_admin','admin'] %}
     <section class="nav-group"><div class="nav-caption">АНАЛИТИКА</div>
       <a class="nav-link {% if request.endpoint == 'web.analytics' %}active{% endif %}" href="{{ url_for('web.analytics') }}">⌁ <span>Аналитика</span></a>
     </section>
