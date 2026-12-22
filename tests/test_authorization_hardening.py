@@ -141,15 +141,13 @@ def test_last_active_main_admin_cannot_be_blocked_or_demoted(client, app):
 
 def test_trainer_cannot_create_training_or_cancel_booking(client, app):
     with app.app_context():
-        trainer = Employee.query.filter_by(role="trainer").first()
-        if trainer is None:
-            trainer = Employee(
-                username="write-guard-trainer",
-                password_hash=generate_password_hash("trainer-password"),
-                role="trainer",
-            )
-            db.session.add(trainer)
-            db.session.commit()
-    sign_in(client, trainer.username, "trainer-password" if trainer.username == "write-guard-trainer" else "test-password")
+        trainer = Employee(
+            username="write-guard-trainer",
+            password_hash=generate_password_hash("trainer-password"),
+            role="trainer",
+        )
+        db.session.add(trainer)
+        db.session.commit()
+    sign_in(client, "write-guard-trainer", "trainer-password")
     assert client.post("/trainings", data={}).status_code == 403
     assert client.post("/bookings/1/cancel").status_code == 403
