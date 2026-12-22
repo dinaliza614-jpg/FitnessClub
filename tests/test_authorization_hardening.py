@@ -118,25 +118,31 @@ def test_root_dashboard_is_available_to_admin(client):
     assert response.status_code == 200
 
 
-def test_last_active_main_admin_cannot_be_blocked_or_demoted(client, app):
+def test_admin_protection_never_leaves_zero_active_main_admins(client, app):
     with app.app_context():
-        admins = Employee.query.filter_by(role="main_admin", is_active=True).count()
-        assert admins == 1
-        target = Employee.query.filter_by(role="main_admin", is_active=True).one()
+        target = Employee(
+            username="second-main-admin",
+            password_hash=generate_password_hash("second-admin-password"),
+            role="main_admin",
+        )
+        db.session.add(target)
+        db.session.commit()
         target_id = target.id
 
-    response = client.post(f"/staff/{target_id}/status", follow_redirects=True)
-    assert "последнего активного главного администратора".encode() in response.data
-    response = client.post(
-        f"/staff/{target_id}/role",
-        data={"role": "admin"},
-        follow_redirects=True,
-    )
-    assert "последнего активного главного администратора".encode() in response.data
+    # The other main administrator can be blocked while the signed-in one remains active.
+    client.post(f"/staff/{target_id}/status", follow_redirects=True)
     with app.app_context():
-        target = db.session.get(Employee, target_id)
-        assert target.is_active is True
-        assert target.role == "main_admin"
+        assert Employee.query.filter_by(role="main_admin", is_active=True).count() == 1
+
+    # The signed-in last administrator cannot disable or demote themselves.
+    response = client.post("/staff/1/status", follow_redirects=True)
+    assert "Нельзя отключить собственную учётную запись.".encode() in response.data
+    response = client.post("/staff/1/role", data={"role": "admin"}, follow_redirects=True)
+    assert "Нельзя менять собственную роль.".encode() in response.data
+    with app.app_context():
+        remaining = db.session.get(Employee, 1)
+        assert remaining.is_active is True
+        assert remaining.role == "main_admin"
 
 
 def test_trainer_cannot_create_training_or_cancel_booking(client, app):
