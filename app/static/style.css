@@ -14,6 +14,8 @@
   --radius-sm:8px;--radius-md:12px;--radius-lg:18px;
   --shadow:0 8px 26px rgba(24,43,75,.055);
   --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;
+  --sidebar-width:260px;--control-height:42px;--control-height-sm:36px;
+  --text-xs:11px;--text-sm:12px;--text-md:13px;--text-base:14px;--text-lg:18px;
 }
 *{box-sizing:border-box}
 html{min-width:320px;scroll-behavior:smooth}
@@ -113,7 +115,8 @@ tbody tr:hover{background:#fafbfe}
 tbody tr:last-child td{border-bottom:0}
 .empty{padding:28px 16px;color:#8794a8;text-align:center}
 .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.actions form{margin:0}\n.booking-action{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;min-width:220px;align-items:center}.booking-action select{min-height:35px;padding:6px 8px;font-size:11px}.booking-action button{min-height:35px}
+.actions form{margin:0}
+.booking-action{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;min-width:220px;align-items:center}.booking-action select{min-height:35px;padding:6px 8px;font-size:11px}.booking-action button{min-height:35px}
 .muted{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
 .status{display:inline-flex;align-items:center;padding:5px 10px;border-radius:30px;background:#eef2fa;color:#536d9e;font-size:11px;font-weight:600;white-space:nowrap}
 .status-active{background:var(--success-bg);color:var(--success)}
@@ -307,3 +310,54 @@ tbody tr:last-child td{border-bottom:0}
 .subscription-facts strong{color:var(--ink-soft);font-size:13px}
 .subscription-freezes{margin-top:17px;padding-top:13px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:12px}
 .subscription-freezes p{margin:5px 0 0;color:var(--muted);font-size:12px}
+
+
+/* Shared interaction and layout refinements */
+button,.button{min-height:var(--control-height);white-space:normal;text-align:center}
+button.small,.button.small{min-height:var(--control-height-sm)}
+input,select,textarea{min-height:var(--control-height)}
+.sidebar{width:var(--sidebar-width)}
+.main-area{width:calc(100% - var(--sidebar-width));margin-left:var(--sidebar-width);min-width:0}
+.panel,.stats article,.public-card,.subscription-card{min-width:0}
+.panel-head .actions,.panel-head>.actions{justify-content:flex-end}
+.actions form,.role-form form,.inline-status-form{display:inline-flex;align-items:center}
+td form{margin:0}
+td .actions{min-width:0}
+.filter-actions .reset-icon{height:var(--control-height);width:var(--control-height);flex:0 0 var(--control-height)}
+.table-wrap{max-width:100%;overscroll-behavior-x:contain}
+table{min-width:640px}
+.public-schedule{min-width:0}
+.public-session>div{min-width:0}
+.public-session time{white-space:nowrap}
+.auth-card{max-height:calc(100vh - 32px);overflow-y:auto}
+.auth-form label{min-width:0}
+button:focus-visible,.button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:3px}
+button[aria-busy=true]{cursor:progress;opacity:.72}
+@media(max-width:1100px){
+  .sidebar{width:230px}
+  .main-area{width:calc(100% - 230px);margin-left:230px}
+}
+@media(max-width:760px){
+  .sidebar{width:100%}
+  .main-area{width:100%;margin-left:0}
+  .topbar{flex-wrap:wrap}
+  .panel-head>.actions{width:100%;justify-content:flex-start}
+  .table-wrap{margin-right:-2px}
+  .freeze-form{min-width:0}
+  .role-form{max-width:100%}
+  .notification-item{align-items:flex-start}
+}
+@media(max-width:520px){
+  .topbar{gap:10px}
+  .topbar>div:first-child{min-width:0}
+  .topbar-right{flex:0 0 auto}
+  .panel-head>.count{margin-left:0}
+  .filter-actions{width:100%}
+  .filter-actions>button{flex:1}
+  .booking-action{grid-template-columns:minmax(0,1fr);min-width:150px}
+  .booking-action button{width:100%}
+  .public-session{align-items:flex-start;flex-direction:column;gap:7px}
+  .public-session time{text-align:left}
+  .subscription-facts{gap:10px}
+  .auth-card{max-height:none}
+}

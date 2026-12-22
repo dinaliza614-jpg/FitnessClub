@@ -39,6 +39,9 @@ def test_public_registration_creates_visitor_and_logs_user_outside_staff_area(cl
         data={
             "full_name": "Новый посетитель",
             "phone": "+79990001234",
+            "full_name": "Новый Посетитель",
+            "phone": "+79990001122",
+            "email": "new-visitor@example.test",
             "username": "new-visitor",
             "password": "visitor-secret",
             "confirm_password": "visitor-secret",
@@ -52,18 +55,20 @@ def test_public_registration_creates_visitor_and_logs_user_outside_staff_area(cl
     with app.app_context():
         employee = Employee.query.filter_by(username="new-visitor").one()
         assert employee.role == "visitor"
+        assert employee.client_id is not None
+        assert employee.client.full_name == "Новый Посетитель"
 
 
 def test_registration_rejects_short_password_and_duplicate_username(client, app):
     client.get("/logout")
     short_password = client.post(
         "/register",
-        data={"username": "short-user", "password": "123", "confirm_password": "123"},
+        data={"full_name": "Короткий Пароль", "phone": "+79990001123", "username": "short-user", "password": "123", "confirm_password": "123"},
     )
     assert "не менее 8".encode() in short_password.data
     duplicate = client.post(
         "/register",
-        data={"username": "fixture-admin", "password": "valid-pass-123", "confirm_password": "valid-pass-123"},
+        data={"full_name": "Дубликат Логина", "phone": "+79990001124", "username": "fixture-admin", "password": "valid-pass-123", "confirm_password": "valid-pass-123"},
     )
     assert "уже существует".encode() in duplicate.data
 

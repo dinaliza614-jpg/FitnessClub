@@ -16,6 +16,8 @@ def dashboard():
             "home.html",
             upcoming_trainings=Training.query.filter(Training.training_date >= date.today()).order_by(Training.training_date, Training.start_time).limit(4).all(),
         )
+    if current_user.role in {"trainer", "visitor"}:
+        return redirect(url_for("web.trainings"))
     return render_template(
         "dashboard.html",
         clients_count=Client.query.count(),
