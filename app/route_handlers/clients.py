@@ -5,6 +5,7 @@ from app import db
 from app.models import Client, Subscription, Trainer, Training, Booking
 from app.modules import clients as client_service
 from app.routes import bp, _audit, _csv_response
+from app.modules.xlsx_export import xlsx_response
 
 @bp.get("/")
 def dashboard():
@@ -88,4 +89,17 @@ def export_clients():
     _audit("export", "client", new_values={
         "exported_rows": len(rows), "filters": request.args.to_dict()
     })
+    return response
+
+
+@bp.get("/export/clients.xlsx")
+def export_clients_xlsx():
+    statement, _sort = client_service.client_query(request.args)
+    rows = statement.all()
+    response = xlsx_response(
+        "fitnessclub_clients.xlsx", "Клиенты",
+        ["ID", "ФИО клиента", "Телефон", "Электронная почта"],
+        [[item.id, item.full_name, item.phone, item.email or ""] for item in rows],
+    )
+    _audit("export", "client", new_values={"format": "xlsx", "exported_rows": len(rows), "filters": request.args.to_dict()})
     return response
