@@ -41,6 +41,8 @@ def seed_demo_accounts(app):
             db.session.execute(text("ALTER TABLE employees ADD COLUMN client_id INTEGER REFERENCES clients(id)"))
         if "trainer_id" not in columns:
             db.session.execute(text("ALTER TABLE employees ADD COLUMN trainer_id INTEGER REFERENCES trainers(id)"))
+        db.session.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_employees_client_id ON employees(client_id) WHERE client_id IS NOT NULL"))
+        db.session.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_employees_trainer_id ON employees(trainer_id) WHERE trainer_id IS NOT NULL"))
         db.session.commit()
         print(f"База данных приложения: {DATABASE_FILE.resolve()}", flush=True)
 
