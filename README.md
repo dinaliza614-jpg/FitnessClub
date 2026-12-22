@@ -37,7 +37,7 @@ FitnessClub/
 │   ├── data_model.md
 │   ├── erd.md                 # ER-диаграмма
 │   ├── access_matrix.md       # матрица ролей и прав
-│   └── test_scenarios.md      # 29 приёмочных сценариев
+│   └── test_scenarios.md      # 30 приёмочных сценариев
 ├── screenshots/               # реальные скриншоты после локального запуска
 ├── tests/                     # автоматические тесты
 ├── instance/                  # локальная SQLite-БД (создаётся автоматически)
