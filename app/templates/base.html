@@ -36,6 +36,7 @@
     <section class="nav-group"><div class="nav-caption">СИСТЕМА</div>
       <a class="nav-link {% if request.endpoint == 'web.logs' %}active{% endif %}" href="{{ url_for('web.logs') }}">≡ <span>Журнал действий</span></a>
       {% if current_user.role == 'main_admin' %}<a class="nav-link {% if request.endpoint == 'web.staff' %}active{% endif %}" href="{{ url_for('web.staff') }}">⚙ <span>Пользователи и роли</span></a>{% endif %}
+      <a class="nav-link {% if request.endpoint == 'web.data_tools' %}active{% endif %}" href="{{ url_for('web.data_tools') }}">⇧ <span>Импорт и резервные копии</span></a>
     </section>
     {% endif %}
   </nav>
