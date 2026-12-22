@@ -155,3 +155,21 @@ def test_data_tools_screen_is_denied_to_visitor(app):
     client.post("/login", data={"username": "limited-visitor", "password": "test-password"})
     response = client.get("/data-tools")
     assert response.status_code == 403
+
+
+def test_repository_valid_import_example_is_accepted(app):
+    from pathlib import Path
+    with app.app_context():
+        sample = Path(__file__).resolve().parents[1] / "examples" / "import" / "clients_valid.csv"
+        rows = preview_clients_csv(sample.read_bytes())
+        assert len(rows) == 3
+        assert all(row["valid"] for row in rows)
+
+
+def test_repository_invalid_import_example_reports_each_bad_row(app):
+    from pathlib import Path
+    with app.app_context():
+        sample = Path(__file__).resolve().parents[1] / "examples" / "import" / "clients_invalid.csv"
+        rows = preview_clients_csv(sample.read_bytes())
+        assert len(rows) == 4
+        assert sum(not row["valid"] for row in rows) == 3
