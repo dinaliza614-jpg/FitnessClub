@@ -307,3 +307,19 @@ def test_booking_cancellation_notifies_linked_visitor(client, app):
     assert response.status_code == 200
     with app.app_context():
         assert Notification.query.filter_by(recipient_id=visitor_id, event_type="booking_cancelled").count() == 1
+
+
+
+def test_trainer_and_visitor_cannot_export_or_read_global_analytics(client, app):
+    with app.app_context():
+        trainer = Trainer(full_name="Тренер экспорта", specialization="Кардио")
+        db.session.add(trainer)
+        db.session.flush()
+        add_user("export-trainer", role="trainer", trainer_id=trainer.id)
+        add_user("export-visitor", role="visitor")
+    login_as(client, "export-trainer", "secure-pass-123")
+    assert client.get("/export/trainings.csv").status_code == 403
+    assert client.get("/analytics").status_code == 403
+    login_as(client, "export-visitor", "secure-pass-123")
+    assert client.get("/export/clients.csv").status_code == 403
+    assert client.get("/bookings").status_code == 403
