@@ -167,6 +167,7 @@ def test_trainer_cannot_mark_another_trainers_booking(client, app):
         db.session.flush()
         booking = Booking(client_id=customer.id, subscription_id=subscription.id, training_id=training.id)
         db.session.add(booking)
+        db.session.flush()
         booking_id = booking.id
         add_user("limited-trainer", role="trainer", trainer_id=own.id)
     login_as(client, "limited-trainer", "secure-pass-123")
