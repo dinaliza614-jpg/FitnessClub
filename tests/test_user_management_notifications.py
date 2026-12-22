@@ -323,3 +323,61 @@ def test_trainer_and_visitor_cannot_export_or_read_global_analytics(client, app)
     login_as(client, "export-visitor", "secure-pass-123")
     assert client.get("/export/clients.csv").status_code == 403
     assert client.get("/bookings").status_code == 403
+
+
+def test_visitor_can_update_own_contact_details(client, app):
+    with app.app_context():
+        customer = Client(full_name="Старое Имя", phone="+79990008881", email="old@example.test")
+        db.session.add(customer)
+        db.session.flush()
+        visitor = Employee(
+            username="profile-visitor",
+            password_hash=generate_password_hash("visitor-password"),
+            role="visitor",
+            client_id=customer.id,
+        )
+        db.session.add(visitor)
+        db.session.commit()
+        customer_id = customer.id
+    login_as(client, "profile-visitor", "visitor-password")
+    response = client.post("/profile", data={
+        "full_name": "Новое Имя",
+        "phone": "+79990008882",
+        "email": "new@example.test",
+        "username": "profile-visitor",
+        "current_password": "visitor-password",
+        "new_password": "",
+        "confirm_password": "",
+    }, follow_redirects=True)
+    assert response.status_code == 200
+    assert "Профиль обновлён".encode("utf-8") in response.data
+    with app.app_context():
+        customer = db.session.get(Client, customer_id)
+        assert customer.full_name == "Новое Имя"
+        assert customer.phone == "+79990008882"
+        assert customer.email == "new@example.test"
+
+
+def test_visitor_profile_rejects_duplicate_contact_details(client, app):
+    with app.app_context():
+        own = Client(full_name="Свой", phone="+79990008883")
+        other = Client(full_name="Другой", phone="+79990008884")
+        db.session.add_all([own, other])
+        db.session.flush()
+        visitor = Employee(username="duplicate-contact-visitor", password_hash=generate_password_hash("visitor-password"), role="visitor", client_id=own.id)
+        db.session.add(visitor)
+        db.session.commit()
+        own_id = own.id
+    login_as(client, "duplicate-contact-visitor", "visitor-password")
+    response = client.post("/profile", data={
+        "full_name": "Свой",
+        "phone": "+79990008884",
+        "email": "",
+        "username": "duplicate-contact-visitor",
+        "current_password": "visitor-password",
+        "new_password": "",
+        "confirm_password": "",
+    }, follow_redirects=True)
+    assert "уже используется другим клиентом".encode("utf-8") in response.data
+    with app.app_context():
+        assert db.session.get(Client, own_id).phone == "+79990008883"
