@@ -10,6 +10,7 @@ from app.modules.freezes import create_subscription_freeze
 from app.modules.queries import training_query
 from app.modules.trainers import ensure_trainer_available
 from app.routes import bp, _audit, _csv_response
+from app.modules.xlsx_export import xlsx_response
 
 @bp.route("/subscriptions", methods=["GET", "POST"])
 def subscriptions():
@@ -195,3 +196,22 @@ def attendance():
             _audit("mark_attendance", "booking", result="error", new_values={"error": str(error)})
             flash(str(error) or "Не удалось сохранить посещение.", "error")
     return render_template("attendance.html", bookings=Booking.query.order_by(Booking.id.desc()).all())
+
+
+@bp.get("/export/trainings.xlsx")
+def export_trainings_xlsx():
+    try:
+        query, _sort = training_query(request.args)
+        rows = query.all()
+    except ValueError as error:
+        flash(str(error), "error")
+        return redirect(url_for("web.trainings"))
+    response = xlsx_response(
+        "fitnessclub_trainings.xlsx", "Тренировки",
+        ["ID", "Название тренировки", "Тренер", "Специализация", "Дата", "Время", "Длительность, мин", "Вместимость"],
+        [[t.id, t.title, t.trainer.full_name, t.trainer.specialization or "",
+          t.training_date.strftime("%d.%m.%Y"), t.start_time.strftime("%H:%M"),
+          t.duration_minutes, t.capacity] for t in rows],
+    )
+    _audit("export", "training", new_values={"format": "xlsx", "exported_rows": len(rows), "filters": request.args.to_dict()})
+    return response
