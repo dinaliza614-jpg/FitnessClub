@@ -8,7 +8,7 @@ run_app.py также автоматически создаёт/обновляе
 import os
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATABASE_DIR = PROJECT_ROOT / "instance"
 DATABASE_DIR.mkdir(exist_ok=True)
 DATABASE_FILE = DATABASE_DIR / "fitness_club.db"
