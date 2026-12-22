@@ -361,3 +361,6 @@ button[aria-busy=true]{cursor:progress;opacity:.72}
   .subscription-facts{gap:10px}
   .auth-card{max-height:none}
 }
+
+.public-kicker--muted{color:#7188b5}
+.public-card--empty{grid-column:1/-1}
