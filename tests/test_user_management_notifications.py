@@ -79,7 +79,7 @@ def test_admin_user_search_and_account_statistics(client, app):
     response = client.get("/staff?q=find-this-account&role=trainer&status=active")
     assert response.status_code == 200
     assert b"find-this-account" in response.data
-    assert b"Всего аккаунтов" in response.data
+    assert "Всего аккаунтов".encode() in response.data
 
 
 def test_role_change_creates_private_notification(client, app):
