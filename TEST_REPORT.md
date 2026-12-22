@@ -6,11 +6,11 @@
 
 ## Результат автоматического тестирования
 
-**Последний подтверждённый запуск GitHub Actions: 94 passed in 21.58s.**
+**Последний подтверждённый запуск GitHub Actions: 94 passed in 31.17s.**
 
 - Ветка: `main`.
-- Коммит: `81350cf9ef83c2ec27bff94734d35dee2024f61f`.
-- Workflow: [Python tests](https://github.com/dinaliza614-jpg/FitnessClub/actions/runs/51173097008).
+- Коммит: `5279c793843edd095c155590df0d1d0e57d290a5`.
+- Workflow: [Python tests](https://github.com/dinaliza614-jpg/FitnessClub/actions/runs/51173402676).
 - Статус GitHub Actions: `success`.
 - Ошибок и пропущенных тестов в этом запуске нет.
 - Команда локального запуска: `python -m pytest -v`.
