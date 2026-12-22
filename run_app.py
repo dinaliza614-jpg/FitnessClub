@@ -12,15 +12,15 @@ DATABASE_FILE = DATABASE_DIR / "fitness_club.db"
 # разные SQLite-файлы из-за разной текущей рабочей папки.
 os.environ["DATABASE_URL"] = f"sqlite:///{DATABASE_FILE.as_posix()}"
 
-from project_bootstrap import ensure_project_environment
+from scripts.project_bootstrap import ensure_project_environment
 
 ensure_project_environment()
 
 import subprocess
 
 from app import create_app
-from demo_accounts import seed_demo_accounts
-from project_bootstrap import project_python
+from scripts.demo_accounts import seed_demo_accounts
+from scripts.project_bootstrap import project_python
 
 
 def main():
