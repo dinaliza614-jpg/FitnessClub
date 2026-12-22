@@ -37,7 +37,8 @@ FitnessClub/
 │   ├── data_model.md
 │   ├── erd.md                 # ER-диаграмма
 │   ├── access_matrix.md       # матрица ролей и прав
-│   └── test_scenarios.md      # 30 приёмочных сценариев
+│   └── test_scenarios.md      # 40 приёмочных сценариев
+├── examples/import/           # корректный и ошибочный CSV для демонстрации импорта
 ├── screenshots/               # реальные скриншоты после локального запуска
 ├── tests/                     # автоматические тесты
 ├── instance/                  # локальная SQLite-БД (создаётся автоматически)
