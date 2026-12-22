@@ -138,7 +138,7 @@ def test_backup_rejects_unknown_file(app, tmp_path):
 def test_import_detects_duplicate_email_inside_file(app):
     with app.app_context():
         rows = preview_clients_csv(csv_bytes(
-            "full_name,phone,email\\nПервый,79990000007,same@example.test\\nВторой,79990000008,same@example.test\\n"
+            "full_name,phone,email\nПервый,79990000007,same@example.test\nВторой,79990000008,same@example.test\n"
         ))
         assert rows[0]["valid"] is True
         assert rows[1]["valid"] is False
