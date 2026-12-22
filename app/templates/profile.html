@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Мой профиль — FitnessClub{% endblock %}
+{% block heading %}Мой профиль{% endblock %}
+{% block breadcrumb %}ЛИЧНЫЙ КАБИНЕТ{% endblock %}
+{% block content %}
+<section class="panel profile-panel">
+  <div class="panel-head"><div><p class="eyebrow">УЧЁТНАЯ ЗАПИСЬ</p><h2>Личные данные</h2><p class="muted">Роль: {{ {'main_admin':'Главный администратор','admin':'Администратор','trainer':'Тренер','visitor':'Посетитель'}.get(current_user.role, current_user.role) }}</p></div></div>
+  <form method="post" class="form-grid">
+    <label>Логин<input name="username" value="{{ current_user.username }}" minlength="3" maxlength="80" required></label>
+    <label>Текущий пароль<input type="password" name="current_password" autocomplete="current-password" required></label>
+    <label>Новый пароль <span class="muted">(оставьте пустым, если менять не нужно)</span><input type="password" name="new_password" minlength="8" autocomplete="new-password"></label>
+    <label>Повтор нового пароля<input type="password" name="confirm_password" minlength="8" autocomplete="new-password"></label>
+    <button>Сохранить изменения</button>
+  </form>
+</section>
+{% endblock %}
