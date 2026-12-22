@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from app import db
 from app.models import Client, Subscription, Trainer, Training, Booking
 from app.modules import clients as client_service
-from app.routes import bp, _audit, _csv_response
+from app.routes import bp, _audit
 
 @bp.get("/")
 def dashboard():

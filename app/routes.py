@@ -32,7 +32,7 @@ ROLE_ENDPOINTS = {
         "web.trainers", "web.edit_trainer", "web.delete_trainer",
         "web.subscriptions", "web.freeze_subscription", "web.trainings", "web.export_trainings",
         "web.bookings", "web.cancel_booking", "web.attendance",
-        "web.analytics", "web.export_analytics", "web.logs", "web.logout",
+        "web.analytics", "web.export_analytics", "web.logs", "web.export_logs", "web.logout",
     },
     "trainer": {
         "web.trainings", "web.attendance", "web.analytics", "web.logout",
