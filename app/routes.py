@@ -36,9 +36,9 @@ ROLE_ENDPOINTS = {
         "web.analytics", "web.export_analytics", "web.export_analytics_xlsx", "web.logs", "web.export_logs", "web.export_logs_xlsx", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read",
     },
     "trainer": {
-        "web.trainings", "web.attendance", "web.analytics", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read",
+        "web.trainings", "web.attendance", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read",
     },
-    "visitor": {"web.trainings", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read"},
+    "visitor": {"web.trainings", "web.my_bookings", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read"},
 }
 
 
@@ -167,15 +167,28 @@ def staff():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
         role = request.form.get("role", "")
+        client_id = request.form.get("client_id", "").strip()
+        trainer_id = request.form.get("trainer_id", "").strip()
         if len(username) < 3 or len(password) < 8 or role not in {"admin", "trainer", "visitor"}:
             flash("Логин — от 3 символов, пароль — от 8. Выберите допустимую роль.", "error")
         elif Employee.query.filter_by(username=username).first():
             flash("Пользователь с таким логином уже существует.", "error")
+        elif role == "visitor" and client_id and not client_id.isdigit():
+            flash("Выберите корректного клиента.", "error")
+        elif role == "trainer" and trainer_id and not trainer_id.isdigit():
+            flash("Выберите корректного тренера.", "error")
+        elif role == "visitor" and client_id and Employee.query.filter_by(client_id=int(client_id)).first():
+            flash("К этому клиенту уже привязана учётная запись.", "error")
+        elif role == "trainer" and trainer_id and Employee.query.filter_by(trainer_id=int(trainer_id)).first():
+            flash("К этому тренеру уже привязана учётная запись.", "error")
         else:
-            employee = Employee(username=username, password_hash=generate_password_hash(password), role=role)
+            employee = Employee(username=username, password_hash=generate_password_hash(password), role=role,
+                client_id=int(client_id) if role == "visitor" and client_id else None,
+                trainer_id=int(trainer_id) if role == "trainer" and trainer_id else None)
             db.session.add(employee)
             db.session.commit()
-            _audit("create", "employee", employee.id, new_values={"username": username, "role": role})
+            _audit("create", "employee", employee.id, new_values={"username": username, "role": role,
+                "client_id": employee.client_id, "trainer_id": employee.trainer_id})
             flash("Учётная запись создана.", "success")
             return redirect(url_for("web.staff"))
     search = request.args.get("q", "").strip()
@@ -197,7 +210,8 @@ def staff():
         "blocked": Employee.query.filter_by(is_active=False).count(),
         "admins": Employee.query.filter(Employee.role.in_(["main_admin", "admin"]), Employee.is_active.is_(True)).count(),
     }
-    return render_template("staff.html", employees=employees, role_labels=ROLE_LABELS, filters=request.args, stats=stats)
+    return render_template("staff.html", employees=employees, role_labels=ROLE_LABELS, filters=request.args, stats=stats,
+        clients=Client.query.order_by(Client.full_name).all(), trainers=Trainer.query.order_by(Trainer.full_name).all())
 
 
 @bp.post("/staff/<int:employee_id>/role")
@@ -216,6 +230,10 @@ def update_staff_role(employee_id):
     else:
         old_role = employee.role
         employee.role = role
+        if role != "visitor":
+            employee.client_id = None
+        if role != "trainer":
+            employee.trainer_id = None
         notify_user(employee.id, "role_changed", "Изменена роль учётной записи", f"Ваша роль изменена: {ROLE_LABELS.get(old_role, old_role)} → {ROLE_LABELS.get(role, role)}.")
         db.session.commit()
         _audit("role_change", "employee", employee.id, old_values={"role": old_role}, new_values={"role": role})
