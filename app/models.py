@@ -22,6 +22,10 @@ class Employee(UserMixin, db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     is_active = db.Column(db.Boolean, nullable=False, default=True)
     role = db.Column(db.String(20), nullable=False, default="visitor")
+    client_id = db.Column(ForeignKey("clients.id"), unique=True, nullable=True)
+    trainer_id = db.Column(ForeignKey("trainers.id"), unique=True, nullable=True)
+    client = relationship("Client", foreign_keys=[client_id])
+    trainer_profile = relationship("Trainer", foreign_keys=[trainer_id])
 
 
 class Trainer(db.Model):
@@ -127,3 +131,16 @@ class ActionLog(db.Model):
     actor = db.Column(db.String(120), nullable=False, default="Локальный пользователь")
     old_values = db.Column(db.Text)
     new_values = db.Column(db.Text)
+
+
+class Notification(db.Model):
+    __tablename__ = "notifications"
+    __table_args__ = (CheckConstraint("event_type IN ('booking_created', 'booking_cancelled', 'training_assigned', 'role_changed', 'account_blocked', 'account_unblocked')", name="ck_notification_event_type"),)
+    id = db.Column(db.Integer, primary_key=True)
+    recipient_id = db.Column(ForeignKey("employees.id", ondelete="CASCADE"), nullable=False, index=True)
+    event_type = db.Column(db.String(40), nullable=False, index=True)
+    title = db.Column(db.String(160), nullable=False)
+    message = db.Column(db.String(500), nullable=False)
+    is_read = db.Column(db.Boolean, nullable=False, default=False, index=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
+    recipient = relationship("Employee", backref="notifications")
