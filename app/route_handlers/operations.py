@@ -11,6 +11,7 @@ from app.modules.queries import training_query
 from app.modules.trainers import ensure_trainer_available
 from app.routes import bp, _audit, _csv_response
 from app.modules.xlsx_export import xlsx_response
+from app.modules.notifications import notify_user
 
 @bp.route("/subscriptions", methods=["GET", "POST"])
 def subscriptions():
@@ -80,6 +81,11 @@ def trainings():
                 start_time=start_time, duration_minutes=duration, capacity=capacity)
             db.session.add(training)
             db.session.commit()
+            trainer_account = Employee.query.filter_by(trainer_id=trainer.id, is_active=True).first()
+            if trainer_account:
+                notify_user(trainer_account.id, "training_assigned", "Назначено занятие",
+                    f"Вам назначено занятие «{title}» на {training_date:%d.%m.%Y} в {start_time:%H:%M}.")
+                db.session.commit()
             _audit("create", "training", training.id, new_values={"title": title, "trainer_id": trainer.id,
                 "training_date": training_date, "capacity": capacity})
             flash("Тренировка добавлена.", "success")
@@ -90,6 +96,8 @@ def trainings():
             flash(str(error) or "Проверьте данные тренировки.", "error")
     try:
         query, sort = training_query(request.args)
+        if current_user.role == "trainer":
+            query = query.filter(Training.trainer_id == current_user.trainer_id) if current_user.trainer_id else query.filter(db.false())
         rows = query.all()
         filter_error = None
     except ValueError as error:
@@ -140,6 +148,15 @@ def bookings():
                 booking = Booking(client_id=client.id, subscription_id=subscription.id, training_id=training.id)
                 db.session.add(booking)
             db.session.commit()
+            visitor_account = Employee.query.filter_by(client_id=client.id, is_active=True).first()
+            if visitor_account:
+                notify_user(visitor_account.id, "booking_created", "Запись на тренировку подтверждена",
+                    f"Вы записаны на «{training.title}» {training.training_date:%d.%m.%Y} в {training.start_time:%H:%M}.")
+            trainer_account = Employee.query.filter_by(trainer_id=training.trainer_id, is_active=True).first()
+            if trainer_account:
+                notify_user(trainer_account.id, "booking_created", "Новая запись на занятие",
+                    f"Клиент {client.full_name} записан на «{training.title}».")
+            db.session.commit()
             _audit("create_or_reactivate", "booking", booking.id, new_values={"client_id": client.id, "training_id": training.id})
             flash("Клиент записан на тренировку.", "success")
             return redirect(url_for("web.bookings"))
@@ -161,6 +178,11 @@ def cancel_booking(booking_id):
     if booking.status == "active":
         booking.status = "cancelled"
         db.session.commit()
+        visitor_account = Employee.query.filter_by(client_id=booking.client_id, is_active=True).first()
+        if visitor_account:
+            notify_user(visitor_account.id, "booking_cancelled", "Запись отменена",
+                f"Запись на «{booking.training.title}» {booking.training.training_date:%d.%m.%Y} отменена.")
+            db.session.commit()
         _audit("cancel", "booking", booking.id, old_values={"status": old_status}, new_values={"status": "cancelled"})
         flash("Запись отменена.", "success")
     return redirect(url_for("web.bookings"))
@@ -174,6 +196,9 @@ def attendance():
             status = request.form["status"]
             if booking.status == "cancelled":
                 raise ValueError("Нельзя отметить посещение отменённой записи.")
+            if current_user.role == "trainer" and booking.training.trainer_id != current_user.trainer_id:
+                from flask import abort
+                abort(403)
             employee = db.session.get(Employee, current_user.id)
             previous_status = booking.attendance.status if booking.attendance else None
             if booking.attendance:
@@ -195,7 +220,10 @@ def attendance():
             db.session.rollback()
             _audit("mark_attendance", "booking", result="error", new_values={"error": str(error)})
             flash(str(error) or "Не удалось сохранить посещение.", "error")
-    return render_template("attendance.html", bookings=Booking.query.order_by(Booking.id.desc()).all())
+    booking_query = Booking.query.join(Training)
+    if current_user.role == "trainer":
+        booking_query = booking_query.filter(Training.trainer_id == current_user.trainer_id) if current_user.trainer_id else booking_query.filter(db.false())
+    return render_template("attendance.html", bookings=booking_query.order_by(Booking.id.desc()).all())
 
 
 @bp.get("/export/trainings.xlsx")
