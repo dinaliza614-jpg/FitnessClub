@@ -81,3 +81,18 @@
 
 /* Compact reset controls and wider audit details */
 .reset-icon{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid #e0e6ef;border-radius:8px;color:#6078a5;text-decoration:none;font-size:20px;line-height:1;flex:0 0 34px}.reset-icon:hover{background:#f0f3fa;color:#4265ad}.filter-actions .reset-icon{margin-left:2px}.log-details{min-width:190px;max-width:560px}.log-details details{margin:3px 0;font-size:10px;color:#61718b}.log-details details[open]{min-width:min(520px,55vw);max-width:560px;padding:8px 10px;background:#f8faff;border:1px solid #e5eaf3;border-radius:8px}.log-details summary{cursor:pointer;font-weight:700;color:#526b9e}.log-details code{display:block;max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:#f0f3f9;border-radius:6px;margin-top:8px;font-size:10px;line-height:1.55}
+
+
+/* Personal notification center */
+.notification-link{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;color:#526b9e;text-decoration:none;background:#f3f6fb;font-size:19px}
+.notification-link:hover{background:#e8eef9;color:#3f5e9d}
+.notification-count{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:10px;background:#d95f62;color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center}
+.notification-list{display:flex;flex-direction:column;gap:8px}
+.notification-item{display:flex;gap:12px;padding:14px 15px;border:1px solid #e8edf5;border-radius:11px;background:#fff}
+.notification-item.unread{background:#f7f9ff;border-color:#dbe4f7}
+.notification-mark{color:#8b9bb9;font-size:13px;padding-top:3px}
+.notification-item.unread .notification-mark{color:#5476bd}
+.notification-body{min-width:0}
+.notification-body strong{display:block;color:#34435e;font-size:13px}
+.notification-body p{margin:5px 0;color:#62718a;font-size:12px;line-height:1.5}
+.notification-body small{color:#8a96a9;font-size:10px}
