@@ -4,6 +4,9 @@
 
 ```mermaid
 erDiagram
+    CLIENT o|--o| EMPLOYEE : account_for
+    TRAINER o|--o| EMPLOYEE : account_for
+    EMPLOYEE ||--o{ NOTIFICATION : receives
     CLIENT ||--o{ SUBSCRIPTION : owns
     CLIENT ||--o{ BOOKING : makes
     TRAINER ||--o{ TRAINING : leads
@@ -24,6 +27,9 @@ erDiagram
         string username UK
         string password_hash
         boolean is_active
+        string role
+        int client_id FK
+        int trainer_id FK
     }
     TRAINER {
         int id PK
@@ -70,6 +76,15 @@ erDiagram
         string status
         datetime recorded_at
     }
+    NOTIFICATION {
+        int id PK
+        int recipient_id FK
+        string event_type
+        string title
+        string message
+        boolean is_read
+        datetime created_at
+    }
     ACTION_LOG {
         int id PK
         datetime occurred_at
@@ -84,3 +99,6 @@ erDiagram
 ```
 
 ACTION_LOG.entity_id — идентификатор объекта для аудита, не внешний ключ. Это позволяет сохранить историю после удаления объекта.
+
+
+Учетная запись Employee может быть связана с одной карточкой CLIENT (посетитель) или TRAINER (тренер). Поля связи допускают NULL, чтобы аккаунты можно было создать до назначения карточки. NOTIFICATION хранит личные события, адресованные конкретному Employee; статус прочтения индивидуален.
