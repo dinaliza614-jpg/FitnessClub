@@ -6,11 +6,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from datetime import date, time, timedelta
 
 from app import create_app, db
-from app.models import Booking, Client, Subscription, Trainer, Training
+from app.models import Booking, Client, Employee, Subscription, Trainer, Training
 
 
 def seed():
     app = create_app()
+    from scripts.demo_accounts import seed_demo_accounts
+    seed_demo_accounts(app)
     with app.app_context():
         trainers = Trainer.query.order_by(Trainer.id).limit(4).all()
         while len(trainers) < 4:
@@ -58,8 +60,18 @@ def seed():
                 db.session.add(Booking(client_id=client.id, subscription_id=subscriptions[number - 1].id,
                     training_id=training.id, status="active"))
 
+        demo_visitor = Employee.query.filter_by(username="demo_visitor").first()
+        demo_trainer = Employee.query.filter_by(username="demo_trainer").first()
+        if demo_visitor and demo_visitor.client_id is None:
+            linked = Employee.query.filter(Employee.client_id == clients[0].id).first()
+            if linked is None:
+                demo_visitor.client_id = clients[0].id
+        if demo_trainer and demo_trainer.trainer_id is None:
+            linked = Employee.query.filter(Employee.trainer_id == trainers[0].id).first()
+            if linked is None:
+                demo_trainer.trainer_id = trainers[0].id
         db.session.commit()
-        print("Демо-данные готовы: 30 клиентов, 4 тренера, 30 тренировочных слотов и абонементы.")
+        print("Демо-данные готовы: 30 клиентов, 4 тренера, 30 тренировочных слотов, абонементы и привязки демо-аккаунтов.")
 
 
 if __name__ == "__main__":
