@@ -1,4 +1,4 @@
-from datetime import date, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from app import db
 from app.models import ActionLog, Attendance, Booking, Client, Employee, Subscription, Trainer, Training
@@ -144,3 +144,36 @@ def test_client_csv_export_uses_active_filters(client, app):
     assert "ФИО клиента" in decoded
     assert "Иван Тестовый" in decoded
     assert "Яна БезАбонемента" not in decoded
+
+
+def test_action_log_supports_text_and_date_filters(client, app):
+    with app.app_context():
+        entry = ActionLog(
+            occurred_at=datetime.combine(date.today(), time(12, 0)),
+            action="update", entity_type="client", entity_id=777,
+            result="success", actor="Тестовый оператор",
+            old_values='{"name":"До"}', new_values='{"name":"После"}',
+        )
+        db.session.add(entry)
+        db.session.commit()
+    response = client.get(f"/logs?q=Тестовый&date_from={date.today().isoformat()}&date_to={date.today().isoformat()}")
+    assert response.status_code == 200
+    assert "Тестовый оператор".encode("utf-8") in response.data
+    assert "После".encode("utf-8") in response.data
+
+
+def test_action_log_csv_export_respects_filters(client, app):
+    with app.app_context():
+        db.session.add(ActionLog(
+            occurred_at=datetime.combine(date.today(), time(12, 0)),
+            action="update", entity_type="client", entity_id=778,
+            result="success", actor="Оператор экспорта",
+            old_values='{"name":"Старое"}', new_values='{"name":"Новое"}',
+        ))
+        db.session.commit()
+    response = client.get(f"/export/logs.csv?q=Оператор&date_from={date.today().isoformat()}")
+    assert response.status_code == 200
+    data = response.data.decode("utf-8-sig")
+    assert "Пользователь" in data
+    assert "Оператор экспорта" in data
+    assert "Новое" in data
