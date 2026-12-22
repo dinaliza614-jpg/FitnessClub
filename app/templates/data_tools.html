@@ -1,18 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Инструменты данных — FitnessClub<script>
-  (() => {
-    const checkboxes = document.querySelectorAll('input[name="booking_ids"]');
-    const counter = document.getElementById("selected-bookings-count");
-    const submit = document.getElementById("bulk-submit");
-    const updateSelection = () => {
-      const selected = document.querySelectorAll('input[name="booking_ids"]:checked').length;
-      counter.textContent = selected;
-      submit.disabled = selected === 0;
-    };
-    checkboxes.forEach((checkbox) => checkbox.addEventListener("change", updateSelection));
-    updateSelection();
-  })();
-</script>
+{% block title %}Инструменты данных — FitnessClub
 {% endblock %}
 {% block heading %}Импорт, массовые операции и резервные копии{% endblock %}
 {% block breadcrumb %}ИНСТРУМЕНТЫ ДАННЫХ{% endblock %}
@@ -52,4 +39,18 @@
   {% for backup in backups %}<tr><td>{{ backup.name }}</td><td>{{ (backup.stat().st_size / 1024)|round(1) }} КБ</td><td><form method="post" action="{{ url_for('web.restore_database') }}" onsubmit="return confirm('Перед восстановлением будет создана копия текущей базы. Продолжить?')"><input type="hidden" name="filename" value="{{ backup.name }}"><button class="small danger">Восстановить</button></form></td></tr>{% else %}<tr><td colspan="3" class="empty">Резервных копий пока нет.</td></tr>{% endfor %}
   </tbody></table></div>
 </section>
+<script>
+  (() => {
+    const checkboxes = document.querySelectorAll('input[name="booking_ids"]');
+    const counter = document.getElementById("selected-bookings-count");
+    const submit = document.getElementById("bulk-submit");
+    const updateSelection = () => {
+      const selected = document.querySelectorAll('input[name="booking_ids"]:checked').length;
+      counter.textContent = selected;
+      submit.disabled = selected === 0;
+    };
+    checkboxes.forEach((checkbox) => checkbox.addEventListener("change", updateSelection));
+    updateSelection();
+  })();
+</script>
 {% endblock %}
