@@ -5,7 +5,7 @@
 {% block content %}
 <section class="panel">
   <div class="panel-head"><div><p class="eyebrow">ВАШИ ЗАНЯТИЯ</p><h2>Записи на тренировки</h2><p class="muted">Здесь собраны все ваши бронирования и их текущий статус.</p></div><a class="button secondary" href="{{ url_for('web.trainings') }}">Выбрать занятие</a></div>
-  {% if link_missing %}<div class="empty">Аккаунт пока не связан с карточкой клиента. Обратитесь к администратору клуба.</div>
+  {% if link_missing %}<div class="empty">Учётная запись не связана с карточкой клиента. Обратитесь к администратору клуба.</div>
   {% else %}
   {% if not active_subscriptions %}<div class="alert warning">Нет действующего абонемента. После оформления он отобразится здесь, и вы сможете записываться на занятия.</div>{% endif %}
   <div class="table-wrap"><table><thead><tr><th>Тренировка</th><th>Тренер</th><th>Дата и время</th><th>Статус</th><th>Действие</th></tr></thead><tbody>

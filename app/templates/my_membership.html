@@ -6,7 +6,7 @@
 <section class="panel">
   <div class="panel-head"><div><p class="eyebrow">ВАШИ УСЛОВИЯ ПОСЕЩЕНИЯ</p><h2>Абонементы</h2><p class="muted">Здесь отображаются только абонементы, оформленные на ваш аккаунт.</p></div><a class="button secondary" href="{{ url_for('web.trainings') }}">К расписанию</a></div>
   {% if link_missing %}
-    <div class="empty">Аккаунт пока не связан с карточкой клиента. Обратитесь к администратору клуба.</div>
+    <div class="empty">Учётная запись не связана с карточкой клиента. Обратитесь к администратору клуба.</div>
   {% elif not subscriptions %}
     <div class="empty"><h3>Абонемент пока не оформлен</h3><p class="muted">Когда клуб оформит абонемент и привяжет его к вашему профилю, срок действия и посещения появятся здесь.</p></div>
   {% else %}

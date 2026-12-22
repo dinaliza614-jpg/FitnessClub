@@ -53,7 +53,7 @@
       {% elif visitor_subscriptions %}<form method="post" action="{{ url_for('web.create_my_booking') }}" class="booking-action"><input type="hidden" name="training_id" value="{{ t.id }}"><select name="subscription_id" aria-label="Выберите абонемент для занятия {{ t.title }}">{% for sub in visitor_subscriptions %}<option value="{{ sub.id }}">{{ sub.plan_name }} · до {{ sub.end_date.strftime('%d.%m.%Y') }}</option>{% endfor %}</select><button class="small" type="submit">Записаться</button></form>
       {% else %}<span class="muted">Нужен абонемент</span>{% endif %}
     </td>{% endif %}
-  </tr>{% else %}<tr><td colspan="{{ 7 if current_user.role == 'visitor' else 6 }}" class="empty">Занятий по выбранным условиям нет. Попробуйте изменить фильтры.</td></tr>{% endfor %}
+  </tr>{% else %}<tr><td colspan="{{ 7 if current_user.role == 'visitor' else 6 }}" class="empty">Ничего не найдено. Измените условия поиска или сбросьте фильтры.</td></tr>{% endfor %}
   </tbody></table></div>
   {% if current_user.role == 'visitor' %}<p class="muted">После записи занятие появится в разделе «Мои записи».</p>{% endif %}
 </section>
