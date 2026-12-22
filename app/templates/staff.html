@@ -1,4 +1,44 @@
-{% extends "base.html" %}{% block title %}Пользователи — FitnessClub{% endblock %}{% block heading %}Пользователи и роли{% endblock %}{% block breadcrumb %}УПРАВЛЕНИЕ ДОСТУПОМ{% endblock %}{% block content %}
-<section class="welcome"><div><p class="eyebrow">УПРАВЛЕНИЕ ПЕРСОНАЛОМ</p><h2>Контроль доступа к системе</h2><p>Создавайте учётные записи и назначайте уровень доступа каждому сотруднику.</p></div><span class="welcome-icon">⚙</span></section>
-<section class="panel"><div class="panel-head"><div><p class="eyebrow">НОВАЯ УЧЁТНАЯ ЗАПИСЬ</p><h2>Добавить пользователя</h2></div></div><form method="post" class="form-grid"><label>Логин<input name="username" required minlength="3" maxlength="80"></label><label>Временный пароль<input type="password" name="password" required minlength="8" autocomplete="new-password"></label><label>Роль<select name="role" required><option value="admin">Администратор</option><option value="trainer">Тренер</option><option value="visitor">Посетитель</option></select></label><button>Создать пользователя</button></form></section>
-<section class="panel"><div class="panel-head"><h2>Все учётные записи</h2><span class="count">{{ employees|length }} пользователей</span></div><div class="table-wrap"><table><thead><tr><th>ПОЛЬЗОВАТЕЛЬ</th><th>ТЕКУЩАЯ РОЛЬ</th><th>ИЗМЕНИТЬ РОЛЬ</th><th>СТАТУС</th></tr></thead><tbody>{% for employee in employees %}<tr><td><strong>{{ employee.username }}</strong><br><span class="muted">ID: {{ employee.id }}</span></td><td>{{ role_labels.get(employee.role, employee.role) }}</td><td>{% if employee.id != current_user.id %}<form class="role-form" method="post" action="{{ url_for('web.update_staff_role', employee_id=employee.id) }}"><select name="role">{% for value,label in role_labels.items() %}<option value="{{ value }}" {% if employee.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="small">Сохранить</button></form>{% else %}<span class="muted">Текущая учётная запись</span>{% endif %}</td><td><span class="status {{ 'status-active' if employee.is_active else 'status-inactive' }}">{{ 'Активен' if employee.is_active else 'Отключён' }}</span><form method="post" action="{{ url_for('web.toggle_staff_status', employee_id=employee.id) }}" class="inline-status-form" onsubmit="return confirm('{{ 'Отключить' if employee.is_active else 'Включить' }} эту учётную запись?')"><button class="small {{ 'danger' if employee.is_active else 'secondary' }}" {% if employee.id == current_user.id %}disabled title="Нельзя отключить самого себя"{% endif %}>{{ 'Отключить' if employee.is_active else 'Включить' }}</button></form></td></tr>{% else %}<tr><td colspan="4" class="empty">Пользователей пока нет.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Пользователи — FitnessClub{% endblock %}
+{% block heading %}Пользователи и роли{% endblock %}
+{% block breadcrumb %}УПРАВЛЕНИЕ ДОСТУПОМ{% endblock %}
+{% block content %}
+<section class="stats">
+  <article><span>Всего аккаунтов</span><strong>{{ stats.total }}</strong></article>
+  <article><span>Активных</span><strong>{{ stats.active }}</strong></article>
+  <article><span>Заблокированных</span><strong>{{ stats.blocked }}</strong></article>
+  <article><span>Администраторов</span><strong>{{ stats.admins }}</strong></article>
+</section>
+<section class="panel">
+  <div class="panel-head"><div><p class="eyebrow">НОВАЯ УЧЁТНАЯ ЗАПИСЬ</p><h2>Добавить пользователя</h2></div></div>
+  <form method="post" class="form-grid">
+    <label>Логин<input name="username" required minlength="3" maxlength="80"></label>
+    <label>Временный пароль<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <label>Роль<select name="role" required><option value="admin">Администратор</option><option value="trainer">Тренер</option><option value="visitor">Посетитель</option></select></label>
+    <label>Связать с тренером (для роли «Тренер»)<select name="trainer_id"><option value="">Не связывать</option>{% for t in trainers %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}</select></label>
+    <label>Связать с клиентом (для роли «Посетитель»)<select name="client_id"><option value="">Не связывать</option>{% for c in clients %}<option value="{{ c.id }}">{{ c.full_name }} · {{ c.phone }}</option>{% endfor %}</select></label>
+    <button>Создать пользователя</button>
+  </form>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>Поиск пользователей</h2><span class="count">{{ employees|length }} найдено</span></div>
+  <form method="get" class="filter-grid">
+    <label>Логин<input name="q" value="{{ filters.get('q','') }}" placeholder="Введите логин"></label>
+    <label>Роль<select name="role"><option value="">Все роли</option>{% for value,label in role_labels.items() %}<option value="{{ value }}" {% if filters.get('role') == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>Статус<select name="status"><option value="">Все</option><option value="active" {% if filters.get('status') == 'active' %}selected{% endif %}>Активные</option><option value="blocked" {% if filters.get('status') == 'blocked' %}selected{% endif %}>Заблокированные</option></select></label>
+    <div class="filter-actions"><button>Найти</button><a class="reset-icon" href="{{ url_for('web.staff') }}" title="Сбросить">↺</a></div>
+  </form>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>Все учётные записи</h2></div>
+  <div class="table-wrap"><table><thead><tr><th>ПОЛЬЗОВАТЕЛЬ</th><th>РОЛЬ</th><th>ИЗМЕНИТЬ РОЛЬ</th><th>СТАТУС</th><th>АКТИВНОСТЬ</th></tr></thead><tbody>
+  {% for employee in employees %}<tr>
+    <td><strong>{{ employee.username }}</strong><br><span class="muted">ID: {{ employee.id }}</span>{% if employee.client %}<br><span class="muted">Клиент: {{ employee.client.full_name }}</span>{% elif employee.trainer_profile %}<br><span class="muted">Тренер: {{ employee.trainer_profile.full_name }}</span>{% endif %}</td>
+    <td>{{ role_labels.get(employee.role, employee.role) }}</td>
+    <td>{% if employee.id != current_user.id %}<form class="role-form" method="post" action="{{ url_for('web.update_staff_role', employee_id=employee.id) }}"><select name="role">{% for value,label in role_labels.items() %}<option value="{{ value }}" {% if employee.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="small">Сохранить</button></form>{% else %}<span class="muted">Текущий аккаунт</span>{% endif %}</td>
+    <td><span class="status {{ 'status-active' if employee.is_active else 'status-inactive' }}">{{ 'Активен' if employee.is_active else 'Заблокирован' }}</span><form method="post" action="{{ url_for('web.toggle_staff_status', employee_id=employee.id) }}" class="inline-status-form" onsubmit="return confirm('{{ 'Заблокировать' if employee.is_active else 'Разблокировать' }} аккаунт?')"><button class="small {{ 'danger' if employee.is_active else 'secondary' }}" {% if employee.id == current_user.id %}disabled{% endif %}>{{ 'Заблокировать' if employee.is_active else 'Разблокировать' }}</button></form></td>
+    <td><a class="table-link" href="{{ url_for('web.staff_activity', employee_id=employee.id) }}">Журнал пользователя →</a></td>
+  </tr>{% else %}<tr><td colspan="5" class="empty">Пользователи не найдены.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}
