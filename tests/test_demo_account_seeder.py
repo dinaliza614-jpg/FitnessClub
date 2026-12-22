@@ -1,7 +1,7 @@
 from werkzeug.security import check_password_hash
 
 from app.models import Employee
-from demo_accounts import DEMO_ACCOUNTS, seed_demo_accounts
+from scripts.demo_accounts import DEMO_ACCOUNTS, seed_demo_accounts
 
 
 def test_demo_account_seeder_writes_all_roles_and_valid_password_hashes(app):
