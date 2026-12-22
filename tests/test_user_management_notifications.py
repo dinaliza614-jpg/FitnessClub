@@ -3,7 +3,7 @@ from datetime import date, time, timedelta
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import db
-from app.models import Booking, Client, Employee, Notification, Subscription, Trainer, Training
+from app.models import ActionLog, Booking, Client, Employee, Notification, Subscription, Trainer, Training
 
 
 def login_as(client, username, password):
@@ -254,3 +254,56 @@ def test_notifications_survive_new_app_instance(client, app):
     reopened = create_app(ReopenedConfig)
     with reopened.app_context():
         assert Notification.query.filter_by(recipient_id=user_id, title="Сохраняется").count() == 1
+
+
+
+def test_logout_is_saved_in_user_activity_log(client, app):
+    client.get("/logout")
+    with app.app_context():
+        assert ActionLog.query.filter_by(actor="fixture-admin", action="logout", entity_type="employee").count() == 1
+
+
+def test_training_creation_notifies_linked_trainer(client, app):
+    with app.app_context():
+        trainer = Trainer(full_name="Тренер назначения", specialization="Пилатес")
+        db.session.add(trainer)
+        db.session.flush()
+        trainer_id = trainer.id
+        trainer_user = add_user("training-assigned-trainer", role="trainer", trainer_id=trainer_id)
+        trainer_user_id = trainer_user.id
+    response = client.post("/trainings", data={
+        "title": "Новая тренировка для тренера",
+        "trainer_id": str(trainer_id),
+        "training_date": (date.today() + timedelta(days=2)).isoformat(),
+        "start_time": "12:30",
+        "duration_minutes": "60",
+        "capacity": "12",
+    }, follow_redirects=True)
+    assert response.status_code == 200
+    with app.app_context():
+        notice = Notification.query.filter_by(recipient_id=trainer_user_id, event_type="training_assigned").one()
+        assert "Новая тренировка для тренера" in notice.message
+
+
+def test_booking_cancellation_notifies_linked_visitor(client, app):
+    with app.app_context():
+        customer = Client(full_name="Клиент отмены", phone="+79990009996")
+        trainer = Trainer(full_name="Тренер отмены", specialization="Йога")
+        db.session.add_all([customer, trainer])
+        db.session.flush()
+        subscription = Subscription(client_id=customer.id, plan_name="План", start_date=date.today(),
+            end_date=date.today() + timedelta(days=30), status="active", visit_limit=5, visits_used=0)
+        training = Training(trainer_id=trainer.id, title="Отменяемая тренировка", training_date=date.today() + timedelta(days=1),
+            start_time=time(16), duration_minutes=60, capacity=10)
+        db.session.add_all([subscription, training])
+        db.session.flush()
+        booking = Booking(client_id=customer.id, subscription_id=subscription.id, training_id=training.id)
+        db.session.add(booking)
+        db.session.flush()
+        booking_id = booking.id
+        visitor = add_user("cancel-notice-visitor", client_id=customer.id)
+        visitor_id = visitor.id
+    response = client.post(f"/bookings/{booking_id}/cancel", follow_redirects=True)
+    assert response.status_code == 200
+    with app.app_context():
+        assert Notification.query.filter_by(recipient_id=visitor_id, event_type="booking_cancelled").count() == 1
