@@ -226,7 +226,7 @@ def test_blocking_account_creates_notification_and_prevents_login(client, app):
     client.post(f"/staff/{target_id}/status")
     with app.app_context():
         assert Notification.query.filter_by(recipient_id=target_id, event_type="account_blocked").count() == 1
-        assert Employee.query.get(target_id).is_active is False
+        assert db.session.get(Employee, target_id).is_active is False
 
 
 def test_user_activity_page_is_restricted_to_main_admin(client, app):
