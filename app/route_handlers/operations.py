@@ -97,7 +97,7 @@ def trainings():
     try:
         query, sort = training_query(request.args)
         if current_user.role == "trainer":
-            query = query.filter(Training.trainer_id == current_user.trainer_id) if current_user.trainer_id else query.filter(db.false())
+            query = query.filter(Training.trainer_id == current_user.trainer_id) if current_user.trainer_id else query.filter(Training.id == -1)
         rows = query.all()
         filter_error = None
     except ValueError as error:
@@ -222,7 +222,7 @@ def attendance():
             flash(str(error) or "Не удалось сохранить посещение.", "error")
     booking_query = Booking.query.join(Training)
     if current_user.role == "trainer":
-        booking_query = booking_query.filter(Training.trainer_id == current_user.trainer_id) if current_user.trainer_id else booking_query.filter(db.false())
+        booking_query = booking_query.filter(Training.trainer_id == current_user.trainer_id) if current_user.trainer_id else booking_query.filter(Booking.id == -1)
     return render_template("attendance.html", bookings=booking_query.order_by(Booking.id.desc()).all())
 
 
