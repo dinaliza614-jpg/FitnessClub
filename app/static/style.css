@@ -317,7 +317,7 @@ button,.button{min-height:var(--control-height);white-space:normal;text-align:ce
 button.small,.button.small{min-height:var(--control-height-sm)}
 input,select,textarea{min-height:var(--control-height)}
 .sidebar{width:var(--sidebar-width)}
-.main-area{width:calc(100% - var(--sidebar-width));margin-left:var(--sidebar-width);min-width:0}
+.main-area{width:min(calc(100% - var(--sidebar-width)),1600px);margin-left:var(--sidebar-width);min-width:0}
 .panel,.stats article,.public-card,.subscription-card{min-width:0}
 .panel-head .actions,.panel-head>.actions{justify-content:flex-end}
 .actions form,.role-form form,.inline-status-form{display:inline-flex;align-items:center}
