@@ -221,19 +221,23 @@ def update_staff_role(employee_id):
         abort(403)
     employee = db.get_or_404(Employee, employee_id)
     role = request.form.get("role", "")
+    client_id = request.form.get("client_id", "").strip()
+    trainer_id = request.form.get("trainer_id", "").strip()
     if employee.id == current_user.id:
         flash("Нельзя менять собственную роль.", "error")
     elif role not in {"main_admin", "admin", "trainer", "visitor"}:
         flash("Неизвестная роль.", "error")
     elif employee.is_active and employee.role == "main_admin" and role != "main_admin" and Employee.query.filter_by(role="main_admin", is_active=True).count() <= 1:
         flash("Нельзя убрать роль у последнего активного главного администратора.", "error")
+    elif role == "visitor" and client_id and (not client_id.isdigit() or Employee.query.filter(Employee.client_id == int(client_id), Employee.id != employee.id).first()):
+        flash("Клиент указан неверно или уже связан с другой учётной записью.", "error")
+    elif role == "trainer" and trainer_id and (not trainer_id.isdigit() or Employee.query.filter(Employee.trainer_id == int(trainer_id), Employee.id != employee.id).first()):
+        flash("Тренер указан неверно или уже связан с другой учётной записью.", "error")
     else:
         old_role = employee.role
         employee.role = role
-        if role != "visitor":
-            employee.client_id = None
-        if role != "trainer":
-            employee.trainer_id = None
+        employee.client_id = int(client_id) if role == "visitor" and client_id else None
+        employee.trainer_id = int(trainer_id) if role == "trainer" and trainer_id else None
         notify_user(employee.id, "role_changed", "Изменена роль учётной записи", f"Ваша роль изменена: {ROLE_LABELS.get(old_role, old_role)} → {ROLE_LABELS.get(role, role)}.")
         db.session.commit()
         _audit("role_change", "employee", employee.id, old_values={"role": old_role}, new_values={"role": role})
