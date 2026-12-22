@@ -50,7 +50,7 @@ def test_training_filter_empty_result_and_reset(client):
     response = client.get("/trainings?q=nonexistent-training")
     assert response.status_code == 200
     assert "Ничего не найдено".encode() in response.data
-    assert "Сбросить фильтры".encode() in response.data
+    assert "↺".encode("utf-8") in response.data
 
 
 def test_filtered_csv_export_contains_russian_data(client, app):
