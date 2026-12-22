@@ -1,5 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Инструменты данных — FitnessClub{% endblock %}
+{% block title %}Инструменты данных — FitnessClub<script>
+  (() => {
+    const checkboxes = document.querySelectorAll('input[name="booking_ids"]');
+    const counter = document.getElementById("selected-bookings-count");
+    const submit = document.getElementById("bulk-submit");
+    const updateSelection = () => {
+      const selected = document.querySelectorAll('input[name="booking_ids"]:checked').length;
+      counter.textContent = selected;
+      submit.disabled = selected === 0;
+    };
+    checkboxes.forEach((checkbox) => checkbox.addEventListener("change", updateSelection));
+    updateSelection();
+  })();
+</script>
+{% endblock %}
 {% block heading %}Импорт, массовые операции и резервные копии{% endblock %}
 {% block breadcrumb %}ИНСТРУМЕНТЫ ДАННЫХ{% endblock %}
 {% block content %}
@@ -24,10 +38,11 @@
   <form method="post" action="{{ url_for('web.bulk_bookings') }}">
     <label>Операция<select name="operation" required><option value="cancel">Отменить выбранные активные записи</option><option value="present">Отметить присутствие</option><option value="absent">Отметить отсутствие</option></select></label>
     <p class="muted">Выберите записи. Отменённые записи нельзя отметить как посещённые. Для посещений проверяется лимит абонемента.</p>
+    <p class="count" aria-live="polite">Выбрано записей: <strong id="selected-bookings-count">0</strong></p>
     <div class="table-wrap"><table><thead><tr><th>Выбор</th><th>ID</th><th>Клиент</th><th>Занятие</th><th>Дата</th><th>Статус</th></tr></thead><tbody>
     {% for booking in bookings %}<tr><td><input type="checkbox" name="booking_ids" value="{{ booking.id }}"></td><td>{{ booking.id }}</td><td>{{ booking.client.full_name }}</td><td>{{ booking.training.title }}</td><td>{{ booking.training.training_date.strftime('%d.%m.%Y') }}</td><td>{{ booking.status }}</td></tr>{% else %}<tr><td colspan="6" class="empty">Записей пока нет.</td></tr>{% endfor %}
     </tbody></table></div>
-    <button class="danger" onclick="return confirm('Выполнить массовую операцию над выбранными записями?')">Выполнить для выбранных</button>
+    <button class="danger" id="bulk-submit" disabled onclick="return confirm('Выполнить массовую операцию над выбранными записями?')">Выполнить для выбранных</button>
   </form>
 </section>
 <section class="panel">
