@@ -61,7 +61,7 @@ def enforce_roles():
         return redirect(url_for("web.trainings"))
     if endpoint not in ROLE_ENDPOINTS.get(current_user.role, set()):
         abort(403)
-    if current_user.role == "visitor" and request.method != "GET":
+    if current_user.role == "visitor" and request.method != "GET" and endpoint not in {"web.profile", "web.mark_notifications_read"}:
         abort(403)
     if current_user.role == "trainer" and endpoint == "web.trainings" and request.method != "GET":
         abort(403)
@@ -177,6 +177,10 @@ def staff():
             flash("Выберите корректного клиента.", "error")
         elif role == "trainer" and trainer_id and not trainer_id.isdigit():
             flash("Выберите корректного тренера.", "error")
+        elif role == "visitor" and client_id and db.session.get(Client, int(client_id)) is None:
+            flash("Выбранный клиент не найден.", "error")
+        elif role == "trainer" and trainer_id and db.session.get(Trainer, int(trainer_id)) is None:
+            flash("Выбранный тренер не найден.", "error")
         elif role == "visitor" and client_id and Employee.query.filter_by(client_id=int(client_id)).first():
             flash("К этому клиенту уже привязана учётная запись.", "error")
         elif role == "trainer" and trainer_id and Employee.query.filter_by(trainer_id=int(trainer_id)).first():
@@ -229,9 +233,9 @@ def update_staff_role(employee_id):
         flash("Неизвестная роль.", "error")
     elif employee.is_active and employee.role == "main_admin" and role != "main_admin" and Employee.query.filter_by(role="main_admin", is_active=True).count() <= 1:
         flash("Нельзя убрать роль у последнего активного главного администратора.", "error")
-    elif role == "visitor" and client_id and (not client_id.isdigit() or Employee.query.filter(Employee.client_id == int(client_id), Employee.id != employee.id).first()):
+    elif role == "visitor" and client_id and (not client_id.isdigit() or (client_id.isdigit() and (db.session.get(Client, int(client_id)) is None or Employee.query.filter(Employee.client_id == int(client_id), Employee.id != employee.id).first()))):
         flash("Клиент указан неверно или уже связан с другой учётной записью.", "error")
-    elif role == "trainer" and trainer_id and (not trainer_id.isdigit() or Employee.query.filter(Employee.trainer_id == int(trainer_id), Employee.id != employee.id).first()):
+    elif role == "trainer" and trainer_id and (not trainer_id.isdigit() or (trainer_id.isdigit() and (db.session.get(Trainer, int(trainer_id)) is None or Employee.query.filter(Employee.trainer_id == int(trainer_id), Employee.id != employee.id).first()))):
         flash("Тренер указан неверно или уже связан с другой учётной записью.", "error")
     else:
         old_role = employee.role
