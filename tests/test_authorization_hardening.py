@@ -157,3 +157,15 @@ def test_trainer_cannot_create_training_or_cancel_booking(client, app):
     sign_in(client, "write-guard-trainer", "trainer-password")
     assert client.post("/trainings", data={}).status_code == 403
     assert client.post("/bookings/1/cancel").status_code == 403
+
+
+def test_invalid_login_credentials_are_rejected(client):
+    client.get("/logout")
+    response = client.post(
+        "/login",
+        data={"username": "no-such-account", "password": "incorrect-password"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert "Неверный логин или пароль.".encode() in response.data
+    assert client.get("/trainings", follow_redirects=False).status_code == 302
