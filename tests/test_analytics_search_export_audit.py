@@ -177,3 +177,51 @@ def test_action_log_csv_export_respects_filters(client, app):
     assert "Пользователь" in data
     assert "Оператор экспорта" in data
     assert "Новое" in data
+
+
+def test_clients_xlsx_export_contains_russian_headers(client, app):
+    with app.app_context():
+        _make_schedule()
+    response = client.get("/export/clients.xlsx")
+    assert response.status_code == 200
+    assert response.mimetype == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    from io import BytesIO
+    from openpyxl import load_workbook
+    sheet = load_workbook(BytesIO(response.data), read_only=True).active
+    assert sheet["B1"].value == "ФИО клиента"
+    assert sheet["A2"].value == 1
+
+
+def test_trainings_xlsx_export_respects_search_filter(client, app):
+    with app.app_context():
+        _make_schedule()
+    response = client.get("/export/trainings.xlsx?q=продвинутая")
+    assert response.status_code == 200
+    from io import BytesIO
+    from openpyxl import load_workbook
+    sheet = load_workbook(BytesIO(response.data), read_only=True).active
+    assert sheet.max_row == 2
+    assert sheet["B2"].value == "Йога продвинутая"
+
+
+def test_analytics_and_logs_xlsx_exports(client, app):
+    with app.app_context():
+        _make_schedule()
+        db.session.add(ActionLog(
+            occurred_at=datetime.combine(date.today(), time(12, 0)),
+            action="update", entity_type="client", entity_id=779,
+            result="success", actor="Excel тест",
+            old_values='{"name":"До"}', new_values='{"name":"После"}',
+        ))
+        db.session.commit()
+    analytics_response = client.get(f"/export/analytics.xlsx?date_from={date.today().isoformat()}&date_to={(date.today() + timedelta(days=1)).isoformat()}")
+    logs_response = client.get("/export/logs.xlsx?q=Excel")
+    assert analytics_response.status_code == 200
+    assert logs_response.status_code == 200
+    from io import BytesIO
+    from openpyxl import load_workbook
+    analytics_sheet = load_workbook(BytesIO(analytics_response.data), read_only=True).active
+    logs_sheet = load_workbook(BytesIO(logs_response.data), read_only=True).active
+    assert analytics_sheet["A1"].value == "Раздел"
+    assert logs_sheet["G1"].value == "Пользователь"
+    assert logs_sheet["G2"].value == "Excel тест"
