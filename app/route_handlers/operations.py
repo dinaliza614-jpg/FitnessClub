@@ -8,6 +8,7 @@ from app.modules.attendance import mark_attendance, visit_counter_delta
 from app.modules.bookings import validate_booking
 from app.modules.freezes import create_subscription_freeze
 from app.modules.queries import training_query
+from app.modules.trainers import ensure_trainer_available
 from app.routes import bp, _audit, _csv_response
 
 @bp.route("/subscriptions", methods=["GET", "POST"])
@@ -73,6 +74,7 @@ def trainings():
             title = request.form.get("title", "").strip()
             if not title or duration < 1 or capacity < 1:
                 raise ValueError("Название, длительность и вместимость должны быть заполнены корректно.")
+            ensure_trainer_available(trainer.id, training_date, start_time, duration)
             training = Training(trainer_id=trainer.id, title=title, training_date=training_date,
                 start_time=start_time, duration_minutes=duration, capacity=capacity)
             db.session.add(training)
