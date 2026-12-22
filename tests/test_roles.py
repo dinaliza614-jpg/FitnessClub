@@ -37,8 +37,6 @@ def test_public_registration_creates_visitor_and_logs_user_outside_staff_area(cl
     response = client.post(
         "/register",
         data={
-            "full_name": "Новый посетитель",
-            "phone": "+79990001234",
             "full_name": "Новый Посетитель",
             "phone": "+79990001122",
             "email": "new-visitor@example.test",
