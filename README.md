@@ -25,6 +25,12 @@ FitnessClub/
 │   ├── modules/               # бизнес-правила и операции с данными
 │   ├── templates/             # HTML-страницы
 │   └── static/style.css       # стили
+├── scripts/                  # служебные команды и подготовка данных
+│   ├── create_admin.py
+│   ├── demo_accounts.py
+│   ├── init_db.py
+│   ├── project_bootstrap.py
+│   └── seed_demo.py
 ├── docs/
 │   ├── architecture.md
 │   ├── data_model.md
@@ -32,8 +38,6 @@ FitnessClub/
 ├── tests/                     # автоматические тесты
 ├── instance/                  # локальная SQLite-БД (создаётся автоматически)
 ├── config.py
-├── init_db.py
-├── demo_accounts.py
 ├── run_app.py                 # точка запуска
 ├── requirements.txt
 ├── TEST_REPORT.md
@@ -44,7 +48,7 @@ FitnessClub/
 
 1. Скачайте ZIP рабочей ветки и распакуйте его.
 2. Откройте в PyCharm папку, где находятся `run_app.py` и `requirements.txt`.
-3. Установите зависимости командой `python -m pip install -r requirements.txt` (если они ещё не установлены), затем запустите `run_app.py` кнопкой Run. Приложение создаст необходимые таблицы и подключит SQLite; демонстрационные учётные записи создаются скриптом `demo_accounts.py`.
+3. Установите зависимости командой `python -m pip install -r requirements.txt` (если они ещё не установлены), затем запустите `run_app.py` кнопкой Run. Приложение создаст необходимые таблицы и подключит SQLite; демонстрационные учётные записи создаются скриптом `scripts/demo_accounts.py`.
 4. Откройте адрес `http://127.0.0.1:5001`.
 
 Если зависимости нужно установить вручную:
@@ -56,7 +60,7 @@ python -m pip install -r requirements.txt
 Если нужно отдельно создать таблицы:
 
 ```powershell
-python init_db.py
+python scripts/init_db.py
 ```
 
 Файл БД локального запуска: `instance/fitness_club.db`. Не удаляйте его, если хотите сохранить созданные записи. Данные остаются после закрытия и повторного запуска приложения.
@@ -116,7 +120,7 @@ python -m pytest -v
 Для наполнения базы 30 клиентами, абонементами, тренерами и тренировками выполните:
 
 ```powershell
-python seed_demo.py
+python scripts/seed_demo.py
 ```
 
 Скрипт можно запускать повторно: он проверяет существующие демо-записи и не должен создавать их дубликаты. Используйте только тестовую локальную базу.
