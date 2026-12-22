@@ -173,3 +173,16 @@ def test_repository_invalid_import_example_reports_each_bad_row(app):
         rows = preview_clients_csv(sample.read_bytes())
         assert len(rows) == 4
         assert sum(not row["valid"] for row in rows) == 3
+
+
+def test_restore_route_writes_audit_record(client, app):
+    from app.models import ActionLog
+    with app.app_context():
+        backup = create_backup()
+        filename = backup.name
+    response = client.post("/data-tools/restore", data={"filename": filename}, follow_redirects=True)
+    assert response.status_code == 200
+    with app.app_context():
+        entry = ActionLog.query.filter_by(action="backup_restore", entity_type="database").first()
+        assert entry is not None
+        assert filename in entry.new_values

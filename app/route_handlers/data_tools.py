@@ -121,6 +121,7 @@ def restore_database():
         if filename not in candidates:
             raise ValueError("Резервная копия не найдена.")
         restore_backup(candidates[filename])
+        _audit("backup_restore", "database", new_values={"filename": filename})
         flash("База восстановлена из " + filename + ". Перед восстановлением создана копия текущих данных.", "success")
     except Exception as error:
         db.session.rollback()
