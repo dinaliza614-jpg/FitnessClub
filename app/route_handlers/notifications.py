@@ -1,4 +1,5 @@
 """Личный центр уведомлений: пользователь видит только собственные сообщения."""
+from datetime import date
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 from app import db
@@ -62,6 +63,8 @@ def create_my_booking():
         ).one_or_none()
         if training is None:
             raise ValueError("Тренировка не найдена.")
+        if training.training_date < date.today():
+            raise ValueError("Нельзя записаться на прошедшую тренировку.")
         if subscription is None:
             raise ValueError("Выберите свой действующий абонемент.")
         existing = Booking.query.filter_by(

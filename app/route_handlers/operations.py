@@ -98,6 +98,8 @@ def trainings():
         query, sort = training_query(request.args)
         if current_user.role == "trainer":
             query = query.filter(Training.trainer_id == current_user.trainer_id) if current_user.trainer_id else query.filter(Training.id == -1)
+        elif current_user.role == "visitor":
+            query = query.filter(Training.training_date >= date.today())
         rows = query.all()
         filter_error = None
     except ValueError as error:

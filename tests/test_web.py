@@ -311,3 +311,49 @@ def test_visitor_membership_page_shows_only_own_subscriptions(client, app):
     assert response.status_code == 200
     assert "Месяц безлимит".encode("utf-8") in response.data
     assert "Без ограничений".encode("utf-8") in response.data
+
+
+def test_visitor_cannot_book_past_training(client, app):
+    from datetime import date, time, timedelta
+    with app.app_context():
+        customer = Client(full_name="Прошедшая тренировка", phone="+79990007773")
+        trainer = Trainer(full_name="Тренер Прошедшей")
+        db.session.add_all([customer, trainer])
+        db.session.flush()
+        visitor = Employee(username="past-visitor", password_hash=generate_password_hash("visitor-password"), role="visitor", client_id=customer.id)
+        subscription = Subscription(client_id=customer.id, plan_name="Безлимит", start_date=date.today()-timedelta(days=30), end_date=date.today()+timedelta(days=30), status="active", visit_limit=None, visits_used=0)
+        training = Training(trainer_id=trainer.id, title="Прошедшая", training_date=date.today()-timedelta(days=1), start_time=time(10,0), duration_minutes=60, capacity=8)
+        db.session.add_all([visitor, subscription, training])
+        db.session.commit()
+        training_id, subscription_id = training.id, subscription.id
+    client.get("/logout")
+    client.post("/login", data={"username":"past-visitor","password":"visitor-password"})
+    response = client.post("/my-bookings/book", data={"training_id":training_id,"subscription_id":subscription_id}, follow_redirects=True)
+    assert "Нельзя записаться на прошедшую тренировку".encode("utf-8") in response.data
+    with app.app_context():
+        assert Booking.query.filter_by(training_id=training_id).count() == 0
+
+
+def test_visitor_cannot_cancel_another_clients_booking(client, app):
+    from datetime import date, time, timedelta
+    with app.app_context():
+        own_client = Client(full_name="Свой клиент", phone="+79990007774")
+        other_client = Client(full_name="Чужой клиент", phone="+79990007775")
+        trainer = Trainer(full_name="Тренер Безопасности")
+        db.session.add_all([own_client, other_client, trainer])
+        db.session.flush()
+        visitor = Employee(username="private-booking-visitor", password_hash=generate_password_hash("visitor-password"), role="visitor", client_id=own_client.id)
+        subscription = Subscription(client_id=other_client.id, plan_name="Месяц", start_date=date.today(), end_date=date.today()+timedelta(days=30), status="active", visit_limit=None, visits_used=0)
+        training = Training(trainer_id=trainer.id, title="Чужое занятие", training_date=date.today()+timedelta(days=1), start_time=time(12,0), duration_minutes=60, capacity=5)
+        db.session.add_all([visitor, subscription, training])
+        db.session.flush()
+        booking = Booking(client_id=other_client.id, subscription_id=subscription.id, training_id=training.id)
+        db.session.add(booking)
+        db.session.commit()
+        booking_id=booking.id
+    client.get("/logout")
+    client.post("/login", data={"username":"private-booking-visitor","password":"visitor-password"})
+    response=client.post(f"/my-bookings/{booking_id}/cancel")
+    assert response.status_code == 403
+    with app.app_context():
+        assert db.session.get(Booking, booking_id).status == "active"
