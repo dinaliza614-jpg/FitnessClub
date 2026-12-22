@@ -86,3 +86,61 @@ def test_client_operation_is_written_to_persistent_action_log(client, app):
         assert entry.entity_id is not None
         assert "Проверка Журнала" in entry.new_values
         assert entry.actor == "fixture-admin"
+
+
+
+def test_analytics_excludes_cancelled_bookings_from_occupancy(client, app):
+    with app.app_context():
+        trainer, client_one, subscription, first, _second, _booking = _make_schedule()
+        client_two = Client(full_name="Отменивший запись", phone="+79991112234")
+        db.session.add(client_two)
+        db.session.flush()
+        subscription_two = Subscription(
+            client_id=client_two.id, plan_name="Тестовый",
+            start_date=date.today() - timedelta(days=1),
+            end_date=date.today() + timedelta(days=10),
+            status="active", visit_limit=5, visits_used=0,
+        )
+        db.session.add(subscription_two)
+        db.session.flush()
+        db.session.add(Booking(
+            client_id=client_two.id, subscription_id=subscription_two.id,
+            training_id=first.id, status="cancelled",
+        ))
+        db.session.commit()
+
+        from app.modules.analytics import build_analytics
+        report = build_analytics(date.today(), date.today() + timedelta(days=1))
+
+        assert report["bookings_count"] == 2
+        assert report["cancelled_bookings"] == 1
+        assert report["occupied_bookings"] == 1
+        assert report["clients_count"] == 1
+        assert report["occupancy_percent"] == 5.0
+        assert report["trainer_rows"][0][1] == 2
+
+
+def test_client_filters_can_be_combined_and_sorted(client, app):
+    with app.app_context():
+        trainer, first_client, subscription, first, _second, _booking = _make_schedule()
+        another = Client(full_name="Яна БезАбонемента", phone="+79991112235")
+        db.session.add(another)
+        db.session.commit()
+        first_client_id = first_client.id
+
+    response = client.get("/clients?q=Иван&email=with&subscription_status=active&has_bookings=yes&sort=name_desc")
+    assert response.status_code == 200
+    assert "Иван Тестовый".encode() in response.data
+    assert "Найдено: 1".encode() in response.data
+    assert "Яна БезАбонемента".encode() not in response.data
+
+
+def test_client_csv_export_uses_active_filters(client, app):
+    with app.app_context():
+        _make_schedule()
+    response = client.get("/export/clients.csv?q=Иван&email=with")
+    assert response.status_code == 200
+    decoded = response.data.decode("utf-8-sig")
+    assert "ФИО клиента" in decoded
+    assert "Иван Тестовый" in decoded
+    assert "Яна БезАбонемента" not in decoded
