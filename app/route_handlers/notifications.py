@@ -2,8 +2,16 @@
 from flask import flash, redirect, render_template, url_for
 from flask_login import current_user
 from app import db
-from app.models import Notification
+from app.models import Booking, Notification
 from app.routes import bp, _audit
+
+
+@bp.get("/my-bookings")
+def my_bookings():
+    if not current_user.client_id:
+        return render_template("my_bookings.html", bookings=[], link_missing=True)
+    rows = Booking.query.filter_by(client_id=current_user.client_id).order_by(Booking.created_at.desc()).all()
+    return render_template("my_bookings.html", bookings=rows, link_missing=False)
 
 
 @bp.get("/notifications")
