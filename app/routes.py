@@ -121,6 +121,7 @@ def register():
 @login_required
 def logout():
     employee_id = current_user.id
+    _audit("logout", "employee", employee_id, new_values={"username": current_user.username})
     logout_user()
     flash("Вы вышли из системы.", "success")
     return redirect(url_for("web.login"))
