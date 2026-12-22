@@ -1,34 +1,37 @@
 """HTTP routes for analytics, exports and audit log."""
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
+from sqlalchemy import or_
 from flask import flash, redirect, render_template, request, url_for
 from app import db
 from app.models import ActionLog
 from app.modules.analytics import build_analytics
 from app.routes import bp, _audit, _csv_response
 
+
+def _period_from_args():
+    today = date.today()
+    date_from = date.fromisoformat(request.args.get("date_from", (today - timedelta(days=30)).isoformat()))
+    date_to = date.fromisoformat(request.args.get("date_to", today.isoformat()))
+    if date_from > date_to:
+        raise ValueError("Начало периода не может быть позже окончания.")
+    return date_from, date_to
+
+
 @bp.get("/analytics")
 def analytics():
-    today = date.today()
     try:
-        date_from = date.fromisoformat(request.args.get("date_from", (today - timedelta(days=30)).isoformat()))
-        date_to = date.fromisoformat(request.args.get("date_to", today.isoformat()))
-        if date_from > date_to:
-            raise ValueError("Начало периода не может быть позже окончания.")
+        date_from, date_to = _period_from_args()
     except ValueError as error:
         flash(str(error) or "Некорректный период.", "error")
-        date_from, date_to = today - timedelta(days=30), today
+        date_from, date_to = date.today() - timedelta(days=30), date.today()
     report = build_analytics(date_from, date_to)
     return render_template("analytics.html", report=report, date_from=date_from.isoformat(), date_to=date_to.isoformat())
 
 
 @bp.get("/export/analytics.csv")
 def export_analytics():
-    today = date.today()
     try:
-        date_from = date.fromisoformat(request.args.get("date_from", (today - timedelta(days=30)).isoformat()))
-        date_to = date.fromisoformat(request.args.get("date_to", today.isoformat()))
-        if date_from > date_to:
-            raise ValueError("Начало периода не может быть позже окончания.")
+        date_from, date_to = _period_from_args()
     except ValueError as error:
         flash(str(error) or "Некорректный период.", "error")
         return redirect(url_for("web.analytics"))
@@ -60,19 +63,61 @@ def export_analytics():
     return response
 
 
-@bp.get("/logs")
-def logs():
+def _filtered_logs():
     statement = ActionLog.query
+    text_query = request.args.get("q", "").strip()
     action = request.args.get("action", "").strip()
     entity_type = request.args.get("entity_type", "").strip()
     result = request.args.get("result", "").strip()
+    date_from_raw = request.args.get("date_from", "").strip()
+    date_to_raw = request.args.get("date_to", "").strip()
+    if text_query:
+        pattern = f"%{text_query}%"
+        statement = statement.filter(or_(
+            ActionLog.actor.ilike(pattern), ActionLog.action.ilike(pattern),
+            ActionLog.entity_type.ilike(pattern), ActionLog.old_values.ilike(pattern),
+            ActionLog.new_values.ilike(pattern),
+        ))
     if action:
         statement = statement.filter(ActionLog.action == action)
     if entity_type:
         statement = statement.filter(ActionLog.entity_type == entity_type)
     if result in {"success", "error"}:
         statement = statement.filter(ActionLog.result == result)
-    entries = statement.order_by(ActionLog.occurred_at.desc(), ActionLog.id.desc()).limit(500).all()
+    if date_from_raw:
+        start = date.fromisoformat(date_from_raw)
+        statement = statement.filter(ActionLog.occurred_at >= datetime.combine(start, time.min))
+    if date_to_raw:
+        end = date.fromisoformat(date_to_raw) + timedelta(days=1)
+        statement = statement.filter(ActionLog.occurred_at < datetime.combine(end, time.min))
+    return statement.order_by(ActionLog.occurred_at.desc(), ActionLog.id.desc())
+
+
+@bp.get("/logs")
+def logs():
+    try:
+        statement = _filtered_logs()
+        entries = statement.limit(500).all()
+    except ValueError:
+        flash("Проверьте формат дат фильтра журнала.", "error")
+        return redirect(url_for("web.logs"))
     return render_template("logs.html", entries=entries, filters=request.args,
         actions=[item[0] for item in db.session.query(ActionLog.action).distinct().order_by(ActionLog.action).all()],
         entity_types=[item[0] for item in db.session.query(ActionLog.entity_type).distinct().order_by(ActionLog.entity_type).all()])
+
+
+@bp.get("/export/logs.csv")
+def export_logs():
+    try:
+        entries = _filtered_logs().all()
+    except ValueError:
+        flash("Проверьте формат дат фильтра журнала.", "error")
+        return redirect(url_for("web.logs"))
+    rows = [[item.id, item.occurred_at.strftime("%d.%m.%Y %H:%M:%S"), item.action,
+             item.entity_type, item.entity_id or "", item.result, item.actor,
+             item.old_values or "", item.new_values or ""] for item in entries]
+    response = _csv_response("fitnessclub_action_log.csv",
+        ["ID", "Дата и время (UTC)", "Действие", "Тип объекта", "ID объекта",
+         "Результат", "Пользователь", "Старые значения", "Новые значения"], rows)
+    _audit("export", "action_log", new_values={"exported_rows": len(entries), "filters": request.args.to_dict()})
+    return response
