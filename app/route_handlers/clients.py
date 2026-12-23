@@ -13,10 +13,7 @@ from flask_login import current_user
 def dashboard():
     from flask_login import current_user
     if not current_user.is_authenticated:
-        return render_template(
-            "home.html",
-            upcoming_trainings=Training.query.filter(Training.training_date >= date.today()).order_by(Training.training_date, Training.start_time).limit(4).all(),
-        )
+        return redirect(url_for("web.login"))
     if current_user.role in {"trainer", "visitor"}:
         return redirect(url_for("web.trainings"))
     return render_template(
