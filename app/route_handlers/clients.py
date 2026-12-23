@@ -29,22 +29,8 @@ def dashboard():
     )
 
 
-@bp.route("/clients", methods=["GET", "POST"])
+@bp.get("/clients")
 def clients():
-    if request.method == "POST":
-        try:
-            created = client_service.create_client(
-                request.form.get("full_name"), request.form.get("phone"), request.form.get("email")
-            )
-            _audit("create", "client", created.id, new_values={
-                "full_name": created.full_name, "phone": created.phone, "email": created.email
-            })
-            flash("Клиент добавлен.", "success")
-            return redirect(url_for("web.clients"))
-        except (ValueError, IntegrityError) as error:
-            db.session.rollback()
-            _audit("create", "client", result="error", new_values={"error": str(error)})
-            flash(str(error) if isinstance(error, ValueError) else "Клиент с такими контактными данными уже существует.", "error")
     query, sort = client_service.client_query(request.args)
     rows = query.all()
     return render_template(
