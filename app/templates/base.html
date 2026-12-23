@@ -17,7 +17,8 @@
       <a class="nav-link {% if request.endpoint == 'web.dashboard' %}active{% endif %}" href="{{ url_for('web.dashboard') }}"><span class="nav-icon" aria-hidden="true">▦</span><span>Обзор</span></a>
     </section>
     <section class="nav-group"><div class="nav-caption">УПРАВЛЕНИЕ КЛУБОМ</div>
-      <a class="nav-link {% if request.endpoint == 'web.clients' %}active{% endif %}" href="{{ url_for('web.clients') }}"><span class="nav-icon" aria-hidden="true">♙</span><span>Клиенты</span></a>
+      <a class="nav-link {% if request.endpoint in ['web.clients', 'web.client_archive'] %}active{% endif %}" href="{{ url_for('web.clients') }}"><span class="nav-icon" aria-hidden="true">♙</span><span>Клиенты</span></a>
+      <a class="nav-link {% if request.endpoint == 'web.client_archive' %}active{% endif %}" href="{{ url_for('web.client_archive') }}"><span class="nav-icon" aria-hidden="true">▣</span><span>Архив клиентов</span></a>
       <a class="nav-link {% if request.endpoint == 'web.trainers' %}active{% endif %}" href="{{ url_for('web.trainers') }}"><span class="nav-icon" aria-hidden="true">♧</span><span>Тренеры</span></a>
       <a class="nav-link {% if request.endpoint == 'web.subscriptions' %}active{% endif %}" href="{{ url_for('web.subscriptions') }}"><span class="nav-icon" aria-hidden="true">▤</span><span>Абонементы</span></a>
       <a class="nav-link {% if request.endpoint == 'web.bookings' %}active{% endif %}" href="{{ url_for('web.bookings') }}"><span class="nav-icon" aria-hidden="true">▣</span><span>Записи</span></a>
