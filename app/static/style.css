@@ -582,3 +582,17 @@ td .actions{gap:7px}
 .inline-status-form{display:inline-flex;vertical-align:middle;align-items:center;margin:0 0 0 9px}
 .inline-status-form button.small{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:142px;min-width:142px;height:38px;min-height:38px;padding:0 10px;white-space:nowrap}
 td .status{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center}
+
+/* Компактная кнопка блокировки и единые отступы */
+.inline-status-form button.small{width:126px;min-width:126px;height:34px;min-height:34px;padding:0 8px;font-size:11px}
+.inline-status-form{margin-left:7px}
+.bulk-operation-form{display:grid;justify-items:start;gap:14px}
+.bulk-operation-form>label{display:grid;gap:7px;width:min(100%,360px);color:var(--ink-soft);font-size:12px;font-weight:600}
+.bulk-operation-form>p{margin:0}
+.bulk-operation-form .table-wrap{margin:3px 0 5px}
+.bulk-operation-form>#bulk-submit{margin-top:5px}
+.top-profile-link{display:inline-flex;align-items:center;gap:9px;min-height:38px;padding:4px 11px 4px 5px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink-soft);font-size:12px;font-weight:700;text-decoration:none}
+.top-profile-link:hover{border-color:#cbd7ea;background:var(--brand-soft);color:var(--brand-dark)}
+.top-profile-avatar{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#e8eefb;color:var(--brand-dark);font-size:12px;font-weight:800}
+.sidebar-bottom .profile-mini{display:none}
+@media(max-width:520px){.top-profile-link>span:last-child{display:none}.top-profile-link{padding-right:5px}}
