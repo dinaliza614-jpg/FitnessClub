@@ -5,7 +5,7 @@ from datetime import date, datetime
 from sqlalchemy import or_
 
 from app import db
-from app.models import Booking, Client, ClientArchive, Subscription, Training
+from app.models import Booking, Client, ClientArchive, Employee, Subscription, Training
 
 
 def validate_client_data(full_name, phone, email=None):
@@ -33,7 +33,7 @@ CLIENT_SORTS = {
 
 def client_query(args):
     """Build a database query using all supplied client search filters."""
-    statement = Client.query
+    statement = Client.query.join(Employee, Employee.client_id == Client.id).filter(Employee.role == "visitor")
     state = (args.get("state") or "active").strip()
     if state == "archived":
         statement = statement.filter(Client.archive_record.has())
