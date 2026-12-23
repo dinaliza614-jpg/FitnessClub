@@ -1,7 +1,7 @@
 from datetime import date, time, timedelta
 from werkzeug.security import generate_password_hash
 from app import db
-from app.models import Booking, Client, ClientArchive, Employee, Subscription, Trainer, Training
+from app.models import ActionLog, Attendance, Booking, Client, ClientArchive, Employee, Subscription, Trainer, Training
 
 
 def make_client_with_admin_context():
@@ -135,3 +135,32 @@ def test_visitor_role_cannot_open_or_change_archive(client, app):
     client.post("/login", data={"username":"archive-visitor","password":"visitor-pass"})
     assert client.get("/clients/archive").status_code == 403
     assert client.post("/clients/1/archive").status_code == 403
+
+
+def test_archiving_preserves_subscription_booking_and_attendance_history(client, app):
+    with app.app_context():
+        customer, trainer = make_client_with_admin_context()
+        expired = Subscription(client=customer, plan_name="Завершённый абонемент",
+            start_date=date.today()-timedelta(days=40), end_date=date.today()-timedelta(days=10),
+            status="expired", visit_limit=10, visits_used=1)
+        old_training = Training(trainer=trainer, title="Прошедшая тренировка",
+            training_date=date.today()-timedelta(days=2), start_time=time(10),
+            duration_minutes=60, capacity=5)
+        db.session.add_all([expired, old_training])
+        db.session.flush()
+        old_booking = Booking(client=customer, subscription=expired, training=old_training, status="cancelled")
+        db.session.add(old_booking)
+        db.session.flush()
+        db.session.add(Attendance(booking=old_booking, status="present", recorded_by=1))
+        db.session.commit()
+        client_id, subscription_id, booking_id = customer.id, expired.id, old_booking.id
+    response = client.post(f"/clients/{client_id}/archive", follow_redirects=True)
+    assert response.status_code == 200
+    with app.app_context():
+        assert db.session.get(Client, client_id).archive_record is not None
+        assert db.session.get(Subscription, subscription_id) is not None
+        assert db.session.get(Booking, booking_id) is not None
+        assert Attendance.query.filter_by(booking_id=booking_id).one().status == "present"
+        log = ActionLog.query.filter_by(action="archive", entity_type="client", entity_id=client_id).one()
+        assert log.result == "success"
+        assert log.actor == "fixture-admin"
