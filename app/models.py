@@ -13,6 +13,17 @@ class Client(db.Model):
     email = db.Column(db.String(254), unique=True)
     subscriptions = relationship("Subscription", back_populates="client")
     bookings = relationship("Booking", back_populates="client", overlaps="subscription")
+    archive_record = relationship("ClientArchive", back_populates="client", uselist=False, cascade="all, delete-orphan")
+
+
+class ClientArchive(db.Model):
+    """Archive marker; client business records remain intact."""
+    __tablename__ = "client_archives"
+    id = db.Column(db.Integer, primary_key=True)
+    client_id = db.Column(ForeignKey("clients.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    archived_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
+    archived_by = db.Column(db.String(120), nullable=False)
+    client = relationship("Client", back_populates="archive_record")
 
 
 class Employee(UserMixin, db.Model):
