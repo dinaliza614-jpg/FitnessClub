@@ -29,7 +29,7 @@ ROLE_LABELS = {
 # must be explicitly assigned to a role before it becomes accessible.
 ROLE_ENDPOINTS = {
     "admin": {
-        "web.dashboard", "web.clients", "web.export_clients", "web.export_clients_xlsx", "web.edit_client", "web.delete_client",
+        "web.dashboard", "web.clients", "web.client_archive", "web.archive_client", "web.restore_client", "web.export_clients", "web.export_clients_xlsx", "web.edit_client", "web.delete_client",
         "web.trainers", "web.edit_trainer", "web.delete_trainer",
         "web.subscriptions", "web.freeze_subscription", "web.trainings", "web.export_trainings",
         "web.bookings", "web.cancel_booking", "web.attendance", "web.export_trainings_xlsx",
@@ -55,6 +55,10 @@ def enforce_roles():
     if not account_is_active:
         logout_user()
         return redirect(url_for("web.login"))
+    if current_user.role == "visitor" and current_user.client_id and current_user.client and current_user.client.archive_record:
+        logout_user()
+        flash("Ваша клиентская карточка находится в архиве. Обратитесь к администратору клуба.", "error")
+        return redirect(url_for("web.login"))
     if current_user.role == "main_admin":
         return None
     # The root URL is the staff dashboard. Trainers and visitors should land
@@ -79,7 +83,9 @@ def login():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
         employee = Employee.query.filter_by(username=username, is_active=True).first()
-        if employee and check_password_hash(employee.password_hash, password):
+        if employee and employee.role == "visitor" and employee.client_id and employee.client and employee.client.archive_record:
+            flash("Клиентская карточка находится в архиве. Обратитесь к администратору клуба.", "error")
+        elif employee and check_password_hash(employee.password_hash, password):
             login_user(employee)
             _audit("login", "employee", employee.id, new_values={"username": employee.username})
             destination = "web.trainings" if employee.role in {"trainer", "visitor"} else "web.dashboard"
