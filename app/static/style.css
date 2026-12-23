@@ -158,10 +158,10 @@ tbody tr:last-child td{border-bottom:0}
 .notification-body strong{display:block;color:var(--ink-soft);font-size:14px}
 .notification-body p{margin:5px 0;color:#63728a;font-size:13px;line-height:1.5}
 .notification-body small{color:#8995a8;font-size:11px}
-.auth-page{min-height:100vh;display:grid;place-items:center;padding:28px;background:radial-gradient(circle at 15% 10%,#e7edfc,transparent 34%),var(--canvas)}
-.auth-card{width:min(450px,100%);padding:36px;border:1px solid var(--line);border-radius:var(--radius-lg);background:#fff;box-shadow:0 22px 65px rgba(31,53,88,.10)}
-.auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:27px;color:var(--ink);font-size:20px;font-weight:800;letter-spacing:-.6px}
-.auth-card h1{margin:0 0 8px;font-size:27px}
+.auth-page{min-height:100vh;display:grid;place-items:start center;padding:clamp(54px,10vh,112px) 24px 40px;background:radial-gradient(circle at 15% 10%,#e7edfc,transparent 34%),var(--canvas)}
+.auth-card{width:min(520px,100%);padding:44px 46px;border:1px solid var(--line);border-radius:var(--radius-lg);background:#fff;box-shadow:0 22px 65px rgba(31,53,88,.10)}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:31px;color:var(--ink);font-size:22px;font-weight:800;letter-spacing:-.6px}
+.auth-card h1{margin:0 0 10px;font-size:30px}
 .auth-card>p:not(.eyebrow){margin:0 0 23px;color:var(--muted);font-size:13px;line-height:1.6}
 .auth-form{display:grid;gap:15px}
 .auth-form input{min-height:46px;font-size:14px}
@@ -531,17 +531,17 @@ td .actions{gap:7px}
 .sidebar-toggle{width:34px;min-width:34px;height:34px;min-height:34px;flex:0 0 34px;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:rgba(255,255,255,.07);color:#d8e3f7;font-size:23px;font-weight:400;line-height:1}
 .sidebar-toggle:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff}
 .sidebar-bottom{margin-top:auto}
-.logout-link{display:flex;align-items:center;gap:11px;min-height:39px;margin-top:5px;padding:8px 11px;border-radius:9px;color:#c1cada;font-size:12px;font-weight:600;text-decoration:none}
-.logout-link:hover{background:rgba(255,255,255,.07);color:#fff}
+.logout-link{display:flex;align-items:center;gap:11px;min-height:39px;margin-top:5px;padding:8px 11px;border:1px solid rgba(218,112,119,.16);border-radius:9px;background:rgba(180,71,77,.13);color:#f0a3a6;font-size:12px;font-weight:600;text-decoration:none;transition:background .16s ease,color .16s ease}
+.logout-link:hover{background:rgba(180,71,77,.27);color:#ffd4d5}
 .logout-icon{width:19px;flex:0 0 19px;text-align:center;font-size:17px}
 @media(min-width:761px){
   .sidebar{transition:width .22s ease,padding .22s ease}
   .main-area{transition:width .22s ease,margin-left .22s ease}
-  .sidebar.is-collapsed{width:82px;padding-right:11px;padding-left:11px}
-  .sidebar.is-collapsed .sidebar-brand-row{justify-content:center;margin-right:0;margin-left:0}
+  .sidebar.is-collapsed{width:94px;padding-right:9px;padding-left:9px}
+  .sidebar.is-collapsed .sidebar-brand-row{justify-content:center;gap:6px;margin-right:0;margin-left:0}
   .sidebar.is-collapsed .brand{flex:0 0 39px;width:39px}
   .sidebar.is-collapsed .brand-name{display:none}
-  .sidebar.is-collapsed .sidebar-toggle{position:absolute;top:69px;right:8px;width:25px;min-width:25px;height:25px;min-height:25px;flex-basis:25px;border-radius:7px;font-size:18px}
+  .sidebar.is-collapsed .sidebar-toggle{position:static;width:28px;min-width:28px;height:28px;min-height:28px;flex-basis:28px;border-radius:7px;font-size:18px}
   .sidebar.is-collapsed .main-nav{gap:9px;padding-top:10px}
   .sidebar.is-collapsed .nav-group{gap:4px}
   .sidebar.is-collapsed .nav-group>.nav-caption{display:none}
@@ -554,7 +554,7 @@ td .actions{gap:7px}
   .sidebar.is-collapsed .logout-link{justify-content:center;gap:0;padding-right:5px;padding-left:5px}
   .sidebar.is-collapsed .logout-link>span:not(.logout-icon){display:none}
   .sidebar.is-collapsed .main-nav .nav-link{min-height:42px}
-  body.sidebar-is-collapsed .main-area{width:min(calc(100% - 82px),1600px);margin-left:82px}
+  body.sidebar-is-collapsed .main-area{width:min(calc(100% - 94px),1600px);margin-left:94px}
 }
 @media(max-width:760px){
   .sidebar-brand-row{margin-bottom:10px}
