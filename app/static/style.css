@@ -576,3 +576,9 @@ td .actions{gap:7px}
 .log-more summary{color:var(--brand-dark);font-size:11px;font-weight:700;cursor:pointer}
 .log-json-label{margin:9px 0 4px;color:var(--muted);font-size:10px;font-weight:700}
 .log-json{max-width:520px;max-height:220px;overflow:auto;margin:0;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:var(--surface-soft);color:var(--ink-soft);font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+
+/* Единый размер действий со статусом учётной записи */
+.inline-status-form{display:inline-flex;vertical-align:middle;align-items:center;margin:0 0 0 9px}
+.inline-status-form button.small{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:142px;min-width:142px;height:38px;min-height:38px;padding:0 10px;white-space:nowrap}
+td .status{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center}
