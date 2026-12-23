@@ -10,7 +10,7 @@
 
 ### Тестирование
 - Добавлено 9 автоматизированных сценариев архивации, восстановления, сохранения истории, ограничений и разграничения доступа.
-- Полный набор GitHub Actions: **110 passed in 37.00s**, запуск [51301705874](https://github.com/dinaliza614-jpg/FitnessClub/actions/runs/51301705874), коммит `69da3cf7ca1436b1ac1abb0d1c147bea57065ef5`.
+- Полный набор GitHub Actions: **111 passed in 43.57s**, запуск [51302147594](https://github.com/dinaliza614-jpg/FitnessClub/actions/runs/51301705874), коммит `abf9ca9fe289d2d391cee014fd1031d48caa6327`.
 
 ## 23.12.2026 — импорт, массовые операции и резервное копирование
 
