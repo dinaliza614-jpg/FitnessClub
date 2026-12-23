@@ -10,7 +10,7 @@
 <body class="{% if current_user.is_authenticated %}app-shell{% else %}public-shell{% endif %}">
 {% if current_user.is_authenticated %}
 <aside class="sidebar">
-  <a class="brand" href="{{ url_for('web.trainings' if current_user.role in ['trainer', 'visitor'] else 'web.dashboard') }}"><span class="brand-mark">F</span><span>fitness<span class="brand-light">club</span><small>MANAGEMENT SYSTEM</small></span></a>
+  <div class="sidebar-brand-row"><a class="brand" href="{{ url_for('web.trainings' if current_user.role in ['trainer', 'visitor'] else 'web.dashboard') }}"><span class="brand-mark">F</span><span class="brand-name">fitness<span class="brand-light">club</span><small>MANAGEMENT SYSTEM</small></span></a><button class="sidebar-toggle" type="button" aria-label="Свернуть меню" aria-expanded="true" title="Свернуть меню"><span class="toggle-glyph">‹</span></button></div>
   <nav class="main-nav" aria-label="Основная навигация">
     {% if current_user.role in ['main_admin','admin'] %}
     <a class="nav-link nav-overview {% if request.endpoint == 'web.dashboard' %}active{% endif %}" href="{{ url_for('web.dashboard') }}"><span class="nav-icon" aria-hidden="true">▦</span><span>Обзор</span></a>
@@ -41,7 +41,7 @@
     </details>
     {% endif %}
   </nav>
-  <div class="sidebar-bottom"><a class="nav-link {% if request.endpoint == 'web.profile' %}active{% endif %}" href="{{ url_for('web.profile') }}"><span class="nav-icon" aria-hidden="true">♙</span><span>Мой профиль</span></a><a class="nav-link {% if request.endpoint == 'web.notifications' %}active{% endif %}" href="{{ url_for('web.notifications') }}"><span class="nav-icon bell-nav-icon" aria-hidden="true"><svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span>Уведомления{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</span></a><div class="profile-mini"><span class="profile-avatar">{{ current_user.username[:1]|upper }}</span><div><b>{{ current_user.username }}</b><small>{{ {'main_admin':'Главный администратор','admin':'Администратор','trainer':'Тренер','visitor':'Посетитель'}.get(current_user.role, current_user.role) }}</small></div></div><a class="logout-link" href="{{ url_for('web.logout') }}">↪ Выйти</a></div>
+  <div class="sidebar-bottom"><a class="nav-link {% if request.endpoint == 'web.profile' %}active{% endif %}" href="{{ url_for('web.profile') }}"><span class="nav-icon" aria-hidden="true">♙</span><span>Мой профиль</span></a><a class="nav-link {% if request.endpoint == 'web.notifications' %}active{% endif %}" href="{{ url_for('web.notifications') }}"><span class="nav-icon bell-nav-icon" aria-hidden="true"><svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span>Уведомления{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</span></a><div class="profile-mini"><span class="profile-avatar">{{ current_user.username[:1]|upper }}</span><div><b>{{ current_user.username }}</b><small>{{ {'main_admin':'Главный администратор','admin':'Администратор','trainer':'Тренер','visitor':'Посетитель'}.get(current_user.role, current_user.role) }}</small></div></div><a class="logout-link" href="{{ url_for('web.logout') }}"><span class="logout-icon" aria-hidden="true">↪</span><span>Выйти</span></a></div>
 </aside>
 <main class="main-area">
   <header class="topbar"><div><div class="breadcrumb">FITNESSCLUB <span>/</span> {% block breadcrumb %}ПАНЕЛЬ УПРАВЛЕНИЯ{% endblock %}</div><h1>{% block heading %}Обзор{% endblock %}</h1></div><div class="topbar-right"><a class="notification-link" href="{{ url_for('web.notifications') }}" title="Уведомления" aria-label="Уведомления"><svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>{% if unread_notifications %}<span class="notification-count">{{ unread_notifications }}</span>{% endif %}</a><a class="top-user" href="{{ url_for('web.profile') }}">{{ current_user.username }}</a></div></header>
@@ -52,6 +52,44 @@
 <main class="auth-page">{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}{% block auth_content %}{% endblock %}</main>
 {% endif %}
 <script>
+(() => {
+  const sidebar = document.querySelector(".sidebar");
+  const sidebarToggle = document.querySelector(".sidebar-toggle");
+  if (sidebar && sidebarToggle) {
+    const storageKey = "fitnessclub-sidebar-collapsed";
+    const navGroups = [...sidebar.querySelectorAll(".nav-group")];
+    const applyCollapsed = (collapsed) => {
+      sidebar.classList.toggle("is-collapsed", collapsed);
+      document.body.classList.toggle("sidebar-is-collapsed", collapsed);
+      sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+      sidebarToggle.setAttribute("aria-label", collapsed ? "Развернуть меню" : "Свернуть меню");
+      sidebarToggle.title = collapsed ? "Развернуть меню" : "Свернуть меню";
+      sidebarToggle.querySelector(".toggle-glyph").textContent = collapsed ? "›" : "‹";
+      sidebar.querySelectorAll(".nav-link").forEach((link) => {
+        const label = link.querySelector("span:not(.nav-icon)");
+        if (label && !link.dataset.fullTitle) link.dataset.fullTitle = label.textContent.trim();
+        if (link.dataset.fullTitle) link.title = collapsed ? link.dataset.fullTitle : "";
+      });
+      if (collapsed) {
+        navGroups.forEach((group) => {
+          group.dataset.wasOpen = String(group.open);
+          group.open = true;
+        });
+      } else {
+        navGroups.forEach((group) => {
+          if (group.dataset.wasOpen !== undefined) group.open = group.dataset.wasOpen === "true";
+          delete group.dataset.wasOpen;
+        });
+      }
+    };
+    try { applyCollapsed(localStorage.getItem(storageKey) === "true"); } catch (_) {}
+    sidebarToggle.addEventListener("click", () => {
+      const collapsed = !sidebar.classList.contains("is-collapsed");
+      applyCollapsed(collapsed);
+      try { localStorage.setItem(storageKey, String(collapsed)); } catch (_) {}
+    });
+  }
+})();
 document.addEventListener("click", function (event) {
   const toggle = event.target.closest(".password-toggle");
   if (!toggle) return;

@@ -523,3 +523,48 @@ td .actions{gap:7px}
 .bell-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.bell-nav-icon{display:inline-flex;align-items:center;justify-content:center}.bell-nav-icon .bell-icon{width:17px;height:17px}
 .trainers-note{margin:0 0 14px;padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);font-size:12px;line-height:1.55}
 @media(max-width:760px){.nav-group{display:flex;flex:0 0 auto;align-items:center;gap:4px}.nav-group[open]{padding:0;background:transparent}.nav-group>.nav-caption{display:none}.nav-group>.nav-link{margin:0}.nav-overview{margin:0}}
+
+
+/* Collapsible sidebar: compact icon rail with persistent user preference */
+.sidebar-brand-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 3px 25px}
+.sidebar-brand-row .brand{min-width:0;margin:0;gap:10px}
+.sidebar-toggle{width:34px;min-width:34px;height:34px;min-height:34px;flex:0 0 34px;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:rgba(255,255,255,.07);color:#d8e3f7;font-size:23px;font-weight:400;line-height:1}
+.sidebar-toggle:hover{border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff}
+.sidebar-bottom{margin-top:auto}
+.logout-link{display:flex;align-items:center;gap:11px;min-height:39px;margin-top:5px;padding:8px 11px;border-radius:9px;color:#c1cada;font-size:12px;font-weight:600;text-decoration:none}
+.logout-link:hover{background:rgba(255,255,255,.07);color:#fff}
+.logout-icon{width:19px;flex:0 0 19px;text-align:center;font-size:17px}
+@media(min-width:761px){
+  .sidebar{transition:width .22s ease,padding .22s ease}
+  .main-area{transition:width .22s ease,margin-left .22s ease}
+  .sidebar.is-collapsed{width:82px;padding-right:11px;padding-left:11px}
+  .sidebar.is-collapsed .sidebar-brand-row{justify-content:center;margin-right:0;margin-left:0}
+  .sidebar.is-collapsed .brand{flex:0 0 39px;width:39px}
+  .sidebar.is-collapsed .brand-name{display:none}
+  .sidebar.is-collapsed .sidebar-toggle{position:absolute;top:69px;right:8px;width:25px;min-width:25px;height:25px;min-height:25px;flex-basis:25px;border-radius:7px;font-size:18px}
+  .sidebar.is-collapsed .main-nav{gap:9px;padding-top:10px}
+  .sidebar.is-collapsed .nav-group{gap:4px}
+  .sidebar.is-collapsed .nav-group>.nav-caption{display:none}
+  .sidebar.is-collapsed .nav-group>.nav-link,
+  .sidebar.is-collapsed .nav-link{justify-content:center;gap:0;margin-right:0;margin-left:0;padding-right:5px;padding-left:5px}
+  .sidebar.is-collapsed .nav-link>span:not(.nav-icon){display:none}
+  .sidebar.is-collapsed .nav-link .nav-icon{width:22px;flex-basis:22px;font-size:17px}
+  .sidebar.is-collapsed .profile-mini{justify-content:center;padding:8px 0}
+  .sidebar.is-collapsed .profile-mini>div{display:none}
+  .sidebar.is-collapsed .logout-link{justify-content:center;gap:0;padding-right:5px;padding-left:5px}
+  .sidebar.is-collapsed .logout-link>span:not(.logout-icon){display:none}
+  .sidebar.is-collapsed .main-nav .nav-link{min-height:42px}
+  body.sidebar-is-collapsed .main-area{width:min(calc(100% - 82px),1600px);margin-left:82px}
+}
+@media(max-width:760px){
+  .sidebar-brand-row{margin-bottom:10px}
+  .sidebar-toggle{width:34px;min-width:34px;min-height:34px}
+  .sidebar.is-collapsed{width:100%;padding:12px 14px 10px}
+  .sidebar.is-collapsed .brand-name{display:inline}
+  .sidebar.is-collapsed .sidebar-toggle{position:static;width:34px;min-width:34px;height:34px;min-height:34px}
+  .sidebar.is-collapsed .main-nav{gap:10px}
+  .sidebar.is-collapsed .nav-group>.nav-caption{display:none}
+  .sidebar.is-collapsed .nav-link>span:not(.nav-icon){display:inline}
+  .sidebar.is-collapsed .profile-mini>div{display:block}
+  .sidebar.is-collapsed .logout-link>span:not(.logout-icon){display:inline}
+}
