@@ -21,7 +21,7 @@ def dashboard():
         return redirect(url_for("web.trainings"))
     return render_template(
         "dashboard.html",
-        clients_count=Client.query.count(),
+        clients_count=Client.query.filter(~Client.archive_record.has()).count(),
         trainers_count=Trainer.query.count(),
         subscriptions_count=Subscription.query.count(),
         trainings_count=Training.query.count(),
