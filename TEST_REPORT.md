@@ -6,18 +6,18 @@
 
 ## Результат автоматического тестирования
 
-**Последний подтверждённый запуск GitHub Actions: 110 passed in 37.00s.**
+**Последний подтверждённый запуск GitHub Actions: 111 passed in 43.57s.**
 
 - Ветка: `main`.
-- Коммит: `69da3cf7ca1436b1ac1abb0d1c147bea57065ef5`.
-- Workflow: [Python tests](https://github.com/dinaliza614-jpg/FitnessClub/actions/runs/51301705874).
+- Коммит: `abf9ca9fe289d2d391cee014fd1031d48caa6327`.
+- Workflow: [Python tests](https://github.com/dinaliza614-jpg/FitnessClub/actions/runs/51302147594).
 - Статус GitHub Actions: `success`.
 - Ошибок и пропущенных тестов в этом запуске нет.
 - Команда локального запуска: `python -m pytest -v`.
 
 ## Проверяемые сценарии
 
-Для архивирования и восстановления добавлен отдельный набор из 9 тестов в `tests/test_client_archive.py`. В сумме CI выполняет 110 автоматизированных тестов.
+Для архивирования и восстановления добавлен отдельный набор из 9 тестов в `tests/test_client_archive.py`. В сумме CI выполняет 111 автоматизированных тестов.
 
 Тестовый набор проверяет:
 
