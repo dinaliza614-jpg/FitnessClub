@@ -1,10 +1,11 @@
 """Business operations and validation for client records."""
 import re
+from datetime import date, datetime
 
 from sqlalchemy import or_
 
 from app import db
-from app.models import Booking, Client, Subscription
+from app.models import Booking, Client, ClientArchive, Subscription, Training
 
 
 def validate_client_data(full_name, phone, email=None):
@@ -33,6 +34,11 @@ CLIENT_SORTS = {
 def client_query(args):
     """Build a database query using all supplied client search filters."""
     statement = Client.query
+    state = (args.get("state") or "active").strip()
+    if state == "archived":
+        statement = statement.filter(Client.archive_record.has())
+    else:
+        statement = statement.filter(~Client.archive_record.has())
     query = (args.get("q") or "").strip()
     if query:
         pattern = f"%{query}%"
@@ -90,4 +96,46 @@ def update_client(client, full_name, phone, email=None):
     client.phone = phone
     client.email = email
     db.session.commit()
+    return client
+
+
+def archive_client(client, actor):
+    """Archive a client only when no current membership or future active booking remains."""
+    if client.archive_record:
+        raise ValueError("Клиент уже находится в архиве.")
+    today = date.today()
+    active_membership = Subscription.query.filter(
+        Subscription.client_id == client.id,
+        Subscription.status == "active",
+        Subscription.end_date >= today,
+    ).first()
+    if active_membership:
+        raise ValueError("Нельзя архивировать клиента с действующим абонементом. Сначала завершите или отмените абонемент.")
+    future_booking = Booking.query.join(Training).filter(
+        Booking.client_id == client.id,
+        Booking.status == "active",
+        Training.training_date >= today,
+    ).first()
+    if future_booking:
+        raise ValueError("Нельзя архивировать клиента с активными будущими записями. Сначала отмените записи.")
+    record = ClientArchive(client_id=client.id, archived_at=datetime.utcnow(), archived_by=actor)
+    db.session.add(record)
+    db.session.flush()
+    return record
+
+
+def restore_client(client):
+    """Remove archive marker after checking that the client can be used again."""
+    if not client.archive_record:
+        raise ValueError("Клиент не находится в архиве.")
+    duplicate_phone = Client.query.filter(
+        Client.id != client.id, Client.phone == client.phone
+    ).first()
+    duplicate_email = Client.query.filter(
+        Client.id != client.id, Client.email == client.email, Client.email.isnot(None)
+    ).first() if client.email else None
+    if duplicate_phone or duplicate_email:
+        raise ValueError("Невозможно восстановить клиента: контактные данные уже используются другой карточкой.")
+    db.session.delete(client.archive_record)
+    db.session.flush()
     return client
