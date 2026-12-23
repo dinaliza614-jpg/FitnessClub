@@ -2,17 +2,7 @@
 {% block title %}{% if archived %}Архив клиентов{% else %}Клиенты{% endif %} — FitnessClub{% endblock %}
 {% block heading %}{% if archived %}Архив клиентов{% else %}Клиенты{% endif %}{% endblock %}
 {% block content %}
-{% if not archived %}
-<section class="panel">
-  <div class="panel-head"><div><p class="eyebrow">КЛИЕНТСКАЯ БАЗА</p><h2>Добавить клиента</h2></div></div>
-  <form method="post" class="form-grid">
-    <label>ФИО<input name="full_name" required maxlength="150" placeholder="Иванов Иван"></label>
-    <label>Телефон<input name="phone" required maxlength="20" placeholder="+7 900 000-00-00"></label>
-    <label>E-mail<input type="email" name="email" maxlength="254" placeholder="name@example.com"></label>
-    <button>Добавить клиента</button>
-  </form>
-</section>
-{% endif %}
+{% if not archived %}<p class="muted clients-note">Карточки клиентов появляются после регистрации посетителей.</p>{% endif %}
 <section class="panel">
   <div class="panel-head">
     <div><h2>{% if archived %}Архивные карточки{% else %}Действующие клиенты{% endif %}</h2><p class="muted">{% if archived %}Архивные записи сохраняют абонементы, записи и историю операций.{% else %}Архивные карточки скрыты из основного списка.{% endif %}</p></div>
