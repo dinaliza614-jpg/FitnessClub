@@ -9,10 +9,15 @@ from werkzeug.security import generate_password_hash
 from app.models import Booking, Client, Employee, Subscription, Trainer, Training
 
 
-def test_home_page_opens(client):
+def test_home_page_redirects_to_login(client):
     response = client.get("/")
-    assert response.status_code == 200
-    assert "Управляйте клубом".encode("utf-8") in response.data
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/login")
+
+    login_page = client.get("/login")
+    assert login_page.status_code == 200
+    assert "Вход в аккаунт".encode("utf-8") in login_page.data
+    assert "С возвращением".encode("utf-8") not in login_page.data
 
 
 def test_client_can_be_created_searched_edited_and_deleted(client, app):
