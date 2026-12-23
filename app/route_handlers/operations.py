@@ -18,6 +18,8 @@ def subscriptions():
     if request.method == "POST":
         try:
             client = db.get_or_404(Client, int(request.form["client_id"]))
+            if client.archive_record:
+                raise ValueError("Нельзя оформить абонемент архивному клиенту. Сначала восстановите карточку.")
             start_date = date.fromisoformat(request.form["start_date"])
             end_date = date.fromisoformat(request.form["end_date"])
             limit_raw = request.form.get("visit_limit", "").strip()
@@ -41,7 +43,7 @@ def subscriptions():
             flash(str(error) or "Проверьте даты, клиента и лимит посещений.", "error")
     return render_template("subscriptions.html",
         subscriptions=Subscription.query.order_by(Subscription.id.desc()).all(),
-        clients=Client.query.order_by(Client.full_name).all())
+        clients=Client.query.filter(~Client.archive_record.has()).order_by(Client.full_name).all())
 
 
 @bp.post("/subscriptions/<int:subscription_id>/freeze")
@@ -142,6 +144,8 @@ def bookings():
     if request.method == "POST":
         try:
             client = db.get_or_404(Client, int(request.form["client_id"]))
+            if client.archive_record:
+                raise ValueError("Нельзя записать архивного клиента на тренировку.")
             subscription = db.get_or_404(Subscription, int(request.form["subscription_id"]))
             # Lock the training row on databases that support SELECT FOR UPDATE.
             # This serializes capacity checks for concurrent PostgreSQL requests.
@@ -180,7 +184,7 @@ def bookings():
             flash(str(error) or "Проверьте данные записи.", "error")
     return render_template("bookings.html",
         bookings=Booking.query.order_by(Booking.id.desc()).all(),
-        clients=Client.query.order_by(Client.full_name).all(),
+        clients=Client.query.filter(~Client.archive_record.has()).order_by(Client.full_name).all(),
         subscriptions=Subscription.query.filter_by(status="active").all(),
         trainings=Training.query.order_by(Training.training_date, Training.start_time).all())
 
