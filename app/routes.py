@@ -83,14 +83,16 @@ def login():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
         employee = Employee.query.filter_by(username=username, is_active=True).first()
-        if employee and employee.role == "visitor" and employee.client_id and employee.client and employee.client.archive_record:
-            flash("Клиентская карточка находится в архиве. Обратитесь к администратору клуба.", "error")
-        elif employee and check_password_hash(employee.password_hash, password):
-            login_user(employee)
-            _audit("login", "employee", employee.id, new_values={"username": employee.username})
-            destination = "web.trainings" if employee.role in {"trainer", "visitor"} else "web.dashboard"
-            return redirect(url_for(destination))
-        flash("Неверный логин или пароль.", "error")
+        if employee and check_password_hash(employee.password_hash, password):
+            if employee.role == "visitor" and employee.client_id and employee.client and employee.client.archive_record:
+                flash("Клиентская карточка находится в архиве. Обратитесь к администратору клуба.", "error")
+            else:
+                login_user(employee)
+                _audit("login", "employee", employee.id, new_values={"username": employee.username})
+                destination = "web.trainings" if employee.role in {"trainer", "visitor"} else "web.dashboard"
+                return redirect(url_for(destination))
+        else:
+            flash("Неверный логин или пароль.", "error")
     return render_template("login.html")
 
 
