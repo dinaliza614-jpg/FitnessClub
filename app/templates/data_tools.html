@@ -22,7 +22,7 @@
 <section class="panel">
   <div class="panel-head"><div><p class="eyebrow">МАССОВЫЕ ДЕЙСТВИЯ</p><h2>Записи на тренировки</h2></div><span class="count">{{ bookings|length }} записей</span></div>
   {% if bulk_results %}<div class="table-wrap"><table><thead><tr><th>ID записи</th><th>Результат</th><th>Причина</th></tr></thead><tbody>{% for item in bulk_results %}<tr><td>{{ item[0] }}</td><td>{{ "Успешно" if item[1] else "Отклонено" }}</td><td>{{ item[2] }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
-  <form method="post" action="{{ url_for('web.bulk_bookings') }}">
+  <form method="post" action="{{ url_for('web.bulk_bookings') }}" class="bulk-operation-form">
     <label>Операция<select name="operation" required><option value="cancel">Отменить выбранные активные записи</option><option value="present">Отметить присутствие</option><option value="absent">Отметить отсутствие</option></select></label>
     <p class="muted">Выберите записи. Отменённые записи нельзя отметить как посещённые. Для посещений проверяется лимит абонемента.</p>
     <p class="count" aria-live="polite">Выбрано записей: <strong id="selected-bookings-count">0</strong></p>
