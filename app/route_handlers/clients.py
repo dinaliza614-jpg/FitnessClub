@@ -77,7 +77,9 @@ def edit_client(client_id):
 @bp.post("/clients/<int:client_id>/delete")
 def delete_client(client_id):
     client = db.get_or_404(Client, client_id)
-    if client.bookings or client.subscriptions:
+    if client.archive_record:
+        flash("Сначала восстановите клиента из архива, затем можно удалить карточку при отсутствии связанных данных.", "error")
+    elif client.bookings or client.subscriptions:
         _audit("delete", "client", client.id, "error", old_values={"full_name": client.full_name})
         flash("Нельзя удалить клиента с абонементами или записями.", "error")
     else:
