@@ -596,3 +596,13 @@ td .status{display:inline-flex;vertical-align:middle;align-items:center;justify-
 .top-profile-avatar{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#e8eefb;color:var(--brand-dark);font-size:12px;font-weight:800}
 .sidebar-bottom .profile-mini{display:none}
 @media(max-width:520px){.top-profile-link>span:last-child{display:none}.top-profile-link{padding-right:5px}}
+
+
+/* Финальная компактная геометрия кнопок блокировки в списке пользователей */
+.inline-status-form{display:inline-flex;align-items:center;vertical-align:middle;margin:0 0 0 6px}
+.inline-status-form button.small{
+  display:inline-flex;align-items:center;justify-content:center;
+  box-sizing:border-box;width:108px;min-width:108px;max-width:108px;
+  height:30px;min-height:30px;padding:0 6px;
+  border-radius:7px;font-size:10px;line-height:1;white-space:nowrap;
+}
