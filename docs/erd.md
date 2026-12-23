@@ -5,6 +5,7 @@
 ```mermaid
 erDiagram
     CLIENT o|--o| EMPLOYEE : account_for
+    CLIENT ||--o| CLIENT_ARCHIVE : archived_as
     TRAINER o|--o| EMPLOYEE : account_for
     EMPLOYEE ||--o{ NOTIFICATION : receives
     CLIENT ||--o{ SUBSCRIPTION : owns
@@ -21,6 +22,12 @@ erDiagram
         string full_name
         string phone UK
         string email UK
+    }
+    CLIENT_ARCHIVE {
+        int id PK
+        int client_id FK_UK
+        datetime archived_at
+        string archived_by
     }
     EMPLOYEE {
         int id PK
@@ -102,3 +109,6 @@ ACTION_LOG.entity_id — идентификатор объекта для ауд
 
 
 Учетная запись Employee может быть связана с одной карточкой CLIENT (посетитель) или TRAINER (тренер). Поля связи допускают NULL, чтобы аккаунты можно было создать до назначения карточки. NOTIFICATION хранит личные события, адресованные конкретному Employee; статус прочтения индивидуален.
+
+
+CLIENT_ARCHIVE — отдельная запись-маркер архивного состояния клиентской карточки. Удаление маркера восстанавливает клиента; связанные абонементы, записи и посещаемость не удаляются.
