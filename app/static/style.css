@@ -512,3 +512,14 @@ td .actions{gap:7px}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Compact role navigation and notification controls */
+.main-nav{gap:8px}.nav-overview{margin-bottom:5px}.nav-group{margin:0;padding:0;border-radius:11px}.nav-group[open]{padding:5px 0 7px;background:rgba(255,255,255,.035)}
+.nav-group>.nav-caption{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;padding:8px 11px;border-radius:9px;color:#aebfdb;font-size:10px;font-weight:800;letter-spacing:.7px;cursor:pointer;list-style:none;user-select:none}
+.nav-group>.nav-caption::-webkit-details-marker{display:none}.nav-group>.nav-caption::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .18s ease;opacity:.75}.nav-group[open]>.nav-caption::after{transform:rotate(225deg)}.nav-group>.nav-caption:hover{color:#fff;background:rgba(255,255,255,.055)}
+.nav-group>.nav-link{margin:2px 7px;min-height:38px;padding:8px 10px;font-size:12px}.nav-overview{min-height:40px;padding:9px 11px;font-size:12px}
+.notification-link{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink-soft);text-decoration:none;position:relative}.notification-link:hover{background:var(--brand-soft);color:var(--brand)}
+.bell-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.bell-nav-icon{display:inline-flex;align-items:center;justify-content:center}.bell-nav-icon .bell-icon{width:17px;height:17px}
+.trainers-note{margin:0 0 14px;padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);font-size:12px;line-height:1.55}
+@media(max-width:760px){.nav-group{display:flex;flex:0 0 auto;align-items:center;gap:4px}.nav-group[open]{padding:0;background:transparent}.nav-group>.nav-caption{display:none}.nav-group>.nav-link{margin:0}.nav-overview{margin:0}}

@@ -13,38 +13,38 @@
   <a class="brand" href="{{ url_for('web.trainings' if current_user.role in ['trainer', 'visitor'] else 'web.dashboard') }}"><span class="brand-mark">F</span><span>fitness<span class="brand-light">club</span><small>MANAGEMENT SYSTEM</small></span></a>
   <nav class="main-nav" aria-label="Основная навигация">
     {% if current_user.role in ['main_admin','admin'] %}
-    <section class="nav-group"><div class="nav-caption">ОБЩЕЕ</div>
-      <a class="nav-link {% if request.endpoint == 'web.dashboard' %}active{% endif %}" href="{{ url_for('web.dashboard') }}"><span class="nav-icon" aria-hidden="true">▦</span><span>Обзор</span></a>
-    </section>
-    <section class="nav-group"><div class="nav-caption">УПРАВЛЕНИЕ КЛУБОМ</div>
-      <a class="nav-link {% if request.endpoint == 'web.clients' %}active{% endif %}" href="{{ url_for('web.clients') }}"><span class="nav-icon" aria-hidden="true">♙</span><span>Клиенты</span></a>
+    <a class="nav-link nav-overview {% if request.endpoint == 'web.dashboard' %}active{% endif %}" href="{{ url_for('web.dashboard') }}"><span class="nav-icon" aria-hidden="true">▦</span><span>Обзор</span></a>
+    <details class="nav-group" {% if request.endpoint in ['web.clients','web.client_archive','web.trainers','web.subscriptions','web.bookings','web.edit_client','web.edit_trainer'] %}open{% endif %}>
+      <summary class="nav-caption">УПРАВЛЕНИЕ КЛУБОМ</summary>
+      <a class="nav-link {% if request.endpoint in ['web.clients','web.edit_client'] %}active{% endif %}" href="{{ url_for('web.clients') }}"><span class="nav-icon" aria-hidden="true">♙</span><span>Клиенты</span></a>
       <a class="nav-link {% if request.endpoint == 'web.client_archive' %}active{% endif %}" href="{{ url_for('web.client_archive') }}"><span class="nav-icon" aria-hidden="true">▣</span><span>Архив клиентов</span></a>
-      <a class="nav-link {% if request.endpoint == 'web.trainers' %}active{% endif %}" href="{{ url_for('web.trainers') }}"><span class="nav-icon" aria-hidden="true">♧</span><span>Тренеры</span></a>
+      <a class="nav-link {% if request.endpoint in ['web.trainers','web.edit_trainer'] %}active{% endif %}" href="{{ url_for('web.trainers') }}"><span class="nav-icon" aria-hidden="true">♧</span><span>Тренеры</span></a>
       <a class="nav-link {% if request.endpoint == 'web.subscriptions' %}active{% endif %}" href="{{ url_for('web.subscriptions') }}"><span class="nav-icon" aria-hidden="true">▤</span><span>Абонементы</span></a>
       <a class="nav-link {% if request.endpoint == 'web.bookings' %}active{% endif %}" href="{{ url_for('web.bookings') }}"><span class="nav-icon" aria-hidden="true">▣</span><span>Записи</span></a>
-    </section>
+    </details>
     {% endif %}
-    <section class="nav-group"><div class="nav-caption">ТРЕНИРОВКИ</div>
+    <details class="nav-group" {% if request.endpoint in ['web.trainings','web.attendance','web.my_membership','web.my_bookings'] %}open{% endif %}>
+      <summary class="nav-caption">ТРЕНИРОВКИ</summary>
       <a class="nav-link {% if request.endpoint == 'web.trainings' %}active{% endif %}" href="{{ url_for('web.trainings') }}"><span class="nav-icon" aria-hidden="true">◷</span><span>{{ 'Моё расписание' if current_user.role == 'trainer' else 'Расписание тренировок' }}</span></a>
       {% if current_user.role in ['main_admin','admin','trainer'] %}<a class="nav-link {% if request.endpoint == 'web.attendance' %}active{% endif %}" href="{{ url_for('web.attendance') }}"><span class="nav-icon" aria-hidden="true">✓</span><span>Посещения</span></a>{% elif current_user.role == 'visitor' %}<a class="nav-link {% if request.endpoint == 'web.my_membership' %}active{% endif %}" href="{{ url_for('web.my_membership') }}"><span class="nav-icon" aria-hidden="true">▤</span><span>Мой абонемент</span></a><a class="nav-link {% if request.endpoint == 'web.my_bookings' %}active{% endif %}" href="{{ url_for('web.my_bookings') }}"><span class="nav-icon" aria-hidden="true">▣</span><span>Мои записи</span></a>{% endif %}
-    </section>
+    </details>
     {% if current_user.role in ['main_admin','admin'] %}
-    <section class="nav-group"><div class="nav-caption">АНАЛИТИКА</div>
+    <details class="nav-group" {% if request.endpoint == 'web.analytics' %}open{% endif %}>
+      <summary class="nav-caption">ОТЧЁТЫ</summary>
       <a class="nav-link {% if request.endpoint == 'web.analytics' %}active{% endif %}" href="{{ url_for('web.analytics') }}"><span class="nav-icon" aria-hidden="true">⌁</span><span>Аналитика</span></a>
-    </section>
-    {% endif %}
-    {% if current_user.role in ['main_admin','admin'] %}
-    <section class="nav-group"><div class="nav-caption">СИСТЕМА</div>
+    </details>
+    <details class="nav-group" {% if request.endpoint in ['web.logs','web.staff','web.data_tools'] %}open{% endif %}>
+      <summary class="nav-caption">АДМИНИСТРИРОВАНИЕ</summary>
       <a class="nav-link {% if request.endpoint == 'web.logs' %}active{% endif %}" href="{{ url_for('web.logs') }}"><span class="nav-icon" aria-hidden="true">≡</span><span>Журнал действий</span></a>
       {% if current_user.role == 'main_admin' %}<a class="nav-link {% if request.endpoint == 'web.staff' %}active{% endif %}" href="{{ url_for('web.staff') }}"><span class="nav-icon" aria-hidden="true">⚙</span><span>Пользователи</span></a>{% endif %}
       <a class="nav-link {% if request.endpoint == 'web.data_tools' %}active{% endif %}" href="{{ url_for('web.data_tools') }}"><span class="nav-icon" aria-hidden="true">⇧</span><span>Данные и копии</span></a>
-    </section>
+    </details>
     {% endif %}
   </nav>
-  <div class="sidebar-bottom"><a class="nav-link {% if request.endpoint == 'web.profile' %}active{% endif %}" href="{{ url_for('web.profile') }}"><span class="nav-icon" aria-hidden="true">♙</span><span>Мой профиль</span></a><a class="nav-link {% if request.endpoint == 'web.notifications' %}active{% endif %}" href="{{ url_for('web.notifications') }}"><span class="nav-icon" aria-hidden="true">♧</span><span>Уведомления{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</span></a><div class="profile-mini"><span class="profile-avatar">{{ current_user.username[:1]|upper }}</span><div><b>{{ current_user.username }}</b><small>{{ {'main_admin':'Главный администратор','admin':'Администратор','trainer':'Тренер','visitor':'Посетитель'}.get(current_user.role, current_user.role) }}</small></div></div><a class="logout-link" href="{{ url_for('web.logout') }}">↪ Выйти</a></div>
+  <div class="sidebar-bottom"><a class="nav-link {% if request.endpoint == 'web.profile' %}active{% endif %}" href="{{ url_for('web.profile') }}"><span class="nav-icon" aria-hidden="true">♙</span><span>Мой профиль</span></a><a class="nav-link {% if request.endpoint == 'web.notifications' %}active{% endif %}" href="{{ url_for('web.notifications') }}"><span class="nav-icon bell-nav-icon" aria-hidden="true"><svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span>Уведомления{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</span></a><div class="profile-mini"><span class="profile-avatar">{{ current_user.username[:1]|upper }}</span><div><b>{{ current_user.username }}</b><small>{{ {'main_admin':'Главный администратор','admin':'Администратор','trainer':'Тренер','visitor':'Посетитель'}.get(current_user.role, current_user.role) }}</small></div></div><a class="logout-link" href="{{ url_for('web.logout') }}">↪ Выйти</a></div>
 </aside>
 <main class="main-area">
-  <header class="topbar"><div><div class="breadcrumb">FITNESSCLUB <span>/</span> {% block breadcrumb %}ПАНЕЛЬ УПРАВЛЕНИЯ{% endblock %}</div><h1>{% block heading %}Обзор{% endblock %}</h1></div><div class="topbar-right"><a class="notification-link" href="{{ url_for('web.notifications') }}" title="Уведомления">♧{% if unread_notifications %}<span class="notification-count">{{ unread_notifications }}</span>{% endif %}</a><a class="top-user" href="{{ url_for('web.profile') }}">{{ current_user.username }}</a><span class="secure-pill"><i></i> Защищённый доступ</span></div></header>
+  <header class="topbar"><div><div class="breadcrumb">FITNESSCLUB <span>/</span> {% block breadcrumb %}ПАНЕЛЬ УПРАВЛЕНИЯ{% endblock %}</div><h1>{% block heading %}Обзор{% endblock %}</h1></div><div class="topbar-right"><a class="notification-link" href="{{ url_for('web.notifications') }}" title="Уведомления" aria-label="Уведомления"><svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>{% if unread_notifications %}<span class="notification-count">{{ unread_notifications }}</span>{% endif %}</a><a class="top-user" href="{{ url_for('web.profile') }}">{{ current_user.username }}</a></div></header>
   {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
   {% block content %}{% endblock %}
 </main>
