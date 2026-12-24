@@ -26,7 +26,7 @@
     <label>Операция<select name="operation" required><option value="cancel">Отменить выбранные активные записи</option><option value="present">Отметить присутствие</option><option value="absent">Отметить отсутствие</option></select></label>
     <p class="muted">Выберите записи. Отменённые записи нельзя отметить как посещённые. Для посещений проверяется лимит абонемента.</p>
     <p class="count" aria-live="polite">Выбрано записей: <strong id="selected-bookings-count">0</strong></p>
-    <div class="table-wrap"><table><thead><tr><th>Выбор</th><th>№</th><th>Клиент</th><th>Занятие</th><th>Дата</th><th>Статус</th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>Выбор</th><th>№ записи</th><th>Клиент</th><th>Занятие</th><th>Дата</th><th>Статус</th></tr></thead><tbody>
     {% for booking in bookings %}<tr><td><input type="checkbox" name="booking_ids" value="{{ booking.id }}"></td><td>{{ booking.id }}</td><td>{{ booking.client.full_name }}</td><td>{{ booking.training.title }}</td><td>{{ booking.training.training_date.strftime('%d.%m.%Y') }}</td><td>{{ {'active':'Активна','cancelled':'Отменена','attended':'Посещена','missed':'Неявка'}.get(booking.status, 'Неизвестный статус') }}</td></tr>{% else %}<tr><td colspan="6" class="empty">Записей пока нет.</td></tr>{% endfor %}
     </tbody></table></div>
     <button class="danger" id="bulk-submit" disabled onclick="return confirm('Выполнить массовую операцию над выбранными записями?')">Выполнить для выбранных</button>
