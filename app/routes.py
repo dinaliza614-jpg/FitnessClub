@@ -425,6 +425,7 @@ def _audit_display(item):
         "subscription": {"active": "Действует", "frozen": "Заморожен", "expired": "Истёк", "cancelled": "Отменён"},
         "attendance": {"present": "Присутствовал", "late": "Опоздал", "absent": "Отсутствовал"},
         "freeze": {"active": "Действует", "completed": "Завершена", "cancelled": "Отменена"},
+        "notification": {"read": "Прочитано", "unread": "Не прочитано"},
     }
 
     def readable_value(key, value):
@@ -433,9 +434,12 @@ def _audit_display(item):
         if key == "role":
             return roles.get(str(value), value)
         if key == "status":
-            for labels in status_labels.values():
-                if value in labels:
-                    return labels[value]
+            labels = status_labels.get(item.entity_type, {})
+            if value in labels:
+                return labels[value]
+            for fallback_labels in status_labels.values():
+                if value in fallback_labels:
+                    return fallback_labels[value]
         if key == "operation":
             return {"cancel": "Отмена записей", "present": "Отметка присутствия",
                     "absent": "Отметка отсутствия"}.get(str(value), value)
