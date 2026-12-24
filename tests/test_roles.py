@@ -28,6 +28,25 @@ def test_trainer_can_open_attendance_but_cannot_manage_clients(client, app):
     assert client.get("/clients").status_code == 403
 
 
+
+def test_admin_can_create_trainer_without_creating_employee_account(client, app):
+    with app.app_context():
+        db.session.add(Employee(username="trainer-creator-admin", password_hash=generate_password_hash("admin-pass-123"), role="admin"))
+        db.session.commit()
+    login_as(client, "trainer-creator-admin", "admin-pass-123")
+    response = client.post("/trainers", data={
+        "full_name": "Тренер от администратора",
+        "specialization": "Пилатес",
+    }, follow_redirects=False)
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/trainers")
+    with app.app_context():
+        from app.models import Trainer
+        trainer = Trainer.query.filter_by(full_name="Тренер от администратора").one()
+        assert trainer.specialization == "Пилатес"
+        assert Employee.query.filter_by(username="trainer-creator-admin").one().role == "admin"
+
+
 def test_only_main_admin_can_open_staff_management(client):
     assert client.get("/staff").status_code == 200
 
