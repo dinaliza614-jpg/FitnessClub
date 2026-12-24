@@ -49,7 +49,12 @@
   {% block content %}{% endblock %}
 </main>
 {% else %}
-<main class="auth-page">{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}{% block auth_content %}{% endblock %}</main>
+<main class="auth-page">
+  <div class="auth-alert-slot" aria-live="polite" aria-atomic="true">
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}" role="alert">{{ message }}</div>{% endfor %}{% endwith %}
+  </div>
+  {% block auth_content %}{% endblock %}
+</main>
 {% endif %}
 <script>
 (() => {
