@@ -332,7 +332,7 @@ def update_staff_role(employee_id):
         employee.role = role
         employee.client_id = int(client_id) if role == "visitor" and client_id else None
         employee.trainer_id = int(trainer_id) if role == "trainer" and trainer_id else None
-        notify_user(employee.id, "role_changed", "Изменена роль учётной записи", f"Ваша роль изменена: {ROLE_LABELS.get(old_role, "Другая роль")} → {ROLE_LABELS.get(role, "Другая роль")}.")
+        notify_user(employee.id, "role_changed", "Изменена роль учётной записи", f"Ваша роль изменена: {ROLE_LABELS.get(old_role, 'Другая роль')} → {ROLE_LABELS.get(role, 'Другая роль')}.")
         db.session.commit()
         _audit("role_change", "employee", employee.id, old_values={"role": old_role}, new_values={"role": role})
         flash("Роль пользователя обновлена.", "success")
