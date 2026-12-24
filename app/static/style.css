@@ -708,8 +708,12 @@ body[data-theme="dark"] .auth-alert-slot .alert.warning{background:#4b3b20;borde
 
 /* Theme and accent are saved locally in this browser. */
 body[data-accent="green"]{--brand:#25845b;--brand-dark:#176b47;--brand-soft:#eaf6ef}
+body[data-accent="blue"]{--brand:#496db5;--brand-dark:#355795;--brand-soft:#e8efff}
 body[data-accent="violet"]{--brand:#7956b5;--brand-dark:#604095;--brand-soft:#f1edfa}
 body[data-accent="rose"]{--brand:#c45c79;--brand-dark:#a84360;--brand-soft:#fff0f4}
+body[data-theme="dark"][data-accent="blue"]{--brand:#83a4ec;--brand-dark:#6387d5;--brand-soft:#293957}
+body[data-theme="dark"][data-accent="violet"]{--brand:#b69ae8;--brand-dark:#9673cf;--brand-soft:#382d50}
+body[data-theme="dark"][data-accent="rose"]{--brand:#e895ad;--brand-dark:#d87594;--brand-soft:#482d3a}
 body[data-theme="dark"]{color-scheme:dark;--ink:#e8edf6;--ink-soft:#c2ccdc;--muted:#9aa8bd;--canvas:#111827;--surface:#1b2638;--surface-soft:#222f43;--line:#344258;--line-strong:#43536b;--brand-soft:#293957;--success-bg:#193b30;--danger-bg:#45272d;--warning-bg:#443722;--sidebar:#0c1525;--sidebar-hover:#1b2a40;--shadow:0 8px 26px rgba(0,0,0,.2)}
 body[data-theme="dark"] .main-area{background:var(--canvas)}
 body[data-theme="dark"] .panel,
