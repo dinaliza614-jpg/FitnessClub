@@ -134,7 +134,7 @@ def export_trainings():
     except ValueError as error:
         flash(str(error), "error")
         return redirect(url_for("web.trainings"))
-    response = _csv_response("fitnessclub_trainings.csv",
+    response = _csv_response("raspisanie_trenirovok.csv",
         ["№", "Название тренировки", "Тренер", "Специализация", "Дата", "Время", "Длительность, мин", "Количество мест"],
         [[t.id, t.title, t.trainer.full_name, t.trainer.specialization or "", t.training_date.strftime("%d.%m.%Y"),
           t.start_time.strftime("%H:%M"), t.duration_minutes, t.capacity] for t in rows])
@@ -256,7 +256,7 @@ def export_trainings_xlsx():
         flash(str(error), "error")
         return redirect(url_for("web.trainings"))
     response = xlsx_response(
-        "fitnessclub_trainings.xlsx", "Тренировки",
+        "raspisanie_trenirovok.xlsx", "Тренировки",
         ["№", "Название тренировки", "Тренер", "Специализация", "Дата", "Время", "Длительность, мин", "Количество мест"],
         [[t.id, t.title, t.trainer.full_name, t.trainer.specialization or "",
           t.training_date.strftime("%d.%m.%Y"), t.start_time.strftime("%H:%M"),
