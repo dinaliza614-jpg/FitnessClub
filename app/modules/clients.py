@@ -33,7 +33,7 @@ CLIENT_SORTS = {
 
 def client_query(args):
     """Build a database query using all supplied client search filters."""
-    statement = Client.query.join(Employee, Employee.client_id == Client.id).filter(Employee.role == "visitor")
+    statement = Client.query
     state = (args.get("state") or "active").strip()
     if state == "archived":
         statement = statement.filter(Client.archive_record.has())
