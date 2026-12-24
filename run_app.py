@@ -38,7 +38,7 @@ def main():
         "--host", "127.0.0.1",
         "--port", port,
     ]
-    print("\nПроверка завершена: демонстрационные аккаунты подготовлены.", flush=True)
+    print("\nПроверка завершена: демонстрационные учётные записи подготовлены.", flush=True)
     print(f"Сайт: http://127.0.0.1:{port}", flush=True)
     print("Для остановки нажмите Stop в PyCharm.\n", flush=True)
     subprocess.call(command, cwd=PROJECT_ROOT)
