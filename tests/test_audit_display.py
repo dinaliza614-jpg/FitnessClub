@@ -51,3 +51,16 @@ def test_bulk_action_details_do_not_show_python_syntax():
     assert "Запись №13: Отклонено" in row["details"]
     assert "True" not in row["details"]
     assert "False" not in row["details"]
+
+
+
+def test_unknown_audit_codes_are_not_exposed_to_the_user():
+    row = _audit_display(make_log(
+        "unknown_internal_action",
+        "unknown_internal_entity",
+        '{"unknown_field": "internal_status_code"}',
+    ))
+    assert row["action"] == "Другое действие"
+    assert row["entity"] == "Другой раздел"
+    assert row["details"] == "Дополнительные сведения: Другое значение"
+    assert "unknown" not in str(row).lower()
