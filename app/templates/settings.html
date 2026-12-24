@@ -7,7 +7,15 @@
 <section class="panel">
  <div class="panel-head"><div><p class="eyebrow">ВНЕШНИЙ ВИД</p><h2>Оформление</h2><p class="settings-description">Настройки сохраняются в этом браузере и применяются ко всем страницам.</p></div></div>
  <label>Тема</label><div class="settings-choice-row"><button type="button" data-theme-choice="light">Светлая</button><button type="button" data-theme-choice="dark">Тёмная</button></div>
- <label style="display:block;margin-top:16px">Цвет оформления</label><div class="settings-choice-row"><button type="button" data-accent-choice="blue">Синий</button><button type="button" data-accent-choice="green">Зелёный</button><button type="button" data-accent-choice="violet">Фиолетовый</button><button type="button" data-accent-choice="rose">Розовый</button></div>
+ <label style="display:block;margin-top:16px">Цвет оформления</label><div class="settings-choice-row accent-picker-row">
+  <button type="button" data-accent-choice="blue">Голубой</button>
+  <button type="button" data-accent-choice="violet">Фиолетовый</button>
+  <button type="button" data-accent-choice="rose">Розовый</button>
+  <button type="button" class="custom-accent-trigger" id="custom-accent-trigger" aria-label="Выбрать собственный цвет" title="Выбрать собственный цвет">+</button>
+  <input type="color" id="custom-accent-input" value="#496db5" aria-label="Палитра собственного цвета">
+  <button type="button" class="custom-accent-save" id="custom-accent-save">Сохранить цвет</button>
+</div>
+<p class="settings-description custom-accent-help">Нажмите «+», выберите любой оттенок в палитре и сохраните его. Собственный цвет хранится отдельно в этом браузере.</p>
  
  <label class="settings-toggle accent-buttons-toggle"><input type="checkbox" id="accent-buttons-choice"> Менять цвет кнопок вместе с оформлением страницы</label>
  <label style="display:block;margin-top:16px">Размер текста</label><div class="settings-choice-row"><button type="button" data-font-choice="small">Маленький</button><button type="button" data-font-choice="normal">Обычный</button><button type="button" data-font-choice="large">Крупный</button></div>
@@ -33,6 +41,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const defaults = { theme: "light", accent: "blue", "font-size": "normal", "accent-buttons": "false" };
   const controls = document.querySelectorAll("[data-theme-choice], [data-accent-choice], [data-font-choice]");
   const accentButtonsToggle = document.getElementById("accent-buttons-choice");
+  const customColorInput = document.getElementById("custom-accent-input");
+  const customColorTrigger = document.getElementById("custom-accent-trigger");
+  const customColorSave = document.getElementById("custom-accent-save");
 
   const read = (key) => {
     try {
