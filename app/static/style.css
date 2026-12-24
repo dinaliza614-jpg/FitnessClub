@@ -670,3 +670,13 @@ td .status{display:inline-flex;vertical-align:middle;align-items:center;justify-
 @media(prefers-reduced-motion:reduce){.notification-popover{animation:none}}
 
 
+
+
+/* Red unread dot, like a familiar mobile-app notification indicator. */
+.notification-unread-indicator{position:absolute;top:3px;right:3px;width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#e34f55;box-shadow:0 0 0 1px rgba(227,79,85,.12)}
+.notification-popover-item.unread .notification-popover-dot{background:#e34f55}
+.notification-popover-item.unread{background:#fff8f8}
+
+/* Slightly reduce only the height of the two bottom sidebar actions. */
+.sidebar-bottom>.nav-link{min-height:36px;padding-top:7px;padding-bottom:7px}
+.sidebar-bottom>.logout-link{min-height:35px;padding-top:6px;padding-bottom:6px}
