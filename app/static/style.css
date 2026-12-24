@@ -611,7 +611,12 @@ td .status{display:inline-flex;vertical-align:middle;align-items:center;justify-
 /* Auth feedback stays out of document flow so the login/register card never jumps. */
 .auth-page{position:relative}
 .auth-alert-slot{position:absolute;top:16px;left:50%;z-index:5;width:min(460px,calc(100% - 28px));transform:translateX(-50%);pointer-events:none}
-.auth-alert-slot .alert{margin:0;box-shadow:0 8px 24px rgba(31,53,88,.07);animation:auth-alert-in .18s ease-out both}
-@keyframes auth-alert-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.auth-alert-slot .alert{margin:0;box-shadow:0 8px 24px rgba(31,53,88,.07);animation:auth-alert-lifecycle 5s ease forwards}
+@keyframes auth-alert-lifecycle{
+  0%{opacity:0;transform:translateY(-5px);visibility:visible}
+  5%{opacity:1;transform:translateY(0);visibility:visible}
+  88%{opacity:1;transform:translateY(0);visibility:visible}
+  100%{opacity:0;transform:translateY(-3px);visibility:hidden}
+}
 @media(max-width:520px){.auth-alert-slot{top:10px;width:calc(100% - 28px)}.auth-alert-slot .alert{padding:10px 12px;font-size:12px}}
-@media(prefers-reduced-motion:reduce){.auth-alert-slot .alert{animation:none}}
+@media(prefers-reduced-motion:reduce){.auth-alert-slot .alert{animation-duration:5s;animation-timing-function:steps(1,end)}}
