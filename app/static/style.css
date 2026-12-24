@@ -970,3 +970,66 @@ body[data-theme="light"][data-accent] .local-pill {
   background:var(--surface-soft);
   color:var(--ink-soft);
 }
+
+
+/* Дополнительная настройка: окрашивать ли кнопки выбранным акцентом. */
+/* По умолчанию цвет выбирает только оформление страниц; кнопки остаются нейтральными. */
+body[data-theme="light"][data-accent][data-accent-buttons="false"] button:not(.secondary):not(.danger):not(.password-toggle):not(.sidebar-toggle),
+body[data-theme="light"][data-accent][data-accent-buttons="false"] .button,
+body[data-theme="light"][data-accent][data-accent-buttons="false"] .settings-action {
+  background:linear-gradient(135deg,#65748a,#4c5c73);
+  border-color:transparent;
+  color:#fff;
+}
+body[data-theme="light"][data-accent][data-accent-buttons="false"] button:not(.secondary):not(.danger):not(.password-toggle):not(.sidebar-toggle):hover,
+body[data-theme="light"][data-accent][data-accent-buttons="false"] .button:hover,
+body[data-theme="light"][data-accent][data-accent-buttons="false"] .settings-action:hover {
+  background:linear-gradient(135deg,#52627a,#3f4e64);
+  color:#fff;
+}
+body[data-theme="light"][data-accent][data-accent-buttons="true"] button:not(.secondary):not(.danger):not(.password-toggle):not(.sidebar-toggle),
+body[data-theme="light"][data-accent][data-accent-buttons="true"] .button,
+body[data-theme="light"][data-accent][data-accent-buttons="true"] .settings-action {
+  background:linear-gradient(135deg,var(--brand),var(--brand-dark));
+  border-color:transparent;
+  color:#fff;
+}
+body[data-theme="light"][data-accent][data-accent-buttons="true"] button:not(.secondary):not(.danger):not(.password-toggle):not(.sidebar-toggle):hover,
+body[data-theme="light"][data-accent][data-accent-buttons="true"] .button:hover,
+body[data-theme="light"][data-accent][data-accent-buttons="true"] .settings-action:hover {
+  filter:brightness(.96);
+  color:#fff;
+}
+
+/* Нежные градиенты между светлыми и более насыщенными оттенками выбранной темы. */
+body[data-theme="light"][data-accent] .main-area,
+body[data-theme="light"][data-accent] .public-page,
+body[data-theme="light"][data-accent] .auth-page {
+  background:linear-gradient(135deg,var(--canvas) 0%,var(--surface-soft) 52%,var(--canvas) 100%);
+  transition:background .55s ease,color .4s ease;
+}
+body[data-theme="light"][data-accent] :is(.panel,.stats article,.card,.subscription-card,.notification-item,.public-card,.public-step,.public-session,.public-cta,.trainers-note,.auth-card) {
+  background:linear-gradient(145deg,var(--surface) 0%,var(--surface-soft) 100%);
+  transition:background .55s ease,border-color .45s ease,box-shadow .45s ease;
+}
+body[data-theme="light"][data-accent] .sidebar {
+  background:linear-gradient(160deg,var(--sidebar) 0%,color-mix(in srgb,var(--sidebar) 82%,var(--brand)) 100%);
+  transition:background .55s ease;
+}
+body[data-theme="light"][data-accent] :is(.nav-link.active,.brand-mark) {
+  background:linear-gradient(135deg,var(--brand),var(--brand-dark));
+  transition:background .45s ease;
+}
+body[data-theme="light"][data-accent] :is(button,.button,a,.panel,.stats article,.sidebar,.main-area) {
+  transition-property:background-color,background,border-color,color,box-shadow;
+  transition-duration:.45s;
+  transition-timing-function:ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="light"][data-accent] *,
+  body[data-theme="light"][data-accent] *::before,
+  body[data-theme="light"][data-accent] *::after {
+    transition-duration:.01ms !important;
+    animation-duration:.01ms !important;
+  }
+}
