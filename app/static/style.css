@@ -1256,7 +1256,7 @@ body[data-accent="custom"] .sidebar .nav-link.active { background:color-mix(in s
 .user-status-cell{min-width:0;white-space:normal}
 .user-status-content{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:nowrap}
 .user-status-content{position:relative;left:-28px}
-.user-status-content>.status{flex:0 0 52px;width:52px;min-width:52px;justify-content:center;padding:4px 5px;font-size:10px}
+.user-status-content>.status{box-sizing:border-box;flex:0 0 30px;width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;justify-content:center;text-align:center;font-size:8px;line-height:1}
 .user-status-content .inline-status-form{display:flex;flex:0 1 auto;min-width:0;margin:0;align-items:center}
-.user-status-content .inline-status-form button.small{box-sizing:border-box;width:96px;min-width:96px;max-width:96px;height:27px;min-height:27px;padding:0 4px;font-size:9px;white-space:nowrap}
-@media(max-width:900px){.user-status-content{gap:5px}.user-status-content .inline-status-form button.small{width:90px;min-width:90px;max-width:90px;font-size:9px}}
+.user-status-content .inline-status-form button.small{box-sizing:border-box;width:96px;min-width:96px;max-width:96px;height:27px;min-height:27px;padding:0 4px;font-size:10px;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+@media(max-width:900px){.user-status-content{gap:5px}.user-status-content .inline-status-form button.small{width:90px;min-width:90px;max-width:90px;font-size:10px}}
