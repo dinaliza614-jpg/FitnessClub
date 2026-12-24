@@ -149,6 +149,13 @@
     });
   });
 
+  try {
+    ["theme", "accent", "font-size"].forEach((key) => {
+      const fallback = key === "theme" ? "light" : key === "accent" ? "blue" : "normal";
+      document.body.dataset[key] = localStorage.getItem("fitnessclub-" + key) || fallback;
+    });
+  } catch (_) {}
+
   const notificationMenu = document.querySelector(".notification-menu");
   if (notificationMenu) {
     const trigger = notificationMenu.querySelector(".notification-trigger");
