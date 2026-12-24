@@ -76,6 +76,7 @@ def test_main_admin_can_disable_and_reenable_another_account(client, app):
 
 
 def test_main_admin_cannot_disable_or_demote_own_account(client, app):
+    client.post("/settings", data={"action": "creation_lock"})
     response = client.post("/staff/1/status", follow_redirects=True)
     assert "Нельзя отключить собственную учётную запись.".encode() in response.data
     response = client.post("/staff/1/role", data={"role": "admin"}, follow_redirects=True)
@@ -119,6 +120,7 @@ def test_root_dashboard_is_available_to_admin(client):
 
 
 def test_admin_protection_never_leaves_zero_active_main_admins(client, app):
+    client.post("/settings", data={"action": "creation_lock"})
     with app.app_context():
         target = Employee(
             username="second-main-admin",
