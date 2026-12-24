@@ -375,56 +375,93 @@ def staff_activity(employee_id):
 
 
 def _audit_display(item):
-    """Convert internal audit codes and stored details into plain Russian UI text."""
+    """Преобразовать внутренние коды журнала в понятные подписи."""
     import ast
     import json
 
     actions = {
-        "login": "Вход в систему", "logout": "Выход из системы",
-        "register": "Регистрация аккаунта", "create": "Добавление",
-            "create_or_reactivate": "Запись на тренировку", "cancel": "Отмена записи",
-            "mark_attendance": "Отметка посещения",
-        "create_or_reactivate": "Запись на тренировку", "cancel": "Отмена записи",
+        "login": "Вход в систему",
+        "logout": "Выход из системы",
+        "register": "Регистрация аккаунта",
+        "create": "Добавление",
+        "create_or_reactivate": "Запись на тренировку",
+        "update": "Изменение данных",
+        "delete": "Удаление",
+        "cancel": "Отмена записи",
         "mark_attendance": "Отметка посещения",
-        "update": "Изменение данных", "delete": "Удаление",
-        "role_change": "Изменение роли", "account_status_change": "Изменение доступа",
-        "profile_update": "Изменение профиля", "password_change": "Смена пароля",
-        "export": "Выгрузка данных", "notifications_read_all": "Прочтение уведомлений",
-        "visitor_booking_create": "Запись на тренировку", "visitor_booking_cancel": "Отмена записи",
-        "backup_create": "Создание резервной копии", "backup_restore": "Восстановление из копии",
-        "archive": "Перемещение клиента в архив", "restore": "Восстановление клиента из архива",
-        "freeze": "Заморозка абонемента", "import": "Загрузка списка клиентов",
+        "role_change": "Изменение роли",
+        "account_status_change": "Изменение доступа",
+        "profile_update": "Изменение профиля",
+        "password_change": "Смена пароля",
+        "export": "Выгрузка данных",
+        "notifications_read_all": "Прочтение уведомлений",
+        "visitor_booking_create": "Запись на тренировку",
+        "visitor_booking_cancel": "Отмена записи",
+        "backup_create": "Создание резервной копии",
+        "backup_restore": "Восстановление из копии",
+        "archive": "Перемещение клиента в архив",
+        "restore": "Восстановление клиента из архива",
+        "freeze": "Заморозка абонемента",
+        "import": "Загрузка списка клиентов",
         "bulk_cancel": "Массовая отмена записей",
         "bulk_present": "Массовая отметка присутствия",
         "bulk_absent": "Массовая отметка отсутствия",
     }
     entities = {
-        "employee": "Учётная запись", "client": "Клиент", "trainer": "Тренер",
-        "subscription": "Абонемент", "booking": "Запись на тренировку",
-        "training": "Тренировка", "notification": "Уведомление",
-        "database": "База данных", "analytics": "Отчёт", "action_log": "Журнал действий",
+        "employee": "Учётная запись",
+        "client": "Клиент",
+        "trainer": "Тренер",
+        "subscription": "Абонемент",
+        "booking": "Запись на тренировку",
+        "training": "Тренировка",
+        "notification": "Уведомление",
+        "database": "База данных",
+        "analytics": "Отчёт",
+        "action_log": "Журнал действий",
     }
     keys = {
-        "username": "Логин", "role": "Роль", "client_id": "Номер клиента",
-        "trainer_id": "Номер тренера", "is_active": "Доступ к учётной записи",
-        "visit_limit": "Лимит посещений", "visits_used": "Использовано посещений",
-        "capacity": "Количество мест", "duration_minutes": "Длительность, минут",
-        "password_changed": "Пароль изменён", "full_name": "ФИО",
-        "phone": "Телефон", "email": "Электронная почта",
-        "specialization": "Специализация", "plan_name": "Название абонемента",
-        "start_date": "Дата начала", "end_date": "Дата окончания",
-        "date_from": "Начало периода", "date_to": "Конец периода",
-        "exported_rows": "Количество выгруженных записей", "format": "Формат файла",
-        "filename": "Название файла", "status": "Статус",
-        "training_id": "Номер тренировки", "subscription_id": "Номер абонемента",
-        "error": "Причина ошибки", "filters": "Применённые фильтры",
-        "freeze_id": "Номер заморозки", "extended_end_date": "Новая дата окончания абонемента",
-        "archived_at": "Дата архивации", "archived_by": "Кто переместил в архив",
-        "state": "Состояние", "created": "Добавлено клиентов",
-        "rejected": "Отклонено строк", "operation": "Выполненное действие",
+        "username": "Логин",
+        "role": "Роль",
+        "client_id": "Номер клиента",
+        "trainer_id": "Номер тренера",
+        "is_active": "Доступ к учётной записи",
+        "visit_limit": "Лимит посещений",
+        "visits_used": "Использовано посещений",
+        "capacity": "Количество мест",
+        "duration_minutes": "Длительность, минут",
+        "password_changed": "Пароль изменён",
+        "full_name": "ФИО",
+        "phone": "Телефон",
+        "email": "Электронная почта",
+        "specialization": "Специализация",
+        "plan_name": "Название абонемента",
+        "start_date": "Дата начала",
+        "end_date": "Дата окончания",
+        "date_from": "Начало периода",
+        "date_to": "Конец периода",
+        "exported_rows": "Количество выгруженных записей",
+        "format": "Формат файла",
+        "filename": "Название файла",
+        "status": "Статус",
+        "training_id": "Номер тренировки",
+        "subscription_id": "Номер абонемента",
+        "error": "Причина ошибки",
+        "filters": "Применённые фильтры",
+        "freeze_id": "Номер заморозки",
+        "extended_end_date": "Новая дата окончания абонемента",
+        "archived_at": "Дата архивации",
+        "archived_by": "Кто переместил в архив",
+        "state": "Состояние",
+        "created": "Добавлено клиентов",
+        "rejected": "Отклонено строк",
+        "operation": "Выполненное действие",
     }
-    roles = {"main_admin": "Главный администратор", "admin": "Администратор",
-             "trainer": "Тренер", "visitor": "Посетитель"}
+    roles = {
+        "main_admin": "Главный администратор",
+        "admin": "Администратор",
+        "trainer": "Тренер",
+        "visitor": "Посетитель",
+    }
     status_labels = {
         "employee": {"active": "Активна", "blocked": "Заблокирована"},
         "booking": {"active": "Активна", "cancelled": "Отменена", "attended": "Посещена", "missed": "Неявка"},
@@ -447,8 +484,11 @@ def _audit_display(item):
                 if value in fallback_labels:
                     return fallback_labels[value]
         if key == "operation":
-            return {"cancel": "Отмена записей", "present": "Отметка присутствия",
-                    "absent": "Отметка отсутствия"}.get(str(value), value)
+            return {
+                "cancel": "Отмена записей",
+                "present": "Отметка присутствия",
+                "absent": "Отметка отсутствия",
+            }.get(str(value), value)
         if isinstance(value, dict):
             return ", ".join(
                 f"{keys.get(k, k.replace('_', ' ').capitalize())}: {readable_value(k, v)}"
@@ -467,11 +507,10 @@ def _audit_display(item):
             except (ValueError, SyntaxError):
                 return str(raw)
         if isinstance(data, dict):
-            parts = [
+            return "; ".join(
                 f"{keys.get(key, key.replace('_', ' ').capitalize())}: {readable_value(key, value)}"
                 for key, value in data.items()
-            ]
-            return "; ".join(parts) if parts else "—"
+            ) or "—"
         if isinstance(data, (list, tuple)):
             rows = []
             for entry in data:
@@ -484,7 +523,11 @@ def _audit_display(item):
             return "; ".join(rows) if rows else "—"
         return str(data)
 
-    result_labels = {"success": "Успешно", "error": "Ошибка", "partial": "Частично выполнено"}
+    result_labels = {
+        "success": "Успешно",
+        "error": "Ошибка",
+        "partial": "Частично выполнено",
+    }
     return {
         "date": item.occurred_at.strftime("%d.%m.%Y %H:%M:%S"),
         "action": actions.get(item.action, item.action.replace("_", " ").capitalize()),
@@ -501,25 +544,44 @@ def _audit_display(item):
 def _audit_filter_labels(values, kind):
     labels = {
         "action": {
-            "login": "Вход в систему", "logout": "Выход из системы",
-            "register": "Регистрация аккаунта", "create": "Добавление",
-            "update": "Изменение данных", "delete": "Удаление",
-            "role_change": "Изменение роли", "account_status_change": "Изменение доступа",
-            "profile_update": "Изменение профиля", "password_change": "Смена пароля",
-            "export": "Выгрузка данных", "notifications_read_all": "Прочтение уведомлений",
-            "visitor_booking_create": "Запись на тренировку", "visitor_booking_cancel": "Отмена записи",
-            "backup_create": "Создание резервной копии", "backup_restore": "Восстановление из копии",
-            "archive": "Перемещение клиента в архив", "restore": "Восстановление клиента из архива",
-            "freeze": "Заморозка абонемента", "import": "Загрузка списка клиентов",
+            "login": "Вход в систему",
+            "logout": "Выход из системы",
+            "register": "Регистрация аккаунта",
+            "create": "Добавление",
+            "create_or_reactivate": "Запись на тренировку",
+            "update": "Изменение данных",
+            "delete": "Удаление",
+            "cancel": "Отмена записи",
+            "mark_attendance": "Отметка посещения",
+            "role_change": "Изменение роли",
+            "account_status_change": "Изменение доступа",
+            "profile_update": "Изменение профиля",
+            "password_change": "Смена пароля",
+            "export": "Выгрузка данных",
+            "notifications_read_all": "Прочтение уведомлений",
+            "visitor_booking_create": "Запись на тренировку",
+            "visitor_booking_cancel": "Отмена записи",
+            "backup_create": "Создание резервной копии",
+            "backup_restore": "Восстановление из копии",
+            "archive": "Перемещение клиента в архив",
+            "restore": "Восстановление клиента из архива",
+            "freeze": "Заморозка абонемента",
+            "import": "Загрузка списка клиентов",
             "bulk_cancel": "Массовая отмена записей",
             "bulk_present": "Массовая отметка присутствия",
             "bulk_absent": "Массовая отметка отсутствия",
         },
         "entity": {
-            "employee": "Учётная запись", "client": "Клиент", "trainer": "Тренер",
-            "subscription": "Абонемент", "booking": "Запись на тренировку",
-            "training": "Тренировка", "notification": "Уведомление",
-            "database": "База данных", "analytics": "Отчёт", "action_log": "Журнал действий",
+            "employee": "Учётная запись",
+            "client": "Клиент",
+            "trainer": "Тренер",
+            "subscription": "Абонемент",
+            "booking": "Запись на тренировку",
+            "training": "Тренировка",
+            "notification": "Уведомление",
+            "database": "База данных",
+            "analytics": "Отчёт",
+            "action_log": "Журнал действий",
         },
     }
     return [(value, labels[kind].get(value, value.replace("_", " ").capitalize())) for value in values]
