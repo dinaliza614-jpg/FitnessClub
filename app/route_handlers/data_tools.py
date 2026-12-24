@@ -41,7 +41,7 @@ def data_tools():
     if request.method == "POST":
         upload = request.files.get("file")
         if not upload or not upload.filename.lower().endswith(".csv"):
-            flash("Выберите CSV-файл.", "error")
+            flash("Выберите таблицу, сохранённую в формате CSV.", "error")
         else:
             try:
                 preview = preview_clients_csv(upload.read())
@@ -74,7 +74,7 @@ def confirm_client_import():
     token = session.pop("client_import_token", None)
     staged = _staging_file(token)
     if not staged or not staged.is_file():
-        flash("Сначала загрузите и проверьте CSV-файл.", "error")
+        flash("Сначала загрузите таблицу и нажмите «Проверить файл».", "error")
         return redirect(url_for("web.data_tools"))
     try:
         rows = json.loads(staged.read_text(encoding="utf-8"))
@@ -115,7 +115,7 @@ def backup_database():
     try:
         path = create_backup()
         _audit("backup_create", "database", new_values={"filename": path.name})
-        flash("Резервная копия создана: " + path.name, "success")
+        flash("Резервная копия успешно создана.", "success")
     except Exception as error:
         db.session.rollback()
         flash("Не удалось создать резервную копию. Проверьте свободное место и попробуйте ещё раз.", "error")
@@ -132,7 +132,7 @@ def restore_database():
             raise ValueError("Резервная копия не найдена.")
         restore_backup(candidates[filename])
         _audit("backup_restore", "database", new_values={"filename": filename})
-        flash("База восстановлена из " + filename + ". Перед восстановлением создана копия текущих данных.", "success")
+        flash("Данные восстановлены из резервной копии. Перед этим текущая версия была сохранена отдельно.", "success")
     except Exception as error:
         db.session.rollback()
         flash("Не удалось восстановить данные из выбранной копии. Проверьте файл и попробуйте ещё раз.", "error")
