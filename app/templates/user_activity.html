@@ -4,6 +4,6 @@
 {% block content %}
 <section class="panel"><div class="panel-head"><div><p class="eyebrow">АДМИНИСТРИРОВАНИЕ</p><h2>{{ employee.username }}</h2><p class="muted">Последние 200 операций учётной записи</p></div><a class="button secondary" href="{{ url_for('web.staff') }}">Назад к пользователям</a></div>
 <div class="table-wrap"><table><thead><tr><th>Дата и время</th><th>Что произошло</th><th>С чем</th><th>№</th><th>Результат</th><th>Подробности</th></tr></thead><tbody>
-{% for item in entries %}<tr><td>{{ item.date }}</td><td>{{ item.action }}</td><td>{{ item.entity }}</td><td>{{ item.entity_id }}</td><td><span class="status {{ 'success' if item.result == 'Успешно' else 'error' }}">{{ item.result }}</span></td><td>{{ item.details }}</td></tr>{% else %}<tr><td colspan="6" class="empty">Для этого пользователя пока нет записей.</td></tr>{% endfor %}
+{% for item in entries %}<tr><td>{{ item.date }}</td><td>{{ item.action }}</td><td>{{ item.entity }}</td><td>{{ item.entity_id }}</td><td><span class="status {{ 'success' if item.result == 'Успешно' else 'warning' if item.result == 'Частично выполнено' else 'error' }}">{{ item.result }}</span></td><td>{{ item.details }}</td></tr>{% else %}<tr><td colspan="6" class="empty">Для этого пользователя пока нет записей.</td></tr>{% endfor %}
 </tbody></table></div></section>
 {% endblock %}
