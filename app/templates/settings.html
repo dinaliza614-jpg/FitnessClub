@@ -63,6 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.setAttribute("data-" + key, value);
     try {
       localStorage.setItem(key === "accent" ? accentStorageKey : "fitnessclub-" + key, value);
+      if (key === "accent") localStorage.setItem("fitnessclub-public-accent", value);
     } catch (_) {}
     if (key === "accent") {
       if (value === "custom") applyCustomColor(localStorage.getItem(customColorStorageKey) || "#496db5");
@@ -125,7 +126,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     customColorSave.addEventListener("click", () => {
       const color = customColorInput.value;
-      try { localStorage.setItem(customColorStorageKey, color); } catch (_) {}
+      try {
+        localStorage.setItem(customColorStorageKey, color);
+        localStorage.setItem("fitnessclub-public-custom-accent-color", color);
+      } catch (_) {}
       apply("accent", "custom");
       customPopover.hidden = true;
       customColorTrigger.setAttribute("aria-expanded", "false");
