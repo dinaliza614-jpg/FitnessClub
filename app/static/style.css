@@ -617,10 +617,9 @@ td .status{display:inline-flex;vertical-align:middle;align-items:center;justify-
 .flash-messages{display:grid;gap:8px;margin:0 0 16px}
 .flash-messages:empty{display:none}
 .flash-messages .alert{margin:0;animation:notice-in .22s ease-out both}
-/* Fade notifications without resizing them; the reserved auth slot stays unchanged. */
-.alert.is-dismissing{animation:notice-out 1s cubic-bezier(.22,.61,.36,1) forwards!important;pointer-events:none}
-@keyframes notice-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-5px)}}
-@media(max-width:520px){.auth-alert-slot{min-height:58px;margin-bottom:8px}.auth-alert-slot .alert{padding:10px 12px;font-size:12px}}
+/* One shared, smooth fade-out for every alert across every page. */
+.alert.is-dismissing{animation:notice-out 1.15s cubic-bezier(.22,.61,.36,1) forwards!important;pointer-events:none;will-change:opacity,transform}
+@keyframes notice-out{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){.alert.is-dismissing{animation:none!important;opacity:0;visibility:hidden}}
 
 
