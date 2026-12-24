@@ -1240,3 +1240,8 @@ body[data-theme="dark"][data-accent="custom"] {
 .custom-accent-help { margin-top:9px; }
 body[data-accent="custom"] .sidebar { background:var(--sidebar); }
 body[data-accent="custom"] .sidebar .nav-link.active { background:color-mix(in srgb, var(--brand) 36%, #172844); }
+
+
+/* Collapsed sidebar: show a binocular-style icon for Overview only. */
+.nav-overview .overview-nav-icon{display:none}
+.sidebar.is-collapsed .nav-overview .overview-nav-icon{display:inline-flex;align-items:center;justify-content:center}
