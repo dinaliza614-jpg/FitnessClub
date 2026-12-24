@@ -122,6 +122,7 @@ def test_client_data_survives_application_restart(tmp_path):
 
     class PersistentConfig:
         TESTING = True
+        WTF_CSRF_ENABLED = False
         SECRET_KEY = "test-key"
         SQLALCHEMY_DATABASE_URI = database_uri
         SQLALCHEMY_TRACK_MODIFICATIONS = False
