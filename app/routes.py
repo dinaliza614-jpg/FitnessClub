@@ -373,18 +373,24 @@ def staff_activity(employee_id):
 
 
 def _audit_display(item):
-    """Prepare readable Russian labels and details for the audit log UI."""
+    """Convert internal audit codes and stored details into plain Russian UI text."""
+    import ast
     import json
 
     actions = {
         "login": "Вход в систему", "logout": "Выход из системы",
-        "register": "Самостоятельная регистрация", "create": "Создание",
+        "register": "Регистрация аккаунта", "create": "Добавление",
         "update": "Изменение данных", "delete": "Удаление",
         "role_change": "Изменение роли", "account_status_change": "Изменение доступа",
         "profile_update": "Изменение профиля", "password_change": "Смена пароля",
-        "export": "Экспорт данных", "notifications_read_all": "Прочтение уведомлений",
-        "visitor_booking_create": "Самостоятельная запись на тренировку",
+        "export": "Выгрузка данных", "notifications_read_all": "Прочтение уведомлений",
+        "visitor_booking_create": "Запись на тренировку", "visitor_booking_cancel": "Отмена записи",
         "backup_create": "Создание резервной копии", "backup_restore": "Восстановление из копии",
+        "archive": "Перемещение клиента в архив", "restore": "Восстановление клиента из архива",
+        "freeze": "Заморозка абонемента", "import": "Загрузка списка клиентов",
+        "bulk_cancel": "Массовая отмена записей",
+        "bulk_present": "Массовая отметка присутствия",
+        "bulk_absent": "Массовая отметка отсутствия",
     }
     entities = {
         "employee": "Учётная запись", "client": "Клиент", "trainer": "Тренер",
@@ -402,39 +408,77 @@ def _audit_display(item):
         "date_from": "Начало периода", "date_to": "Конец периода",
         "exported_rows": "Количество выгруженных записей", "format": "Формат файла",
         "filename": "Название файла", "status": "Статус",
-        "training_id": "Номер тренировки", "error": "Причина ошибки",
-        "filters": "Применённые фильтры", "old_values": "Предыдущие данные",
-        "new_values": "Новые данные", "visits_limit": "Лимит посещений",
+        "training_id": "Номер тренировки", "subscription_id": "Номер абонемента",
+        "error": "Причина ошибки", "filters": "Применённые фильтры",
+        "freeze_id": "Номер заморозки", "extended_end_date": "Новая дата окончания абонемента",
+        "archived_at": "Дата архивации", "archived_by": "Кто переместил в архив",
+        "state": "Состояние", "created": "Добавлено клиентов",
+        "rejected": "Отклонено строк", "operation": "Выполненное действие",
     }
     roles = {"main_admin": "Главный администратор", "admin": "Администратор",
              "trainer": "Тренер", "visitor": "Посетитель"}
+    status_labels = {
+        "employee": {"active": "Активна", "blocked": "Заблокирована"},
+        "booking": {"active": "Активна", "cancelled": "Отменена", "attended": "Посещена", "missed": "Неявка"},
+        "subscription": {"active": "Действует", "frozen": "Заморожен", "expired": "Истёк", "cancelled": "Отменён"},
+        "attendance": {"present": "Присутствовал", "late": "Опоздал", "absent": "Отсутствовал"},
+        "freeze": {"active": "Действует", "completed": "Завершена", "cancelled": "Отменена"},
+    }
+
+    def readable_value(key, value):
+        if isinstance(value, bool):
+            return "Да" if value else "Нет"
+        if key == "role":
+            return roles.get(str(value), value)
+        if key == "status":
+            for labels in status_labels.values():
+                if value in labels:
+                    return labels[value]
+        if key == "operation":
+            return {"cancel": "Отмена записей", "present": "Отметка присутствия",
+                    "absent": "Отметка отсутствия"}.get(str(value), value)
+        if isinstance(value, dict):
+            return ", ".join(
+                f"{keys.get(k, k.replace('_', ' ').capitalize())}: {readable_value(k, v)}"
+                for k, v in value.items()
+            )
+        return str(value)
+
     def details(raw):
         if not raw:
             return "—"
         try:
             data = json.loads(raw) if isinstance(raw, str) else raw
         except (TypeError, ValueError):
-            return str(raw)
-        if not isinstance(data, dict):
-            return str(data)
-        parts = []
-        for key, value in data.items():
-            label = keys.get(key, key.replace("_", " ").capitalize())
-            if key == "role":
-                value = roles.get(str(value), value)
-            elif isinstance(value, bool):
-                value = "Да" if value else "Нет"
-            elif isinstance(value, dict):
-                value = ", ".join(f"{keys.get(k, k.replace('_', ' ').capitalize())}: {('Да' if v is True else 'Нет' if v is False else v)}" for k, v in value.items())
-            parts.append(f"{label}: {value}")
-        return "; ".join(parts) if parts else "—"
+            try:
+                data = ast.literal_eval(raw) if isinstance(raw, str) else raw
+            except (ValueError, SyntaxError):
+                return str(raw)
+        if isinstance(data, dict):
+            parts = [
+                f"{keys.get(key, key.replace('_', ' ').capitalize())}: {readable_value(key, value)}"
+                for key, value in data.items()
+            ]
+            return "; ".join(parts) if parts else "—"
+        if isinstance(data, (list, tuple)):
+            rows = []
+            for entry in data:
+                if isinstance(entry, (list, tuple)) and len(entry) >= 3:
+                    number, succeeded, reason = entry[:3]
+                    outcome = "Выполнено" if succeeded else "Отклонено"
+                    rows.append(f"Запись №{number}: {outcome} — {reason}")
+                else:
+                    rows.append(str(entry))
+            return "; ".join(rows) if rows else "—"
+        return str(data)
 
+    result_labels = {"success": "Успешно", "error": "Ошибка", "partial": "Частично выполнено"}
     return {
         "date": item.occurred_at.strftime("%d.%m.%Y %H:%M:%S"),
         "action": actions.get(item.action, item.action.replace("_", " ").capitalize()),
         "entity": entities.get(item.entity_type, item.entity_type.replace("_", " ").capitalize()),
         "entity_id": item.entity_id or "—",
-        "result": "Успешно" if item.result == "success" else "Ошибка",
+        "result": result_labels.get(item.result, "Неизвестный результат"),
         "actor": item.actor,
         "details": details(item.new_values or item.old_values),
         "old_details": details(item.old_values),
@@ -446,13 +490,18 @@ def _audit_filter_labels(values, kind):
     labels = {
         "action": {
             "login": "Вход в систему", "logout": "Выход из системы",
-            "register": "Самостоятельная регистрация", "create": "Создание",
+            "register": "Регистрация аккаунта", "create": "Добавление",
             "update": "Изменение данных", "delete": "Удаление",
             "role_change": "Изменение роли", "account_status_change": "Изменение доступа",
             "profile_update": "Изменение профиля", "password_change": "Смена пароля",
-            "export": "Экспорт данных", "notifications_read_all": "Прочтение уведомлений",
-            "visitor_booking_create": "Самостоятельная запись на тренировку",
+            "export": "Выгрузка данных", "notifications_read_all": "Прочтение уведомлений",
+            "visitor_booking_create": "Запись на тренировку", "visitor_booking_cancel": "Отмена записи",
             "backup_create": "Создание резервной копии", "backup_restore": "Восстановление из копии",
+            "archive": "Перемещение клиента в архив", "restore": "Восстановление клиента из архива",
+            "freeze": "Заморозка абонемента", "import": "Загрузка списка клиентов",
+            "bulk_cancel": "Массовая отмена записей",
+            "bulk_present": "Массовая отметка присутствия",
+            "bulk_absent": "Массовая отметка отсутствия",
         },
         "entity": {
             "employee": "Учётная запись", "client": "Клиент", "trainer": "Тренер",
