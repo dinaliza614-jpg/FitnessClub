@@ -136,11 +136,11 @@ def register():
                     "username": username, "role": "visitor", "client_id": client.id
                 })
                 login_user(employee)
-                flash("Аккаунт создан. Теперь выберите тренировку в расписании.", "success")
+                flash("Учётная запись создана. Теперь выберите тренировку в расписании.", "success")
                 return redirect(url_for("web.trainings"))
             except (ValueError, IntegrityError) as error:
                 db.session.rollback()
-                flash(str(error) if isinstance(error, ValueError) else "Аккаунт или контактные данные уже существуют.", "error")
+                flash(str(error) if isinstance(error, ValueError) else "Такая учётная запись или контактные данные уже существуют.", "error")
     return render_template("register.html")
 
 @bp.get("/logout")
@@ -311,15 +311,14 @@ def staff():
 def update_staff_role(employee_id):
     if current_user.role != "main_admin":
         abort(403)
-    if session.get("lock_account_creation", True):
-        flash("Изменение ролей заблокировано в настройках.", "error")
-        return redirect(url_for("web.staff"))
     employee = db.get_or_404(Employee, employee_id)
     role = request.form.get("role", "")
     client_id = request.form.get("client_id", "").strip()
     trainer_id = request.form.get("trainer_id", "").strip()
     if employee.id == current_user.id:
         flash("Нельзя менять собственную роль.", "error")
+    elif session.get("lock_account_creation", True):
+        flash("Изменение ролей заблокировано в настройках.", "error")
     elif role not in {"main_admin", "admin", "trainer", "visitor"}:
         flash("Неизвестная роль.", "error")
     elif employee.is_active and employee.role == "main_admin" and role != "main_admin" and Employee.query.filter_by(role="main_admin", is_active=True).count() <= 1:
