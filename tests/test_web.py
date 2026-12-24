@@ -362,3 +362,29 @@ def test_visitor_cannot_cancel_another_clients_booking(client, app):
     assert response.status_code == 403
     with app.app_context():
         assert db.session.get(Booking, booking_id).status == "active"
+
+
+
+def test_invalid_login_feedback_does_not_replace_auth_card_position(client):
+    client.get("/logout")
+    response = client.post("/login", data={"username": "missing-user", "password": "wrong-pass"})
+    assert response.status_code == 200
+    assert "Неверный логин или пароль.".encode("utf-8") in response.data
+    assert b'class="auth-alert-slot"' in response.data
+    assert b'role="alert"' in response.data
+    assert response.data.index(b'class="auth-alert-slot"') < response.data.index(b'class="auth-card"')
+
+
+def test_registration_validation_feedback_uses_same_stable_alert_slot(client):
+    client.get("/logout")
+    response = client.post("/register", data={
+        "full_name": "Анна Новикова",
+        "phone": "+79990008877",
+        "username": "new_visitor",
+        "password": "password-123",
+        "confirm_password": "different-123",
+    })
+    assert response.status_code == 200
+    assert "Пароли не совпадают.".encode("utf-8") in response.data
+    assert b'class="auth-alert-slot"' in response.data
+    assert b'class="auth-card"' in response.data
