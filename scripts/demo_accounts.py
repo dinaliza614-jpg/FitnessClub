@@ -5,15 +5,6 @@
 run_app.py также автоматически создаёт/обновляет эти учётные записи перед запуском сайта.
 """
 
-import os
-from pathlib import Path
-
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DATABASE_DIR = PROJECT_ROOT / "instance"
-DATABASE_DIR.mkdir(exist_ok=True)
-DATABASE_FILE = DATABASE_DIR / "fitness_club.db"
-os.environ["DATABASE_URL"] = f"sqlite:///{DATABASE_FILE.as_posix()}"
-
 # Меняйте логины, пароли и роли здесь.
 # Допустимые роли: main_admin, admin, trainer, visitor.
 DEMO_ACCOUNTS = [
@@ -45,7 +36,7 @@ def seed_demo_accounts(app):
         db.session.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_employees_client_id ON employees(client_id) WHERE client_id IS NOT NULL"))
         db.session.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_employees_trainer_id ON employees(trainer_id) WHERE trainer_id IS NOT NULL"))
         db.session.commit()
-        print("Подключение к базе данных приложения выполнено.", flush=True)
+        print(f"Подключение к базе данных приложения: {db.engine.url.get_backend_name()}", flush=True)
 
         usernames = [item["username"].strip() for item in DEMO_ACCOUNTS]
         if len(usernames) != len(set(usernames)):
