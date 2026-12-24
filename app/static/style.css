@@ -836,3 +836,39 @@ body[data-theme="dark"] .auth-page .alert.success{background:#1d4035;border-colo
 .sidebar-icon-svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .logout-icon{display:inline-flex;align-items:center;justify-content:center}
 .logout-icon .sidebar-icon-svg{width:18px;height:18px}
+
+
+/* Полная тёмная тема: оформление всей страницы, а не только кнопок. */
+body[data-theme="dark"] {
+  color-scheme: dark;
+  background: var(--canvas);
+  color: var(--ink);
+}
+body[data-theme="dark"] .main-area,
+body[data-theme="dark"] main,
+body[data-theme="dark"] .page-content,
+body[data-theme="dark"] .public-page { background: var(--canvas); color: var(--ink); }
+body[data-theme="dark"] :is(.panel,.stats article,.card,.table-wrap,.subscription-card,.notification-item,.public-card,.public-step,.public-session,.public-cta,.trainers-note,.quick-links a,.reset-icon,.secure-pill) {
+  background: var(--surface); color: var(--ink); border-color: var(--line);
+}
+body[data-theme="dark"] :is(h1,h2,h3,h4,.panel-title,.panel-head,.stats article strong,.notification-body strong,.public-logo,.public-card h3) { color: var(--ink); }
+body[data-theme="dark"] :is(p,.muted,.settings-description,.eyebrow,.breadcrumb,.form-grid label,.filter-grid label,.notification-body p,.notification-body small,.public-card p,.public-step p,.public-session small,.public-footer) { color: var(--muted); }
+body[data-theme="dark"] :is(input,select,textarea) { background:#121c2c; color:var(--ink); border-color:var(--line-strong); }
+body[data-theme="dark"] :is(th,.table thead th) { background:#202c40; color:#bdc9da; border-color:var(--line); }
+body[data-theme="dark"] :is(td,.table tbody td) { color:#c7d1df; border-color:var(--line); }
+body[data-theme="dark"] tbody tr:hover { background:#202d42; }
+body[data-theme="dark"] .welcome { background:linear-gradient(115deg,#182a46,#294a78); color:#fff; }
+body[data-theme="dark"] .welcome h2,body[data-theme="dark"] .welcome p,body[data-theme="dark"] .welcome .eyebrow { color:#eef4ff; }
+body[data-theme="dark"] :is(.quick-links a,.reset-icon,.notification-link,.top-profile-link,.settings-trigger) { background:var(--surface); color:var(--ink); border-color:var(--line); }
+body[data-theme="dark"] :is(.quick-links a:hover,.reset-icon:hover,.notification-link:hover,.top-profile-link:hover,.settings-trigger:hover) { background:var(--brand-soft); color:var(--brand); }
+body[data-theme="dark"] .public-page { background:var(--canvas); color:var(--ink); }
+body[data-theme="dark"] .public-header,body[data-theme="dark"] .public-footer { background:var(--surface); border-color:var(--line); }
+body[data-theme="dark"] .public-nav>a:not(.button) { color:var(--ink-soft); }
+body[data-theme="dark"] .public-cta { background:var(--surface-soft); }
+body[data-theme="dark"] .public-hero { background:linear-gradient(120deg,#101d33,#294a78 65%,#355b91); }
+body[data-theme="dark"] .notification-item.unread { background:#252f43; border-color:#3b4c68; }
+body[data-theme="dark"] .log-details details[open],body[data-theme="dark"] .log-json { background:var(--surface-soft); border-color:var(--line); color:var(--ink-soft); }
+body[data-theme="dark"] .bar-track { background:#303d52; }
+body[data-theme="dark"] .alert.success { background:var(--success-bg); color:#a6e2c2; border-color:#326b56; }
+body[data-theme="dark"] .alert.error { background:var(--danger-bg); color:#ffc0c5; border-color:#78414b; }
+body[data-theme="dark"] .alert.warning { background:var(--warning-bg); color:#f1d59d; border-color:#806334; }
