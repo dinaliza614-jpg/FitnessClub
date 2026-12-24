@@ -36,7 +36,11 @@ def create_app(config_object="config.Config"):
     from app.routes import bp
     app.register_blueprint(bp)
 
-    @app.get("/healthz")\n    def health_check():\n        return jsonify(status="ok"), 200\n\n    @app.errorhandler(400)
+    @app.get("/healthz")
+    def health_check():
+        return jsonify(status="ok"), 200
+
+    @app.errorhandler(400)
     def bad_request(_error):
         return render_template(
             "error.html",
