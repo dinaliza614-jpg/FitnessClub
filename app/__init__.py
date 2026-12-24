@@ -21,6 +21,7 @@ def _enable_sqlite_foreign_keys(connection, _record):
 def create_app(config_object="config.Config"):
     app = Flask(__name__)
     app.config.from_object(config_object)
+    app.config.setdefault("MAX_CONTENT_LENGTH", 3 * 1024 * 1024)
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
