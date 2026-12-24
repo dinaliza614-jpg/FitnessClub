@@ -381,7 +381,7 @@ def _audit_display(item):
     actions = {
         "login": "Вход в систему",
         "logout": "Выход из системы",
-        "register": "Регистрация аккаунта",
+        "register": "Регистрация учётной записи",
         "create": "Добавление",
         "create_or_reactivate": "Запись на тренировку",
         "update": "Изменение данных",
@@ -551,7 +551,7 @@ def _audit_filter_labels(values, kind):
         "action": {
             "login": "Вход в систему",
             "logout": "Выход из системы",
-            "register": "Регистрация аккаунта",
+            "register": "Регистрация учётной записи",
             "create": "Добавление",
             "create_or_reactivate": "Запись на тренировку",
             "update": "Изменение данных",
