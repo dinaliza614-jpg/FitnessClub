@@ -47,7 +47,7 @@
   <header class="topbar"><div><div class="breadcrumb">FITNESSCLUB <span>/</span> {% block breadcrumb %}ПАНЕЛЬ УПРАВЛЕНИЯ{% endblock %}</div><h1>{% block heading %}Обзор{% endblock %}</h1></div><div class="topbar-right"><div class="notification-menu">
   <button class="notification-link notification-trigger" type="button" title="Уведомления" aria-label="Открыть уведомления" aria-expanded="false" aria-controls="notification-popover">
     <svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
-    {% if unread_notifications %}<span class="notification-count">{{ unread_notifications }}</span>{% endif %}
+    {% if unread_notifications %}<span class="notification-unread-indicator" aria-label="Есть непрочитанные уведомления"></span>{% endif %}
   </button>
   <section class="notification-popover" id="notification-popover" aria-label="Последние уведомления" hidden>
     <div class="notification-popover-head">
