@@ -9,18 +9,19 @@ from werkzeug.security import generate_password_hash
 from app.models import Booking, Client, Employee, Subscription, Trainer, Training
 
 
-def test_home_page_redirects_to_login(client):
+def test_authenticated_home_page_opens_dashboard_and_login_page_is_available_after_logout(client):
     response = client.get("/")
-    assert response.status_code == 302
-    assert response.headers["Location"].endswith("/login")
+    assert response.status_code == 200
+    assert "Управляйте клубом в одном месте".encode("utf-8") in response.data
 
+    client.get("/logout")
     login_page = client.get("/login")
     assert login_page.status_code == 200
-    assert "Вход в аккаунт".encode("utf-8") in login_page.data
-    assert "С возвращением".encode("utf-8") not in login_page.data
+    assert "Вход в систему".encode("utf-8") in login_page.data
 
 
 def test_client_can_be_created_searched_edited_and_deleted(client, app):
+    client.post("/settings", data={"action": "creation_lock", "lock_account_creation": ""})
     response = client.post("/clients", data={
         "full_name": "Иван Иванов",
         "phone": "+7 900 123-45-67",
@@ -49,6 +50,7 @@ def test_client_can_be_created_searched_edited_and_deleted(client, app):
 
 
 def test_duplicate_phone_and_invalid_client_data_are_rejected(client, app):
+    client.post("/settings", data={"action": "creation_lock", "lock_account_creation": ""})
     payload = {"full_name": "Анна Смирнова", "phone": "1234567890", "email": ""}
     client.post("/clients", data=payload)
     duplicate = client.post("/clients", data={**payload, "full_name": "Мария Иванова"}, follow_redirects=True)
