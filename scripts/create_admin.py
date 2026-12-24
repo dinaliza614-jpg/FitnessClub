@@ -12,7 +12,7 @@ def main():
     with app.app_context():
         db.create_all()
         if Employee.query.filter_by(role="main_admin").first():
-            print("Главный администратор уже создан. Новый аккаунт не добавлен.")
+            print("Главный администратор уже создан. Новая учётная запись не добавлена.")
             return
         username = input("Логин главного администратора: ").strip()
         password = getpass("Пароль (не менее 8 символов): ")
