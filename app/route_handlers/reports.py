@@ -59,7 +59,7 @@ def export_analytics():
         ["Статус посещения", "Количество"],
         *report["status_rows"],
     ]
-    response = _csv_response("fitnessclub_analytics.csv", ["Показатель", "Значение"], rows)
+    response = _csv_response("otchet_po_klubu.csv", ["Показатель", "Значение"], rows)
     _audit("export", "analytics", new_values={"date_from": date_from, "date_to": date_to})
     return response
 
@@ -118,7 +118,7 @@ def export_logs():
     rows = [[item.id, row["date"], row["action"], row["entity"], row["entity_id"],
              row["result"], row["actor"], row["old_details"], row["new_details"]]
             for item, row in zip(entries, display_rows)]
-    response = _csv_response("fitnessclub_action_log.csv",
+    response = _csv_response("zhurnal_deystviy.csv",
         ["№", "Дата и время", "Действие", "Раздел", "№ объекта",
          "Результат", "Пользователь", "До изменений", "После изменений"], rows)
     _audit("export", "action_log", new_values={"exported_rows": len(entries), "filters": request.args.to_dict()})
@@ -155,7 +155,7 @@ def export_analytics_xlsx():
         ["Статус посещения", "Количество"],
         *report["status_rows"],
     ]
-    response = xlsx_response("fitnessclub_analytics.xlsx", "Аналитика", ["Раздел", "Значение"], rows)
+    response = xlsx_response("otchet_po_klubu.xlsx", "Аналитика", ["Раздел", "Значение"], rows)
     _audit("export", "analytics", new_values={"format": "xlsx", "date_from": date_from, "date_to": date_to})
     return response
 
@@ -172,7 +172,7 @@ def export_logs_xlsx():
              row["result"], row["actor"], row["old_details"], row["new_details"]]
             for item, row in zip(entries, display_rows)]
     response = xlsx_response(
-        "fitnessclub_action_log.xlsx", "Журнал действий",
+        "zhurnal_deystviy.xlsx", "Журнал действий",
         ["№", "Дата и время", "Действие", "Раздел", "№ объекта",
          "Результат", "Пользователь", "До изменений", "После изменений"], rows,
     )
