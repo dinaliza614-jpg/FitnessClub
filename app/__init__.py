@@ -98,7 +98,7 @@ def create_app(config_object="config.Config"):
         return render_template(
             "error.html",
             title="Файл слишком большой",
-            message="Размер файла превышает допустимый. Выберите файл размером не более 2 МБ.",
+            message="Размер запроса превышает допустимый предел 3 МБ.",
         ), 413
 
     @app.errorhandler(500)
