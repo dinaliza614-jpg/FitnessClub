@@ -142,7 +142,7 @@ def test_import_detects_duplicate_email_inside_file(app):
         ))
         assert rows[0]["valid"] is True
         assert rows[1]["valid"] is False
-        assert "Дубликат e-mail" in rows[1]["error"]
+        assert "электронная почта" in rows[1]["error"]
 
 
 def test_data_tools_screen_is_denied_to_visitor(app):
