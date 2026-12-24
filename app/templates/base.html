@@ -110,7 +110,7 @@
     const trigger = settingsMenu.querySelector(".settings-trigger");
     const popover = settingsMenu.querySelector(".settings-popover");
     const setSetting = (key, value) => {
-      document.body.dataset[key] = value;
+      document.body.setAttribute("data-" + key, value);
       try { localStorage.setItem("fitnessclub-" + key, value); } catch (_) {}
       settingsMenu.querySelectorAll("[data-" + key + "-choice]").forEach((button) => {
         button.classList.toggle("selected", button.dataset[key + "Choice"] === value);
@@ -152,7 +152,7 @@
   try {
     ["theme", "accent", "font-size"].forEach((key) => {
       const fallback = key === "theme" ? "light" : key === "accent" ? "blue" : "normal";
-      document.body.dataset[key] = localStorage.getItem("fitnessclub-" + key) || fallback;
+      document.body.setAttribute("data-" + key, localStorage.getItem("fitnessclub-" + key) || fallback);
     });
   } catch (_) {}
 
