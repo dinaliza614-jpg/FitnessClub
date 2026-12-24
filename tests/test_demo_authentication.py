@@ -104,9 +104,9 @@ def test_demo_credentials_authenticate_and_roles_reach_expected_pages(client, ap
             attendance = client.get("/attendance")
             assert schedule.status_code == 200, username
             assert attendance.status_code == 200, username
-            assert b"Проверочная тренировка" in schedule.data, username
-            assert b"(Активна)" in attendance.data, username
-            assert b"(active)" not in attendance.data, username
+            assert "Проверочная тренировка".encode() in schedule.data, username
+            assert "(Активна)".encode() in attendance.data, username
+            assert "(active)".encode() not in attendance.data, username
             assert client.get("/clients").status_code == 403, username
             assert client.get("/staff").status_code == 403, username
         else:
@@ -116,9 +116,9 @@ def test_demo_credentials_authenticate_and_roles_reach_expected_pages(client, ap
             assert schedule.status_code == 200, username
             assert bookings.status_code == 200, username
             assert membership.status_code == 200, username
-            assert b"Активна" in bookings.data, username
-            assert b"Действует" in membership.data, username
-            assert b">active<" not in bookings.data, username
+            assert "Активна".encode() in bookings.data, username
+            assert "Действует".encode() in membership.data, username
+            assert ">active<".encode() not in bookings.data, username
             assert client.get("/attendance").status_code == 403, username
             assert client.get("/clients").status_code == 403, username
             assert client.get("/staff").status_code == 403, username
