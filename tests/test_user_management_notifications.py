@@ -57,6 +57,7 @@ def test_profile_rejects_mismatched_new_password(client):
 
 
 def test_admin_can_create_account_with_client_or_trainer_link(client, app):
+    client.post("/settings", data={"action": "creation_lock"})
     with app.app_context():
         trainer = Trainer(full_name="Связанный тренер", specialization="Йога")
         customer = Client(full_name="Связанный клиент", phone="+79990009991", email="linked@example.test")
@@ -83,6 +84,7 @@ def test_admin_user_search_and_account_statistics(client, app):
 
 
 def test_role_change_creates_private_notification(client, app):
+    client.post("/settings", data={"action": "creation_lock"})
     with app.app_context():
         target = add_user("role-target")
         target_id = target.id
