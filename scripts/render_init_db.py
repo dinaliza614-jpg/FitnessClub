@@ -1,6 +1,6 @@
 """Initialize a fresh Render PostgreSQL database and optionally bootstrap its first admin.
 
-Run as Render's Pre-Deploy Command:
+Run as Render's startup preparation command:
     python scripts/render_init_db.py
 
 Set INITIAL_ADMIN_USERNAME and INITIAL_ADMIN_PASSWORD in Render's environment
@@ -8,6 +8,13 @@ to create the first main administrator. The script never inserts public demo
 accounts or hard-coded passwords.
 """
 import os
+import sys
+
+# When this file is executed directly, Python puts the scripts/ directory on
+# sys.path. Add the repository root so the sibling app/ package is importable.
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
 
 from werkzeug.security import generate_password_hash
 
