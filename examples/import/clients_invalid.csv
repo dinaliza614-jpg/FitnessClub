@@ -1,4 +1,4 @@
-full_name,phone,email
+ФИО,Телефон,Электронная почта
 ,+79990001011,missing.name@example.test
 Пётр Иванов,+79990001012,not-an-email
 Елена Орлова,+79990001013,duplicate@example.test
