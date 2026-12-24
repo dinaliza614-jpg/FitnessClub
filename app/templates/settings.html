@@ -44,10 +44,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const customColorInput = document.getElementById("custom-accent-input");
   const customColorTrigger = document.getElementById("custom-accent-trigger");
   const customColorSave = document.getElementById("custom-accent-save");
+  const userKey = document.body.dataset.userKey || "guest";
+  const accentStorageKey = "fitnessclub-accent-" + userKey;
+  const customColorStorageKey = "fitnessclub-custom-accent-color-" + userKey;
 
   const read = (key) => {
     try {
-      return localStorage.getItem("fitnessclub-" + key) || defaults[key];
+      return localStorage.getItem(key === "accent" ? accentStorageKey : "fitnessclub-" + key) || defaults[key];
     } catch (_) {
       return defaults[key];
     }
@@ -56,9 +59,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const apply = (key, value) => {
     document.body.setAttribute("data-" + key, value);
     try {
-      localStorage.setItem("fitnessclub-" + key, value);
+      localStorage.setItem(key === "accent" ? accentStorageKey : "fitnessclub-" + key, value);
     } catch (_) {}
-    if (key === "accent" && value === "custom") applyCustomColor(read("custom-accent-color") || "#496db5");
+    if (key === "accent" && value === "custom") applyCustomColor(localStorage.getItem(customColorStorageKey) || "#496db5");
     refresh();
   };
 
@@ -78,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let value = read(key);
     if (key === "accent" && value === "green") {
       value = "blue";
-      try { localStorage.setItem("fitnessclub-accent", "blue"); } catch (_) {}
+      try { localStorage.setItem(accentStorageKey, "blue"); } catch (_) {}
     }
     document.body.setAttribute("data-" + key, value);
   });
@@ -101,12 +104,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (customColorInput && customColorTrigger && customColorSave) {
-    const savedCustom = read("custom-accent-color");
+    const savedCustom = localStorage.getItem(customColorStorageKey);
     if (/^#[0-9a-f]{6}$/i.test(savedCustom)) customColorInput.value = savedCustom;
     customColorTrigger.addEventListener("click", () => customColorInput.click());
     customColorSave.addEventListener("click", () => {
       const color = customColorInput.value;
-      try { localStorage.setItem("fitnessclub-custom-accent-color", color); } catch (_) {}
+      try { localStorage.setItem(customColorStorageKey, color); } catch (_) {}
       apply("accent", "custom");
       customColorSave.textContent = "Сохранено";
       window.setTimeout(() => { customColorSave.textContent = "Сохранить цвет"; }, 1600);
@@ -123,6 +126,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (read("accent") === "custom") applyCustomColor(read("custom-accent-color") || "#496db5");
+  if (customColorTrigger) {
+    const customSelected = document.body.getAttribute("data-accent") === "custom";
+    customColorTrigger.classList.toggle("selected", customSelected);
+    customColorTrigger.setAttribute("aria-pressed", String(customSelected));
+  }
   refresh();
 });
 </script>
