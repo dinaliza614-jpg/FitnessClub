@@ -1083,3 +1083,41 @@ body[data-theme="dark"][data-accent] :is(.panel,.stats article,.card,.subscripti
   background:linear-gradient(145deg,var(--surface) 0%,color-mix(in srgb,var(--brand) 7%,var(--surface)) 100%);
   transition:background .7s ease,border-color .5s ease,box-shadow .5s ease;
 }
+
+
+/* Надёжный контраст уведомлений в светлой теме — в том числе на входе и регистрации. */
+body[data-theme="light"] .auth-page .auth-alert-slot .alert,
+body[data-theme="light"] .main-area .flash-messages .alert {
+  display:block !important;
+  visibility:visible !important;
+  opacity:1;
+  width:100%;
+  min-height:48px;
+  padding:13px 16px;
+  border-width:1px;
+  border-style:solid;
+  border-radius:10px;
+  font-size:14px;
+  font-weight:600;
+  line-height:1.5;
+  box-shadow:0 8px 22px rgba(35,48,70,.12);
+  text-shadow:none;
+}
+body[data-theme="light"] .auth-page .auth-alert-slot .alert.error,
+body[data-theme="light"] .main-area .flash-messages .alert.error {
+  background:#fff0f0 !important;
+  border-color:#d96b73 !important;
+  color:#8f202b !important;
+}
+body[data-theme="light"] .auth-page .auth-alert-slot .alert.success,
+body[data-theme="light"] .main-area .flash-messages .alert.success {
+  background:#e9f8ef !important;
+  border-color:#62ad80 !important;
+  color:#17613b !important;
+}
+body[data-theme="light"] .auth-page .auth-alert-slot .alert.warning,
+body[data-theme="light"] .main-area .flash-messages .alert.warning {
+  background:#fff5df !important;
+  border-color:#d2a34a !important;
+  color:#704b0b !important;
+}
