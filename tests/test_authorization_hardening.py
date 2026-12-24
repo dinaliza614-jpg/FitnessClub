@@ -171,3 +171,25 @@ def test_invalid_login_credentials_are_rejected(client):
     assert response.status_code == 200
     assert "Неверный логин или пароль.".encode() in response.data
     assert client.get("/trainings", follow_redirects=False).status_code == 302
+
+
+
+def test_client_creation_stays_locked_until_main_admin_allows_it(client, app):
+    response = client.post("/clients", data={
+        "full_name": "Проверка блокировки",
+        "phone": "+79990007771",
+    }, follow_redirects=True)
+    assert response.status_code == 200
+    assert "Создание карточек клиентов заблокировано".encode() in response.data
+    with app.app_context():
+        assert Client.query.filter_by(phone="+79990007771").count() == 0
+
+    client.post("/settings", data={"action": "creation_lock", "lock_account_creation": ""})
+    response = client.post("/clients", data={
+        "full_name": "Проверка блокировки",
+        "phone": "+79990007771",
+    }, follow_redirects=True)
+    assert response.status_code == 200
+    assert "Клиент добавлен".encode() in response.data
+    with app.app_context():
+        assert Client.query.filter_by(phone="+79990007771").count() == 1
