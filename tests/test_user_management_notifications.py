@@ -28,29 +28,29 @@ def test_profile_rejects_duplicate_username(client, app):
     assert "Этот логин уже занят".encode() in response.data
 
 
-def test_profile_requires_correct_current_password(client):
-    response = client.post("/profile", data={
-        "username": "fixture-admin", "current_password": "wrong-password",
+def test_settings_requires_correct_current_password(client):
+    response = client.post("/settings", data={
+        "action": "change_password", "current_password": "wrong-password",
         "new_password": "new-password-123", "confirm_password": "new-password-123",
     }, follow_redirects=True)
     assert "Текущий пароль указан неверно".encode() in response.data
 
 
-def test_profile_updates_username_and_hashes_new_password(client, app):
-    response = client.post("/profile", data={
-        "username": "admin-renamed", "current_password": "test-password",
+def test_settings_updates_password_and_stores_hash(client, app):
+    response = client.post("/settings", data={
+        "action": "change_password", "current_password": "test-password",
         "new_password": "new-password-123", "confirm_password": "new-password-123",
     }, follow_redirects=True)
-    assert "Профиль обновлён".encode() in response.data
+    assert "Пароль успешно изменён".encode() in response.data
     with app.app_context():
-        user = Employee.query.filter_by(username="admin-renamed").one()
+        user = Employee.query.filter_by(username="fixture-admin").one()
         assert user.password_hash != "new-password-123"
         assert check_password_hash(user.password_hash, "new-password-123")
 
 
-def test_profile_rejects_mismatched_new_password(client):
-    response = client.post("/profile", data={
-        "username": "fixture-admin", "current_password": "test-password",
+def test_settings_rejects_mismatched_new_password(client):
+    response = client.post("/settings", data={
+        "action": "change_password", "current_password": "test-password",
         "new_password": "new-password-123", "confirm_password": "different-password",
     }, follow_redirects=True)
     assert "не совпадают".encode() in response.data
