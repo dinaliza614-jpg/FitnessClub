@@ -79,6 +79,7 @@ def test_demo_credentials_authenticate_and_roles_reach_expected_pages(client, ap
         settings_page = client.get("/settings")
         assert settings_page.status_code == 200, username
         if role != "main_admin":
+            assert client.post("/clients", data={"full_name": "Недоступный клиент", "phone": "+79990007772"}).status_code == 403, username
             assert "Блокировать создание пользователей" not in settings_page.get_data(as_text=True), username
             denied = client.post("/settings", data={"action": "creation_lock", "lock_account_creation": "on"})
             assert denied.status_code == 403, username
