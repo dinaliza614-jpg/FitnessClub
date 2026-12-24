@@ -2,7 +2,7 @@
 Тестовые учётные записи FitnessClub.
 
 Можно запустить этот файл отдельно кнопкой Run.
-run_app.py также автоматически создаёт/обновляет эти аккаунты перед запуском сайта.
+run_app.py также автоматически создаёт/обновляет эти учётные записи перед запуском сайта.
 """
 
 import os
@@ -23,6 +23,7 @@ DEMO_ACCOUNTS = [
     {"username": "demo_visitor", "password": "Demo12345", "role": "visitor"},
 ]
 ALLOWED_ROLES = {"main_admin", "admin", "trainer", "visitor"}
+ROLE_LABELS = {"main_admin": "Главный администратор", "admin": "Администратор", "trainer": "Тренер", "visitor": "Посетитель"}
 
 
 def seed_demo_accounts(app):
@@ -59,7 +60,7 @@ def seed_demo_accounts(app):
             if len(password) < 8:
                 raise ValueError(f"Пароль для {username} должен содержать минимум 8 символов.")
             if role not in ALLOWED_ROLES:
-                raise ValueError(f"Недопустимая роль {role!r} у {username}.")
+                raise ValueError(f"Для учётной записи {username} указана недопустимая роль.")
 
         try:
             for account in DEMO_ACCOUNTS:
@@ -72,7 +73,7 @@ def seed_demo_accounts(app):
                 user.password_hash = generate_password_hash(account["password"])
                 user.role = account["role"]
                 user.is_active = True
-                print(f"{action}: {username} | роль: {account['role']}", flush=True)
+                print(f"{action}: {username} | роль: {ROLE_LABELS[account['role']]}", flush=True)
             db.session.commit()
 
             # Проверяем фактические данные, записанные в ту же БД.
@@ -81,12 +82,12 @@ def seed_demo_accounts(app):
                 if not user.is_active or user.role != account["role"]:
                     raise RuntimeError(f"Не удалось подтвердить роль/активность {user.username}.")
                 if not check_password_hash(user.password_hash, account["password"]):
-                    raise RuntimeError(f"Не удалось подтвердить пароль аккаунта {user.username}.")
+                    raise RuntimeError(f"Не удалось подтвердить пароль учётной записи {user.username}.")
         except Exception:
             db.session.rollback()
             raise
 
-        print("Проверка пройдена: все четыре аккаунта активны, роли и пароли совпадают.", flush=True)
+        print("Проверка пройдена: все четыре учётной записи активны, роли и пароли совпадают.", flush=True)
 
 
 def main():
