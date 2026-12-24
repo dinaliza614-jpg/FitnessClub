@@ -6,9 +6,9 @@
 {% block content %}
 <section class="panel">
   <div class="panel-head"><div><p class="eyebrow">ИМПОРТ КЛИЕНТОВ</p><h2>Загрузка таблицы</h2></div></div>
-  <p class="muted">Подготовьте таблицу и сохраните её в формате .csv (такую таблицу можно сохранить из Excel). В первой строке укажите названия столбцов: <strong>ФИО</strong>, <strong>Телефон</strong>, <strong>Электронная почта</strong>. Можно загрузить до 500 клиентов за один раз. Перед добавлением система проверит данные и покажет ошибки, если они есть.</p>
+  <p class="muted">Подготовьте таблицу и сохраните её из Excel в формате CSV (текстовая таблица с разделителями). В первой строке укажите названия столбцов: <strong>ФИО</strong>, <strong>Телефон</strong>, <strong>Электронная почта</strong>. Можно загрузить до 500 клиентов за один раз. Перед добавлением система проверит данные и покажет ошибки, если они есть.</p>
   <form method="post" enctype="multipart/form-data" class="form-grid">
-    <label>Файл таблицы (.csv)<input type="file" name="file" accept=".csv,text/csv" required></label><button>Проверить файл</button>
+    <label>Таблица для загрузки<input type="file" name="file" accept=".csv,text/csv" required></label><button>Проверить файл</button>
   </form>
   {% if preview %}
   <div class="panel-head"><h3>Предварительный просмотр — {{ preview|length }} строк</h3></div>
