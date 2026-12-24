@@ -872,3 +872,101 @@ body[data-theme="dark"] .bar-track { background:#303d52; }
 body[data-theme="dark"] .alert.success { background:var(--success-bg); color:#a6e2c2; border-color:#326b56; }
 body[data-theme="dark"] .alert.error { background:var(--danger-bg); color:#ffc0c5; border-color:#78414b; }
 body[data-theme="dark"] .alert.warning { background:var(--warning-bg); color:#f1d59d; border-color:#806334; }
+
+
+/* Полноценные цветовые схемы страниц для выбора акцентного цвета. */
+/* Светлые варианты меняют фон рабочей области, карточек, навигации и крупных блоков.
+   В тёмной теме сохраняются тёмные поверхности, а выбранный акцент остаётся цветным. */
+body[data-theme="light"][data-accent="blue"] {
+  --canvas:#f2f5fc;
+  --surface:#ffffff;
+  --surface-soft:#f5f8ff;
+  --line:#e0e7f4;
+  --line-strong:#cfd9eb;
+  --sidebar:#172844;
+  --sidebar-hover:#263e61;
+  --brand:#496db5;
+  --brand-dark:#355795;
+  --brand-soft:#e8efff;
+}
+body[data-theme="light"][data-accent="green"] {
+  --canvas:#f0f7f3;
+  --surface:#fbfffc;
+  --surface-soft:#f1f8f3;
+  --line:#dcebe1;
+  --line-strong:#c8dfd0;
+  --sidebar:#17372d;
+  --sidebar-hover:#24513f;
+  --brand:#25845b;
+  --brand-dark:#176b47;
+  --brand-soft:#e1f2e7;
+}
+body[data-theme="light"][data-accent="violet"] {
+  --canvas:#f5f2fa;
+  --surface:#fdfbff;
+  --surface-soft:#f6f1fc;
+  --line:#e7def2;
+  --line-strong:#d8c9e9;
+  --sidebar:#2a2140;
+  --sidebar-hover:#40315e;
+  --brand:#7956b5;
+  --brand-dark:#604095;
+  --brand-soft:#eee6fa;
+}
+body[data-theme="light"][data-accent="rose"] {
+  --canvas:#fbf1f4;
+  --surface:#fffafb;
+  --surface-soft:#fff2f5;
+  --line:#f0dfe5;
+  --line-strong:#e6cbd5;
+  --sidebar:#402432;
+  --sidebar-hover:#5a3448;
+  --brand:#c45c79;
+  --brand-dark:#a84360;
+  --brand-soft:#fbe8ee;
+}
+
+/* Раскрашиваем именно поверхности страниц, а не только интерактивные элементы. */
+body[data-theme="light"][data-accent] .main-area,
+body[data-theme="light"][data-accent] .public-page,
+body[data-theme="light"][data-accent] .auth-page {
+  background:var(--canvas);
+}
+body[data-theme="light"][data-accent] :is(.panel,.stats article,.card,.table-wrap,.subscription-card,.notification-item,.public-card,.public-step,.public-session,.public-cta,.trainers-note,.auth-card,.secure-pill,.notification-popover,.settings-popover) {
+  background:var(--surface);
+  border-color:var(--line);
+}
+body[data-theme="light"][data-accent] :is(th,.table thead th) {
+  background:var(--surface-soft);
+  border-color:var(--line);
+}
+body[data-theme="light"][data-accent] :is(td,.table tbody td) {
+  border-color:var(--line);
+}
+body[data-theme="light"][data-accent] tbody tr:hover,
+body[data-theme="light"][data-accent] .notification-item.unread,
+body[data-theme="light"][data-accent] .notification-popover-item.unread {
+  background:var(--surface-soft);
+}
+body[data-theme="light"][data-accent] .welcome {
+  background:linear-gradient(115deg,var(--sidebar),var(--brand-dark));
+}
+body[data-theme="light"][data-accent] .public-header,
+body[data-theme="light"][data-accent] .public-footer {
+  background:var(--surface);
+  border-color:var(--line);
+}
+body[data-theme="light"][data-accent] .public-cta,
+body[data-theme="light"][data-accent] .log-details details[open],
+body[data-theme="light"][data-accent] .log-details code {
+  background:var(--surface-soft);
+  border-color:var(--line);
+}
+body[data-theme="light"][data-accent] .auth-page {
+  background:linear-gradient(145deg,var(--canvas),var(--surface-soft));
+}
+body[data-theme="light"][data-accent] .count,
+body[data-theme="light"][data-accent] .local-pill {
+  background:var(--surface-soft);
+  color:var(--ink-soft);
+}
