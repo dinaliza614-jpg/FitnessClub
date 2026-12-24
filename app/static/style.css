@@ -617,10 +617,10 @@ td .status{display:inline-flex;vertical-align:middle;align-items:center;justify-
 .flash-messages{display:grid;gap:8px;margin:0 0 16px}
 .flash-messages:empty{display:none}
 .flash-messages .alert{margin:0;animation:notice-in .22s ease-out both}
-.alert.is-dismissing{animation:notice-out .38s ease-in forwards!important;pointer-events:none}
-@keyframes notice-out{to{opacity:0;transform:translateY(-6px);max-height:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;overflow:hidden}}
+.flash-messages .alert,.auth-alert-slot .alert{box-sizing:border-box;max-height:180px;overflow:hidden;transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1),max-height .7s cubic-bezier(.22,.61,.36,1),padding .7s cubic-bezier(.22,.61,.36,1),margin .7s cubic-bezier(.22,.61,.36,1),border-width .7s cubic-bezier(.22,.61,.36,1)}
+.alert.is-dismissing{opacity:0;transform:translateY(-8px);max-height:0!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;border-top-width:0!important;border-bottom-width:0!important;pointer-events:none}
 @media(max-width:520px){.auth-alert-slot{min-height:58px;margin-bottom:8px}.auth-alert-slot .alert{padding:10px 12px;font-size:12px}}
-@media(prefers-reduced-motion:reduce){.auth-alert-slot .alert,.flash-messages .alert,.alert.is-dismissing{animation:none!important}.alert.is-dismissing{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.flash-messages .alert,.auth-alert-slot .alert{transition:none}.alert.is-dismissing{opacity:0;visibility:hidden}}
 
 
 /* Top-right account shortcut and true full-width application workspace */
