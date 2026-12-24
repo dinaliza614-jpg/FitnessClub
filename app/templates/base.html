@@ -41,7 +41,7 @@
     </details>
     {% endif %}
   </nav>
-  <div class="sidebar-bottom"><a class="nav-link {% if request.endpoint == 'web.notifications' %}active{% endif %}" href="{{ url_for('web.notifications') }}"><span class="nav-icon bell-nav-icon" aria-hidden="true"><svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span>Уведомления{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</span></a><a class="logout-link" href="{{ url_for('web.logout') }}"><span class="logout-icon" aria-hidden="true">↪</span><span>Выйти</span></a></div>
+  <div class="sidebar-bottom"><a class="nav-link {% if request.endpoint == 'web.notifications' %}active{% endif %}" href="{{ url_for('web.notifications') }}"><span class="nav-icon bell-nav-icon" aria-hidden="true"><svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span>Уведомления{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</span></a><a class="logout-link" href="{{ url_for('web.logout') }}" data-confirm-logout><span class="logout-icon" aria-hidden="true">↪</span><span>Выйти</span></a></div>
 </aside>
 <main class="main-area">
   <header class="topbar"><div><div class="breadcrumb">FITNESSCLUB <span>/</span> {% block breadcrumb %}ПАНЕЛЬ УПРАВЛЕНИЯ{% endblock %}</div><h1>{% block heading %}Обзор{% endblock %}</h1></div><div class="topbar-right"><div class="notification-menu">
@@ -69,6 +69,13 @@
       <button type="submit">Отметить все прочитанными</button>
     </form>
     {% endif %}
+  </section>
+</div><div class="settings-menu">
+  <button class="settings-trigger" type="button" aria-expanded="false" aria-controls="settings-popover" title="Настройки" aria-label="Настройки">⚙</button>
+  <section class="settings-popover" id="settings-popover" hidden aria-label="Настройки оформления">
+    <strong>Настройки оформления</strong>
+    <div class="settings-group"><span>Тема</span><div class="settings-options" role="group" aria-label="Тема"><button type="button" data-theme-choice="light">Светлая</button><button type="button" data-theme-choice="dark">Тёмная</button></div></div>
+    <div class="settings-group"><span>Цвет оформления</span><div class="settings-options settings-colors" role="group" aria-label="Цвет оформления"><button type="button" data-accent-choice="blue"><i class="accent-swatch blue"></i>Синий</button><button type="button" data-accent-choice="green"><i class="accent-swatch green"></i>Зелёный</button><button type="button" data-accent-choice="violet"><i class="accent-swatch violet"></i>Фиолетовый</button><button type="button" data-accent-choice="rose"><i class="accent-swatch rose"></i>Розовый</button></div></div>
   </section>
 </div><a class="top-profile-link {% if request.endpoint == 'web.profile' %}active{% endif %}" href="{{ url_for('web.profile') }}" title="Мой профиль" aria-label="Мой профиль"><span class="top-profile-avatar" aria-hidden="true">{{ current_user.username[:1]|upper }}</span><span class="top-profile-name">Мой профиль</span></a></div></header>
   <div class="flash-messages" aria-live="polite" aria-atomic="false">{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>{% endfor %}{% endwith %}</div>
@@ -104,6 +111,50 @@
     }));
   });
   alertObserver.observe(document.body, { childList: true, subtree: true });
+
+  const settingsMenu = document.querySelector(".settings-menu");
+  if (settingsMenu) {
+    const trigger = settingsMenu.querySelector(".settings-trigger");
+    const popover = settingsMenu.querySelector(".settings-popover");
+    const setSetting = (key, value) => {
+      document.body.dataset[key] = value;
+      try { localStorage.setItem("fitnessclub-" + key, value); } catch (_) {}
+      settingsMenu.querySelectorAll("[data-" + key + "-choice]").forEach((button) => {
+        button.classList.toggle("selected", button.dataset[key + "Choice"] === value);
+        button.setAttribute("aria-pressed", String(button.dataset[key + "Choice"] === value));
+      });
+    };
+    const saved = (key, fallback) => {
+      try { return localStorage.getItem("fitnessclub-" + key) || fallback; } catch (_) { return fallback; }
+    };
+    setSetting("theme", saved("theme", "light"));
+    setSetting("accent", saved("accent", "blue"));
+    trigger.addEventListener("click", () => {
+      popover.hidden = !popover.hidden;
+      trigger.setAttribute("aria-expanded", String(!popover.hidden));
+    });
+    settingsMenu.querySelectorAll("[data-theme-choice]").forEach((button) => button.addEventListener("click", () => setSetting("theme", button.dataset.themeChoice)));
+    settingsMenu.querySelectorAll("[data-accent-choice]").forEach((button) => button.addEventListener("click", () => setSetting("accent", button.dataset.accentChoice)));
+    document.addEventListener("click", (event) => {
+      if (!settingsMenu.contains(event.target)) {
+        popover.hidden = true;
+        trigger.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !popover.hidden) {
+        popover.hidden = true;
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.focus();
+      }
+    });
+  }
+
+  document.querySelectorAll("[data-confirm-logout]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (!window.confirm("Вы действительно хотите выйти из FitnessClub?")) event.preventDefault();
+    });
+  });
 
   const notificationMenu = document.querySelector(".notification-menu");
   if (notificationMenu) {
