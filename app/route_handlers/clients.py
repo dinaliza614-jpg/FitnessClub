@@ -13,7 +13,7 @@ from flask_login import current_user
 def dashboard():
     from flask_login import current_user
     if not current_user.is_authenticated:
-        return render_template("home.html")
+        return redirect(url_for("web.register"))
     if current_user.role in {"trainer", "visitor"}:
         return redirect(url_for("web.trainings"))
     return render_template(
