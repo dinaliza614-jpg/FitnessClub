@@ -43,7 +43,7 @@ def _password_validation_message():
 ROLE_ENDPOINTS = {
     "admin": {
         "web.dashboard", "web.clients", "web.client_archive", "web.archive_client", "web.restore_client", "web.export_clients", "web.export_clients_xlsx", "web.edit_client", "web.delete_client",
-        "web.trainers", "web.create_trainer", "web.edit_trainer", "web.delete_trainer",
+        "web.trainers", "web.edit_trainer", "web.delete_trainer",
         "web.subscriptions", "web.freeze_subscription", "web.trainings", "web.export_trainings",
         "web.bookings", "web.cancel_booking", "web.attendance", "web.export_trainings_xlsx",
         "web.analytics", "web.export_analytics", "web.export_analytics_xlsx", "web.logs", "web.export_logs", "web.export_logs_xlsx", "web.data_tools", "web.confirm_client_import", "web.bulk_bookings", "web.backup_database", "web.restore_database", "web.download_import_errors", "web.logout", "web.profile", "web.settings", "web.notifications", "web.mark_notifications_read",
