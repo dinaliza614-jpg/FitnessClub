@@ -58,7 +58,9 @@
 {% endif %}
 <script>
 (() => {
-  document.querySelectorAll(".alert").forEach((notice) => {
+  const scheduleAlertDismissal = (notice) => {
+    if (!(notice instanceof HTMLElement) || notice.dataset.autoDismissScheduled) return;
+    notice.dataset.autoDismissScheduled = "true";
     const delay = notice.classList.contains("error") ? 8000
       : notice.classList.contains("warning") ? 7000
       : 5500;
@@ -70,7 +72,17 @@
       }, { once: true });
       window.setTimeout(() => notice.remove(), 1300);
     }, delay);
+  };
+
+  document.querySelectorAll(".alert").forEach(scheduleAlertDismissal);
+  const alertObserver = new MutationObserver((records) => {
+    records.forEach((record) => record.addedNodes.forEach((node) => {
+      if (!(node instanceof HTMLElement)) return;
+      if (node.matches(".alert")) scheduleAlertDismissal(node);
+      node.querySelectorAll(".alert").forEach(scheduleAlertDismissal);
+    }));
   });
+  alertObserver.observe(document.body, { childList: true, subtree: true });
 
   const sidebar = document.querySelector(".sidebar");
   const sidebarToggle = document.querySelector(".sidebar-toggle");
