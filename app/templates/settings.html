@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Настройки — FitnessClub{% endblock %}
+{% block heading %}Настройки{% endblock %}
+{% block breadcrumb %}ПЕРСОНАЛИЗАЦИЯ И БЕЗОПАСНОСТЬ{% endblock %}
+{% block content %}
+<div class="settings-page-grid">
+<section class="panel">
+ <div class="panel-head"><div><p class="eyebrow">ВНЕШНИЙ ВИД</p><h2>Оформление</h2><p class="settings-description">Настройки сохраняются в этом браузере и применяются ко всем страницам.</p></div></div>
+ <label>Тема</label><div class="settings-choice-row"><button type="button" data-theme-choice="light">Светлая</button><button type="button" data-theme-choice="dark">Тёмная</button></div>
+ <label style="display:block;margin-top:16px">Цвет оформления</label><div class="settings-choice-row"><button type="button" data-accent-choice="blue">Синий</button><button type="button" data-accent-choice="green">Зелёный</button><button type="button" data-accent-choice="violet">Фиолетовый</button><button type="button" data-accent-choice="rose">Розовый</button></div>
+ <label style="display:block;margin-top:16px">Размер текста</label><div class="settings-choice-row"><button type="button" data-font-choice="small">Маленький</button><button type="button" data-font-choice="normal">Обычный</button><button type="button" data-font-choice="large">Крупный</button></div>
+</section>
+<section class="panel">
+ <div class="panel-head"><div><p class="eyebrow">ЗАЩИТА ОТ СЛУЧАЙНЫХ ДЕЙСТВИЙ</p><h2>Создание пользователей</h2><p class="settings-description">По умолчанию создание учётных записей и изменение ролей заблокировано. Разрешайте их только на время, когда действительно добавляете сотрудника или клиента.</p></div></div>
+ {% if current_user.role == 'main_admin' %}
+ <form method="post"><input type="hidden" name="action" value="creation_lock"><label class="settings-toggle"><input type="checkbox" name="lock_account_creation" {% if lock_account_creation %}checked{% endif %}> Блокировать создание пользователей и изменение ролей</label><button type="submit" style="margin-top:14px">Сохранить защиту</button></form>
+ {% else %}<p class="settings-description">Управлять этим ограничением может только главный администратор.</p>{% endif %}
+</section>
+<section class="panel">
+ <div class="panel-head"><div><p class="eyebrow">БЕЗОПАСНОСТЬ</p><h2>Изменение пароля</h2><p class="settings-description">Новый пароль должен содержать минимум 8 символов, одну цифру и одну латинскую букву.</p></div></div>
+ <form method="post" class="form-grid"><input type="hidden" name="action" value="change_password">
+ <label>Текущий пароль<input type="password" name="current_password" autocomplete="current-password" required></label>
+ <label>Новый пароль<input type="password" name="new_password" minlength="8" autocomplete="new-password" required></label>
+ <label>Повторите новый пароль<input type="password" name="confirm_password" minlength="8" autocomplete="new-password" required></label>
+ <button type="submit" onclick="return confirm('Подтвердить изменение пароля?')">Изменить пароль</button></form>
+</section>
+<section class="panel">
+ <div class="panel-head"><div><p class="eyebrow">ПОЛЕЗНОЕ</p><h2>Дополнительная защита</h2><p class="settings-description">Перед важными изменениями проверяйте выбранную роль и привязанный профиль. Для администраторов доступен журнал действий в разделе пользователей.</p></div></div>
+ <a class="table-link" href="{{ url_for('web.profile') }}">Перейти в мой профиль →</a>
+ {% if current_user.role == 'main_admin' %}<br><a class="table-link" href="{{ url_for('web.staff') }}">Управление пользователями →</a>{% endif %}
+</section>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const read=(k,d)=>{try{return localStorage.getItem("fitnessclub-"+k)||d}catch(e){return d}};
+ const apply=(k,v)=>{document.body.dataset[k]=v;try{localStorage.setItem("fitnessclub-"+k,v)}catch(e){}};
+ ["theme","accent","font-size"].forEach(k=>apply(k,read(k,k==="theme"?"light":k==="accent"?"blue":"normal")));
+ document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",()=>apply("theme",b.dataset.themeChoice)));
+ document.querySelectorAll("[data-accent-choice]").forEach(b=>b.addEventListener("click",()=>apply("accent",b.dataset.accentChoice)));
+ document.querySelectorAll("[data-font-choice]").forEach(b=>b.addEventListener("click",()=>apply("font-size",b.dataset.fontChoice)));
+ const refresh=()=>document.querySelectorAll("[data-theme-choice],[data-accent-choice],[data-font-choice]").forEach(b=>{const key=b.hasAttribute("data-theme-choice")?"theme":b.hasAttribute("data-accent-choice")?"accent":"font-size";const value=b.dataset.themeChoice||b.dataset.accentChoice||b.dataset.fontChoice;b.classList.toggle("selected",document.body.dataset[key]===value)});
+ document.querySelectorAll("[data-theme-choice],[data-accent-choice],[data-font-choice]").forEach(b=>b.addEventListener("click",refresh));refresh();
+});
+</script>
+{% endblock %}
