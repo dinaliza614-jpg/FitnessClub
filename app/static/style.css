@@ -1260,3 +1260,90 @@ body[data-accent="custom"] .sidebar .nav-link.active { background:color-mix(in s
 .user-status-content .inline-status-form{display:flex;flex:0 1 auto;min-width:0;margin:0;align-items:center}
 .user-status-content .inline-status-form button.small{box-sizing:border-box;width:96px;min-width:96px;max-width:96px;height:27px;min-height:27px;padding:0 4px;font-size:10px;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
 @media(max-width:900px){.user-status-content{gap:5px}.user-status-content .inline-status-form button.small{width:90px;min-width:90px;max-width:90px;font-size:10px}}
+
+
+/* Muted feedback palette: softer status pills and flash messages across the app. */
+.status,
+.badge,
+.local-pill,
+.count {
+  filter: saturate(.72);
+}
+.status-active {
+  background:#e8f0eb !important;
+  color:#547361 !important;
+}
+.status-inactive {
+  background:#eceef1 !important;
+  color:#737d8b !important;
+}
+.alert.success,
+body[data-theme="light"] :is(.auth-page .auth-alert-slot .alert.success,.main-area .flash-messages .alert.success) {
+  background:#edf4ef !important;
+  border-color:#cbdacf !important;
+  color:#496b55 !important;
+  box-shadow:0 5px 16px rgba(48,75,56,.08) !important;
+}
+.alert.error,
+body[data-theme="light"] :is(.auth-page .auth-alert-slot .alert.error,.main-area .flash-messages .alert.error) {
+  background:#f7eeee !important;
+  border-color:#e2caca !important;
+  color:#87545a !important;
+  box-shadow:0 5px 16px rgba(100,48,54,.08) !important;
+}
+.alert.warning,
+body[data-theme="light"] :is(.auth-page .auth-alert-slot .alert.warning,.main-area .flash-messages .alert.warning) {
+  background:#f7f2e8 !important;
+  border-color:#e4d7bd !important;
+  color:#806b45 !important;
+  box-shadow:0 5px 16px rgba(105,83,43,.07) !important;
+}
+.notification-count {
+  background:#b9787d !important;
+  filter:saturate(.75);
+}
+
+/* Dark theme: subdued colors without losing readable contrast. */
+body[data-theme="dark"] .status-active {
+  background:#293d34 !important;
+  color:#a9c5b2 !important;
+}
+body[data-theme="dark"] .status-inactive {
+  background:#303642 !important;
+  color:#b0b8c5 !important;
+}
+body[data-theme="dark"] .alert.success,
+body[data-theme="dark"] .auth-alert-slot .alert.success {
+  background:#263b32 !important;
+  border-color:#466454 !important;
+  color:#c0d8c8 !important;
+  box-shadow:0 5px 16px rgba(0,0,0,.12) !important;
+}
+body[data-theme="dark"] .alert.error,
+body[data-theme="dark"] .auth-alert-slot .alert.error {
+  background:#402d32 !important;
+  border-color:#765058 !important;
+  color:#e0c2c6 !important;
+  box-shadow:0 5px 16px rgba(0,0,0,.12) !important;
+}
+body[data-theme="dark"] .alert.warning,
+body[data-theme="dark"] .auth-alert-slot .alert.warning {
+  background:#40392c !important;
+  border-color:#746344 !important;
+  color:#dfd0ad !important;
+  box-shadow:0 5px 16px rgba(0,0,0,.12) !important;
+}
+body[data-theme="dark"] .notification-count {
+  background:#925b62 !important;
+}
+
+/* Keep every flash visible for 5 seconds, then fade gently over the next 3 seconds. */
+.alert,
+.auth-alert-slot .alert,
+.flash-messages .alert {
+  animation:fitnessclub-alert-fade 8s cubic-bezier(.35,0,.2,1) 0s 1 both !important;
+}
+@keyframes fitnessclub-alert-fade {
+  0%,62.5% { opacity:1; }
+  100% { opacity:0; }
+}
