@@ -499,6 +499,8 @@ def _audit_display(item):
                 f"{keys.get(k, 'Дополнительные сведения')}: {readable_value(k, v)}"
                 for k, v in value.items()
             )
+        if isinstance(value, str) and value.isidentifier() and value.islower():
+            return "Другое значение"
         return str(value)
 
     def details(raw):
