@@ -61,10 +61,10 @@
   document.querySelectorAll(".flash-messages .alert:not(.error), .auth-alert-slot .alert").forEach((notice) => {
     window.setTimeout(() => {
       notice.classList.add("is-dismissing");
-      notice.addEventListener("transitionend", (event) => {
-        if (event.propertyName === "opacity") notice.remove();
+      notice.addEventListener("animationend", (event) => {
+        if (event.animationName === "notice-out") notice.remove();
       }, { once: true });
-      window.setTimeout(() => notice.remove(), 850);
+      window.setTimeout(() => notice.remove(), 1200);
     }, notice.classList.contains("warning") ? 6500 : 4800);
   });
 
