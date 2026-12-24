@@ -617,10 +617,16 @@ td .status{display:inline-flex;vertical-align:middle;align-items:center;justify-
 .flash-messages{display:grid;gap:8px;margin:0 0 16px}
 .flash-messages:empty{display:none}
 .flash-messages .alert{margin:0;animation:notice-in .22s ease-out both}
-/* One shared, smooth fade-out for every alert across every page. */
-.alert.is-dismissing{animation:notice-out 1.15s cubic-bezier(.22,.61,.36,1) forwards!important;pointer-events:none;will-change:opacity,transform}
-@keyframes notice-out{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-5px)}}
-@media(prefers-reduced-motion:reduce){.alert.is-dismissing{animation:none!important;opacity:0;visibility:hidden}}
+/* Every alert stays fully visible for 5 seconds, then fades smoothly until second 8. */
+.alert,.flash-messages .alert,.auth-alert-slot .alert{
+  animation:notice-in .22s ease-out both,alert-lifecycle 8s linear forwards!important;
+  will-change:opacity;
+}
+@keyframes alert-lifecycle{
+  0%,62.5%{opacity:1}
+  100%{opacity:0}
+}
+
 
 
 /* Top-right account shortcut and true full-width application workspace */
