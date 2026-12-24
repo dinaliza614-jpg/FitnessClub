@@ -1,10 +1,12 @@
 from flask import Flask, jsonify, render_template
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
+from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import event
 
 db = SQLAlchemy()
 login_manager = LoginManager()
+csrf = CSRFProtect()
 login_manager.login_view = "web.login"
 login_manager.login_message = "Войдите в систему, чтобы продолжить."
 login_manager.login_message_category = "error"
@@ -19,8 +21,11 @@ def _enable_sqlite_foreign_keys(connection, _record):
 def create_app(config_object="config.Config"):
     app = Flask(__name__)
     app.config.from_object(config_object)
+    if app.config.get("MAX_CONTENT_LENGTH") is None:
+        app.config["MAX_CONTENT_LENGTH"] = 3 * 1024 * 1024
     db.init_app(app)
     login_manager.init_app(app)
+    csrf.init_app(app)
 
     if app.config["SQLALCHEMY_DATABASE_URI"].startswith("sqlite"):
         with app.app_context():
@@ -35,6 +40,14 @@ def create_app(config_object="config.Config"):
 
     from app.routes import bp
     app.register_blueprint(bp)
+
+    @app.after_request
+    def add_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        return response
 
     @app.get("/healthz")
     def health_check():
@@ -85,7 +98,7 @@ def create_app(config_object="config.Config"):
         return render_template(
             "error.html",
             title="Файл слишком большой",
-            message="Размер файла превышает допустимый. Выберите файл размером не более 2 МБ.",
+            message="Размер запроса превышает допустимый предел 3 МБ.",
         ), 413
 
     @app.errorhandler(500)

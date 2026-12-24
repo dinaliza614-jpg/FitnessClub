@@ -129,6 +129,17 @@ def test_backup_create_and_restore(app, tmp_path):
         assert Client.query.filter_by(phone="79990000006").one().full_name == "После копии"
 
 
+
+def test_oversized_upload_is_rejected_before_full_processing(client):
+    response = client.post(
+        "/data-tools",
+        data={"file": (io.BytesIO(b"x" * (4 * 1024 * 1024)), "oversized.csv")},
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 413
+    assert "3 МБ".encode("utf-8") in response.data
+
+
 def test_backup_rejects_unknown_file(app, tmp_path):
     with app.app_context():
         with pytest.raises(ValueError):
