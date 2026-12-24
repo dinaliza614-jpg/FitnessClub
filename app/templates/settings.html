@@ -19,9 +19,9 @@
 <section class="panel">
  <div class="panel-head"><div><p class="eyebrow">БЕЗОПАСНОСТЬ</p><h2>Изменение пароля</h2><p class="settings-description">Новый пароль должен содержать минимум 8 символов, одну цифру и одну букву латинского алфавита.</p></div></div>
  <form method="post" class="form-grid settings-password-form"><input type="hidden" name="action" value="change_password">
- <label>Текущий пароль<input type="password" name="current_password" autocomplete="current-password" required></label>
- <label>Новый пароль<input type="password" name="new_password" minlength="8" autocomplete="new-password" required></label>
- <label>Повторите новый пароль<input type="password" name="confirm_password" minlength="8" autocomplete="new-password" required></label>
+ <label>Текущий пароль<div class="password-field"><input type="password" name="current_password" autocomplete="current-password" required><button class="password-toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+ <label>Новый пароль<div class="password-field"><input type="password" name="new_password" minlength="8" autocomplete="new-password" required><button class="password-toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+ <label>Повторите новый пароль<div class="password-field"><input type="password" name="confirm_password" minlength="8" autocomplete="new-password" required><button class="password-toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
  <button class="settings-action" type="submit" onclick="return confirm('Подтвердить изменение пароля?')">Изменить пароль</button></form>
 </section>
 </div>
