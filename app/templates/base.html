@@ -162,6 +162,20 @@
     });
   } catch (_) {}
 
+  // Reapply a user's saved custom accent on every page, including after navigation.
+  try {
+    if (localStorage.getItem("fitnessclub-accent") === "custom") {
+      const customColor = localStorage.getItem("fitnessclub-custom-accent-color") || "#496db5";
+      if (/^#[0-9a-f]{6}$/i.test(customColor)) {
+        document.body.style.setProperty("--brand", customColor);
+        document.body.style.setProperty("--brand-dark", "color-mix(in srgb, " + customColor + " 78%, #111827)");
+        document.body.style.setProperty("--brand-soft", "color-mix(in srgb, " + customColor + " 12%, white)");
+        document.body.style.setProperty("--sidebar", "color-mix(in srgb, " + customColor + " 32%, #172844)");
+        document.body.style.setProperty("--sidebar-hover", "color-mix(in srgb, " + customColor + " 42%, #172844)");
+      }
+    }
+  } catch (_) {}
+
   const notificationMenu = document.querySelector(".notification-menu");
   if (notificationMenu) {
     const trigger = notificationMenu.querySelector(".notification-trigger");
