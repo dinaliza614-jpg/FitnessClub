@@ -6,7 +6,7 @@
 <section class="panel profile-panel">
   <div class="panel-head"><div><p class="eyebrow">ВАША УЧЁТНАЯ ЗАПИСЬ</p><h2>Личные данные и доступ</h2><p class="muted">Обновите контактные данные или настройки входа. Для сохранения потребуется текущий пароль.</p></div></div>
   {% if current_user.role == 'visitor' and not client_profile %}
-    <div class="alert warning">Аккаунт пока не связан с карточкой клиента. Обратитесь к администратору клуба.</div>
+    <div class="alert warning">Учётная запись пока не связана с карточкой клиента. Обратитесь к администратору клуба.</div>
   {% endif %}
   <form method="post" class="form-grid">
     {% if client_profile %}
