@@ -19,7 +19,7 @@
     <label>Сортировка<select name="sort"><option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>ФИО: А—Я</option><option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>ФИО: Я—А</option><option value="phone_asc" {% if sort == 'phone_asc' %}selected{% endif %}>Телефон: по возрастанию</option><option value="phone_desc" {% if sort == 'phone_desc' %}selected{% endif %}>Телефон: по убыванию</option></select></label>
     <div class="filter-actions"><button>Применить</button><a class="reset-icon" href="{{ url_for('web.client_archive' if archived else 'web.clients') }}" title="Сбросить фильтры" aria-label="Сбросить фильтры">↺</a></div>
   </form>
-  <div class="panel-head"><h2>Результаты</h2>{% if not archived %}<a class="table-link" href="{{ url_for('web.export_clients', **filters) }}">Экспорт CSV ↓</a> <a class="table-link" href="{{ url_for('web.export_clients_xlsx', **filters) }}">Excel ↓</a>{% endif %}</div>
+  <div class="panel-head"><h2>Результаты</h2>{% if not archived %}<a class="table-link" href="{{ url_for('web.export_clients', **filters) }}">Скачать таблицу ↓</a> <a class="table-link" href="{{ url_for('web.export_clients_xlsx', **filters) }}">Скачать таблицу Excel ↓</a>{% endif %}</div>
   <div class="table-wrap"><table><thead><tr><th>ФИО</th><th>Телефон</th><th>Электронная почта</th>{% if archived %}<th>Дата архивации</th>{% endif %}<th>Действия</th></tr></thead><tbody>
   {% for c in clients %}<tr><td>{{ c.full_name }}</td><td>{{ c.phone }}</td><td>{{ c.email or '—' }}</td>{% if archived %}<td>{{ c.archive_record.archived_at.strftime('%d.%m.%Y %H:%M') }}</td>{% endif %}<td class="actions">
     {% if archived %}
