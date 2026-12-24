@@ -20,6 +20,6 @@
     <label>Повтор нового пароля<input type="password" name="confirm_password" minlength="8" autocomplete="new-password"></label>
     <button type="submit">Сохранить изменения</button>
   </form>
-  <p class="muted">Роль: {{ {'main_admin':'Главный администратор','admin':'Администратор','trainer':'Тренер','visitor':'Посетитель'}.get(current_user.role, current_user.role) }}</p>
+  <p class="muted">Роль: {{ {'main_admin':'Главный администратор','admin':'Администратор','trainer':'Тренер','visitor':'Посетитель'}.get(current_user.role, 'Другая роль') }}</p>
 </section>
 {% endblock %}
