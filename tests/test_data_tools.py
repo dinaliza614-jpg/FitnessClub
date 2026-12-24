@@ -186,3 +186,13 @@ def test_restore_route_writes_audit_record(client, app):
         entry = ActionLog.query.filter_by(action="backup_restore", entity_type="database").first()
         assert entry is not None
         assert filename in entry.new_values
+
+
+def test_import_accepts_russian_column_names(app):
+    with app.app_context():
+        rows = preview_clients_csv(csv_bytes(
+            "ФИО,Телефон,Электронная почта\\nТестовый клиент,79990009998,test-russian@example.test\\n"
+        ))
+        assert len(rows) == 1
+        assert rows[0]["valid"] is True
+        assert rows[0]["full_name"] == "Тестовый клиент"
