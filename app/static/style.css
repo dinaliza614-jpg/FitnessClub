@@ -614,22 +614,28 @@ td .status{display:inline-flex;vertical-align:middle;align-items:center;justify-
 
 /* Reserved feedback row keeps login and registration cards in a fixed position. */
 .auth-page{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0}
-.auth-alert-slot{position:relative;top:auto;left:auto;z-index:5;transform:none;width:min(460px,100%);min-height:64px;margin:0 auto 10px;display:flex;align-items:flex-start;justify-content:center;pointer-events:none}
-.auth-alert-slot .alert{width:100%;margin:0;box-shadow:0 8px 24px rgba(31,53,88,.07)}
+.auth-alert-slot{position:relative;top:auto;left:auto;z-index:5;transform:none;width:min(520px,100%);min-height:0;margin:0 auto 14px;display:flex;align-items:flex-start;justify-content:center;pointer-events:none}
+.auth-alert-slot .alert{width:100%;margin:0;box-shadow:0 10px 28px rgba(31,53,88,.14);font-size:14px;font-weight:600;line-height:1.5;padding:14px 17px;border-width:1px;pointer-events:auto}
+.auth-alert-slot .alert.error{background:#ffe3e3;border-color:#d9787d;color:#842d35}
+.auth-alert-slot .alert.success{background:#dcf5e6;border-color:#70b88c;color:#155b38}
+.auth-alert-slot .alert.warning{background:#fff0c9;border-color:#d4a84e;color:#704b0d}
 .auth-alert-slot .alert:not(.error){animation:notice-in .22s ease-out both}
 @keyframes notice-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 .flash-messages{display:grid;gap:8px;margin:0 0 16px}
 .flash-messages:empty{display:none}
 .flash-messages .alert{margin:0;animation:notice-in .22s ease-out both}
-/* Every alert stays fully visible for 5 seconds, then fades smoothly until second 8. */
+/* Feedback remains readable long enough for users to understand and correct the problem. */
 .alert,.flash-messages .alert,.auth-alert-slot .alert{
-  animation:notice-in .22s ease-out both,alert-lifecycle 8s linear forwards!important;
+  animation:notice-in .22s ease-out both,alert-lifecycle 14s linear forwards!important;
   will-change:opacity;
 }
 @keyframes alert-lifecycle{
-  0%,62.5%{opacity:1}
+  0%,78%{opacity:1}
   100%{opacity:0}
 }
+body[data-theme="dark"] .auth-alert-slot .alert.error{background:#542a32;border-color:#b65b67;color:#ffe0e3}
+body[data-theme="dark"] .auth-alert-slot .alert.success{background:#1d4938;border-color:#438a69;color:#d4f7e2}
+body[data-theme="dark"] .auth-alert-slot .alert.warning{background:#4b3b20;border-color:#a9833f;color:#ffedc5}
 
 
 
