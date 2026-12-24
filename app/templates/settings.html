@@ -58,6 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       localStorage.setItem("fitnessclub-" + key, value);
     } catch (_) {}
+    if (key === "accent" && value === "custom") applyCustomColor(read("custom-accent-color") || "#496db5");
     refresh();
   };
 
@@ -99,6 +100,29 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  if (customColorInput && customColorTrigger && customColorSave) {
+    const savedCustom = read("custom-accent-color");
+    if (/^#[0-9a-f]{6}$/i.test(savedCustom)) customColorInput.value = savedCustom;
+    customColorTrigger.addEventListener("click", () => customColorInput.click());
+    customColorSave.addEventListener("click", () => {
+      const color = customColorInput.value;
+      try { localStorage.setItem("fitnessclub-custom-accent-color", color); } catch (_) {}
+      apply("accent", "custom");
+      customColorSave.textContent = "Сохранено";
+      window.setTimeout(() => { customColorSave.textContent = "Сохранить цвет"; }, 1600);
+    });
+  }
+
+  function applyCustomColor(color) {
+    if (!/^#[0-9a-f]{6}$/i.test(color)) return;
+    document.body.style.setProperty("--brand", color);
+    document.body.style.setProperty("--brand-dark", "color-mix(in srgb, " + color + " 78%, #111827)");
+    document.body.style.setProperty("--brand-soft", "color-mix(in srgb, " + color + " 12%, white)");
+    document.body.style.setProperty("--sidebar", "color-mix(in srgb, " + color + " 32%, #172844)");
+    document.body.style.setProperty("--sidebar-hover", "color-mix(in srgb, " + color + " 42%, #172844)");
+  }
+
+  if (read("accent") === "custom") applyCustomColor(read("custom-accent-color") || "#496db5");
   refresh();
 });
 </script>
