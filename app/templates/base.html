@@ -158,15 +158,23 @@
   try {
     ["theme", "accent", "font-size", "accent-buttons"].forEach((key) => {
       const fallback = key === "theme" ? "light" : key === "accent" ? "blue" : key === "accent-buttons" ? "false" : "normal";
-      const storageKey = key === "accent" ? "fitnessclub-accent-" + (document.body.dataset.userKey || "guest") : "fitnessclub-" + key;
+      const hasUserKey = Boolean(document.body.dataset.userKey);
+      const storageKey = key === "accent"
+        ? (hasUserKey ? "fitnessclub-accent-" + document.body.dataset.userKey : "fitnessclub-public-accent")
+        : "fitnessclub-" + key;
       document.body.setAttribute("data-" + key, localStorage.getItem(storageKey) || fallback);
     });
   } catch (_) {}
 
   // Reapply a user's saved custom accent on every page, including after navigation.
   try {
-    if (localStorage.getItem("fitnessclub-accent-" + (document.body.dataset.userKey || "guest")) === "custom") {
-      const customColor = localStorage.getItem("fitnessclub-custom-accent-color-" + (document.body.dataset.userKey || "guest")) || "#496db5";
+    const hasUserKey = Boolean(document.body.dataset.userKey);
+    const accentKey = hasUserKey ? "fitnessclub-accent-" + document.body.dataset.userKey : "fitnessclub-public-accent";
+    if (localStorage.getItem(accentKey) === "custom") {
+      const customColorKey = hasUserKey
+        ? "fitnessclub-custom-accent-color-" + document.body.dataset.userKey
+        : "fitnessclub-public-custom-accent-color";
+      const customColor = localStorage.getItem(customColorKey) || "#496db5";
       if (/^#[0-9a-f]{6}$/i.test(customColor)) {
         document.body.style.setProperty("--brand", customColor);
         document.body.style.setProperty("--brand-dark", "color-mix(in srgb, " + customColor + " 78%, #111827)");
