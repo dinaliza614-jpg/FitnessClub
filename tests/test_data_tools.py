@@ -137,6 +137,7 @@ def test_oversized_upload_is_rejected_before_full_processing(client):
         content_type="multipart/form-data",
     )
     assert response.status_code == 413
+    assert "3 МБ".encode("utf-8") in response.data
 
 
 def test_backup_rejects_unknown_file(app, tmp_path):
