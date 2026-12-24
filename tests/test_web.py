@@ -12,7 +12,7 @@ from app.models import Booking, Client, Employee, Subscription, Trainer, Trainin
 def test_authenticated_home_page_opens_dashboard_and_login_page_is_available_after_logout(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert "Рабочие разделы".encode("utf-8") in response.data
+    assert "Обзор".encode("utf-8") in response.data
 
     client.get("/logout")
     login_page = client.get("/login")
