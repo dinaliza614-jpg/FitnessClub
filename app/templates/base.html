@@ -165,7 +165,7 @@
 
   // Reapply a user's saved custom accent on every page, including after navigation.
   try {
-    if (localStorage.getItem("fitnessclub-accent") === "custom") {
+    if (localStorage.getItem("fitnessclub-accent-" + (document.body.dataset.userKey || "guest")) === "custom") {
       const customColor = localStorage.getItem("fitnessclub-custom-accent-color-" + (document.body.dataset.userKey || "guest")) || "#496db5";
       if (/^#[0-9a-f]{6}$/i.test(customColor)) {
         document.body.style.setProperty("--brand", customColor);
