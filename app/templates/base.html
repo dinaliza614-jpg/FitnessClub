@@ -154,8 +154,8 @@
   });
 
   try {
-    ["theme", "accent", "font-size"].forEach((key) => {
-      const fallback = key === "theme" ? "light" : key === "accent" ? "blue" : "normal";
+    ["theme", "accent", "font-size", "accent-buttons"].forEach((key) => {
+      const fallback = key === "theme" ? "light" : key === "accent" ? "blue" : key === "accent-buttons" ? "false" : "normal";
       document.body.setAttribute("data-" + key, localStorage.getItem("fitnessclub-" + key) || fallback);
     });
   } catch (_) {}
