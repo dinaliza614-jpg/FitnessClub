@@ -45,7 +45,7 @@
 </aside>
 <main class="main-area">
   <header class="topbar"><div><div class="breadcrumb">FITNESSCLUB <span>/</span> {% block breadcrumb %}ПАНЕЛЬ УПРАВЛЕНИЯ{% endblock %}</div><h1>{% block heading %}Обзор{% endblock %}</h1></div><div class="topbar-right"><a class="notification-link" href="{{ url_for('web.notifications') }}" title="Уведомления" aria-label="Уведомления"><svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>{% if unread_notifications %}<span class="notification-count">{{ unread_notifications }}</span>{% endif %}</a><a class="top-profile-link {% if request.endpoint == 'web.profile' %}active{% endif %}" href="{{ url_for('web.profile') }}" title="Мой профиль" aria-label="Мой профиль"><span class="top-profile-avatar" aria-hidden="true">{{ current_user.username[:1]|upper }}</span><span class="top-profile-name">Мой профиль</span></a></div></header>
-  {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+  <div class="flash-messages" aria-live="polite" aria-atomic="false">{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>{% endfor %}{% endwith %}</div>
   {% block content %}{% endblock %}
 </main>
 {% else %}
@@ -58,6 +58,13 @@
 {% endif %}
 <script>
 (() => {
+  document.querySelectorAll(".flash-messages .alert:not(.error), .auth-alert-slot .alert:not(.error)").forEach((notice) => {
+    window.setTimeout(() => {
+      notice.classList.add("is-dismissing");
+      notice.addEventListener("animationend", () => notice.remove(), { once: true });
+    }, notice.classList.contains("warning") ? 6500 : 4800);
+  });
+
   const sidebar = document.querySelector(".sidebar");
   const sidebarToggle = document.querySelector(".sidebar-toggle");
   if (sidebar && sidebarToggle) {
