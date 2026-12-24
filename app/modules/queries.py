@@ -46,7 +46,7 @@ def training_query(args):
         if date_to:
             statement = statement.filter(Training.training_date <= date.fromisoformat(date_to))
     except ValueError as error:
-        raise ValueError("Введите даты в формате ГГГГ-ММ-ДД.") from error
+        raise ValueError("Укажите корректные даты начала и окончания периода.") from error
     if date_from and date_to and date_from > date_to:
         raise ValueError("Начальная дата не может быть позже конечной.")
 
