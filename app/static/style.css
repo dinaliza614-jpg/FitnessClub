@@ -620,3 +620,16 @@ td .status{display:inline-flex;vertical-align:middle;align-items:center;justify-
 }
 @media(max-width:520px){.auth-alert-slot{top:10px;width:calc(100% - 28px)}.auth-alert-slot .alert{padding:10px 12px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.auth-alert-slot .alert{animation-duration:5s;animation-timing-function:steps(1,end)}}
+
+
+/* Top-right account shortcut and true full-width application workspace */
+.topbar-right{display:flex;align-items:center;gap:12px}
+.top-profile-link{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:4px 13px 4px 5px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink-soft);font-size:12px;font-weight:700;text-decoration:none;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.top-profile-link:hover,.top-profile-link.active{border-color:#cbd7ea;background:var(--brand-soft);color:var(--brand-dark)}
+.top-profile-avatar{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#6e8ed1,#4568ad);color:#fff;font-size:13px;font-weight:800;text-transform:uppercase}
+.top-profile-name{white-space:nowrap}
+@media(min-width:761px){
+  .main-area{width:auto;max-width:none;min-width:0;margin-left:var(--sidebar-width);margin-right:0}
+  body.sidebar-is-collapsed .main-area{width:auto;max-width:none;margin-left:94px;margin-right:0}
+}
+@media(max-width:520px){.top-profile-link{gap:0;padding:4px}.top-profile-name{display:none}}
