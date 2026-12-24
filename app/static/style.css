@@ -625,7 +625,7 @@ td .status{display:inline-flex;vertical-align:middle;align-items:center;justify-
 .flash-messages:empty{display:none}
 .flash-messages .alert{margin:0;animation:notice-in .22s ease-out both}
 /* Login and registration feedback must remain visible until the user leaves the page. */
-.auth-alert-slot .alert{animation:notice-in .22s ease-out both!important;opacity:1!important;will-change:auto}
+.auth-alert-slot .alert{animation:notice-in .22s ease-out both;will-change:opacity}
 .flash-messages .alert{animation:notice-in .22s ease-out both,alert-lifecycle 12s linear forwards!important;will-change:opacity}
 @keyframes alert-lifecycle{
   0%,88%{opacity:1}
