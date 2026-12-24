@@ -13,7 +13,7 @@ from flask_login import current_user
 def dashboard():
     from flask_login import current_user
     if not current_user.is_authenticated:
-        return redirect(url_for("web.login"))
+        return render_template("home.html")
     if current_user.role in {"trainer", "visitor"}:
         return redirect(url_for("web.trainings"))
     return render_template(
@@ -24,6 +24,32 @@ def dashboard():
         trainings_count=Training.query.count(),
         bookings_count=Booking.query.count(),
     )
+
+
+
+@bp.post("/clients")
+def create_client():
+    if current_user.role != "main_admin":
+        abort(403)
+    if request.cookies is None:
+        abort(400)
+    try:
+        client = client_service.create_client(
+            request.form.get("full_name"),
+            request.form.get("phone"),
+            request.form.get("email"),
+        )
+        _audit("create", "client", client.id, new_values={
+            "full_name": client.full_name,
+            "phone": client.phone,
+            "email": client.email,
+        })
+        flash("Клиент добавлен.", "success")
+    except (ValueError, IntegrityError) as error:
+        db.session.rollback()
+        message = str(error) if isinstance(error, ValueError) else "Клиент с такими контактными данными уже существует."
+        flash(message, "error")
+    return redirect(url_for("web.clients"))
 
 
 @bp.get("/clients")
