@@ -6,14 +6,16 @@
 
 ## Результат автоматического тестирования
 
-**Последний подтверждённый запуск GitHub Actions: 111 passed in 43.57s.**
+**Актуальный подтверждённый запуск в ветке аудита: 129 passed in 30.50s, 0 failed.**
 
-- Ветка: `main`.
-- Коммит: `abf9ca9fe289d2d391cee014fd1031d48caa6327`.
-- Workflow: [Python tests](https://github.com/dinaliza614-jpg/FitnessClub/actions/runs/51302147594).
+- Ветка: `audit/full-review-2026-12`.
+- Коммит с проверенным кодом: `57cf1113da605db4ee1870b1a0560601491848dc`.
+- Workflow: [Python tests](https://github.com/dinaliza614-jpg/FitnessClub/actions/runs/51668573242).
 - Статус GitHub Actions: `success`.
-- Ошибок и пропущенных тестов в этом запуске нет.
 - Команда локального запуска: `python -m pytest -v`.
+- Это автоматические pytest-тесты на GitHub runner, а не ручная браузерная проверка. Полные ограничения и оставшиеся риски: [AUDIT_REPORT.md](AUDIT_REPORT.md).
+
+Исторический запуск `main` до актуализации тестов завершился результатом 118 passed / 5 failed; причины пяти падений описаны в `AUDIT_REPORT.md`.
 
 ## Проверяемые сценарии
 
