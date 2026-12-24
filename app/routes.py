@@ -442,6 +442,28 @@ def _audit_display(item):
     }
 
 
+def _audit_filter_labels(values, kind):
+    labels = {
+        "action": {
+            "login": "Вход в систему", "logout": "Выход из системы",
+            "register": "Самостоятельная регистрация", "create": "Создание",
+            "update": "Изменение данных", "delete": "Удаление",
+            "role_change": "Изменение роли", "account_status_change": "Изменение доступа",
+            "profile_update": "Изменение профиля", "password_change": "Смена пароля",
+            "export": "Экспорт данных", "notifications_read_all": "Прочтение уведомлений",
+            "visitor_booking_create": "Самостоятельная запись на тренировку",
+            "backup_create": "Создание резервной копии", "backup_restore": "Восстановление из копии",
+        },
+        "entity": {
+            "employee": "Учётная запись", "client": "Клиент", "trainer": "Тренер",
+            "subscription": "Абонемент", "booking": "Запись на тренировку",
+            "training": "Тренировка", "notification": "Уведомление",
+            "database": "База данных", "analytics": "Отчёт", "action_log": "Журнал действий",
+        },
+    }
+    return [(value, labels[kind].get(value, value.replace("_", " ").capitalize())) for value in values]
+
+
 def _audit(action, entity_type, entity_id=None, result="success", old_values=None, new_values=None):
     actor = current_user.username if current_user.is_authenticated else "Гость"
     record_action(action, entity_type, entity_id, result, old_values, new_values, actor=actor)
