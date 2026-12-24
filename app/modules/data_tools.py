@@ -19,7 +19,7 @@ def preview_clients_csv(raw: bytes):
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError as error:
-        raise ValueError("Не удалось прочитать файл. Пересохраните таблицу в формате CSV с кодировкой UTF-8.") from error
+        raise ValueError("Не удалось прочитать файл. Сохраните таблицу в формате «CSV UTF-8» и попробуйте ещё раз.") from error
     try:
         reader = csv.DictReader(io.StringIO(text))
         aliases = {
