@@ -60,6 +60,11 @@ def create_app(config_object="config.Config"):
             message="Эту операцию нельзя выполнить на выбранной странице.",
         ), 405
 
+    @app.errorhandler(413)
+    def request_too_large(_error):
+        return render_template("error.html", title="Файл слишком большой",
+                               message="Уменьшите размер файла и попробуйте загрузить его снова."), 413
+
     @app.errorhandler(500)
     def internal_error(_error):
         db.session.rollback()
