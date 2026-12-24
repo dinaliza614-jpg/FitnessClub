@@ -159,21 +159,12 @@ def profile():
     client_profile = current_user.client if current_user.role == "visitor" and current_user.client_id else None
     if request.method == "POST":
         username = request.form.get("username", "").strip()
-        current_password = request.form.get("current_password", "")
-        new_password = request.form.get("new_password", "")
-        confirm_password = request.form.get("confirm_password", "")
         error = None
         contact_values = None
         if len(username) < 3 or len(username) > 80:
             error = "Логин должен содержать от 3 до 80 символов."
-        elif not check_password_hash(current_user.password_hash, current_password):
-            error = "Текущий пароль указан неверно."
         elif Employee.query.filter(Employee.username == username, Employee.id != current_user.id).first():
             error = "Этот логин уже занят."
-        elif new_password and (len(new_password) < 8 or not any(ch.isdigit() for ch in new_password) or not any(ch.isascii() and ch.isalpha() for ch in new_password)):
-            error = "Пароль должен содержать минимум 8 символов, одну цифру и одну букву английского алфавита."
-        elif new_password and new_password != confirm_password:
-            error = "Новый пароль и подтверждение не совпадают."
         if not error and client_profile:
             try:
                 full_name, phone, email = client_service.validate_client_data(
@@ -191,7 +182,7 @@ def profile():
         else:
             old_username = current_user.username
             old_values = {"username": old_username}
-            new_values = {"username": username, "password_changed": bool(new_password)}
+            new_values = {"username": username}
             if client_profile:
                 old_values["client"] = {
                     "full_name": client_profile.full_name, "phone": client_profile.phone, "email": client_profile.email
@@ -203,8 +194,6 @@ def profile():
             current_user.username = username
             if old_username != username:
                 ActionLog.query.filter_by(actor=old_username).update({"actor": username}, synchronize_session=False)
-            if new_password:
-                current_user.password_hash = generate_password_hash(new_password)
             db.session.commit()
             _audit("profile_update", "employee", current_user.id, old_values=old_values, new_values=new_values)
             flash("Профиль обновлён.", "success")
