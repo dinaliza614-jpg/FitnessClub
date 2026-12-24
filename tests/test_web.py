@@ -12,7 +12,7 @@ from app.models import Booking, Client, Employee, Subscription, Trainer, Trainin
 def test_authenticated_home_page_opens_dashboard_and_login_page_is_available_after_logout(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert "Управляйте клубом в одном месте".encode("utf-8") in response.data
+    assert "Рабочие разделы".encode("utf-8") in response.data
 
     client.get("/logout")
     login_page = client.get("/login")
@@ -252,7 +252,7 @@ def test_public_homepage_is_visible_without_login(client):
     response = client.get("/")
     assert response.status_code == 200
     assert "Тренировки, которые вписываются в вашу жизнь".encode("utf-8") in response.data
-    assert "Создать аккаунт".encode("utf-8") in response.data
+    assert "Зарегистрироваться".encode("utf-8") in response.data
     assert "Управляйте клубом в одном месте".encode("utf-8") not in response.data
 
 
