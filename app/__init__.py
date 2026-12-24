@@ -40,6 +40,14 @@ def create_app(config_object="config.Config"):
     from app.routes import bp
     app.register_blueprint(bp)
 
+    @app.after_request
+    def add_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        return response
+
     @app.get("/healthz")
     def health_check():
         return jsonify(status="ok"), 200
