@@ -52,7 +52,7 @@
   <section class="notification-popover" id="notification-popover" aria-label="Последние уведомления" hidden>
     <div class="notification-popover-head">
       <div><strong>Уведомления</strong><span>Непрочитанных: {{ unread_notifications }}</span></div>
-      <a href="{{ url_for('web.notifications') }}">Все</a>
+      <div class="notification-popover-links"><a href="{{ url_for('web.profile') }}">Мой профиль</a><a href="{{ url_for('web.notifications') }}">Все уведомления</a></div>
     </div>
     <div class="notification-popover-list">
       {% for item in recent_notifications %}
