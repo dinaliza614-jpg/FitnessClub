@@ -36,9 +36,9 @@ ROLE_ENDPOINTS = {
         "web.analytics", "web.export_analytics", "web.export_analytics_xlsx", "web.logs", "web.export_logs", "web.export_logs_xlsx", "web.data_tools", "web.confirm_client_import", "web.bulk_bookings", "web.backup_database", "web.restore_database", "web.download_import_errors", "web.logout", "web.profile", "web.settings", "web.notifications", "web.mark_notifications_read",
     },
     "trainer": {
-        "web.trainings", "web.attendance", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read",
+        "web.trainings", "web.attendance", "web.logout", "web.profile", "web.settings", "web.notifications", "web.mark_notifications_read",
     },
-    "visitor": {"web.trainings", "web.my_bookings", "web.my_membership", "web.create_my_booking", "web.cancel_my_booking", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read"},
+    "visitor": {"web.trainings", "web.my_bookings", "web.my_membership", "web.create_my_booking", "web.cancel_my_booking", "web.logout", "web.profile", "web.settings", "web.notifications", "web.mark_notifications_read"},
 }
 
 
@@ -219,6 +219,8 @@ def settings():
     if request.method == "POST":
         action = request.form.get("action", "")
         if action == "creation_lock":
+            if current_user.role != "main_admin":
+                abort(403)
             session["lock_account_creation"] = request.form.get("lock_account_creation") == "on"
             flash("Настройка защиты создания учётных записей сохранена.", "success")
         elif action == "change_password":
