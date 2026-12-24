@@ -25,6 +25,19 @@ ROLE_LABELS = {
 }
 
 
+def _password_is_valid(password):
+    """Require at least 8 characters, one ASCII Latin letter and one digit."""
+    return (
+        len(password) >= 8
+        and any(("a" <= char.lower() <= "z") for char in password)
+        and any("0" <= char <= "9" for char in password)
+    )
+
+
+def _password_validation_message():
+    return "Пароль должен содержать не менее 8 символов, минимум одну латинскую букву и минимум одну цифру."
+
+
 # Default-deny authorization by endpoint, not by URL prefix. Every new route
 # must be explicitly assigned to a role before it becomes accessible.
 ROLE_ENDPOINTS = {
@@ -106,8 +119,8 @@ def register():
         confirm = request.form.get("confirm_password", "")
         if len(username) < 3 or len(username) > 80:
             flash("Логин должен содержать от 3 до 80 символов.", "error")
-        elif len(password) < 8:
-            flash("Пароль должен содержать не менее 8 символов.", "error")
+        elif not _password_is_valid(password):
+            flash(_password_validation_message(), "error")
         elif password != confirm:
             flash("Пароли не совпадают.", "error")
         elif Employee.query.filter_by(username=username).first():
@@ -218,8 +231,8 @@ def settings():
             confirm_password = request.form.get("confirm_password", "")
             if not check_password_hash(current_user.password_hash, current_password):
                 flash("Текущий пароль указан неверно.", "error")
-            elif len(new_password) < 8 or not any(ch.isdigit() for ch in new_password) or not any(ch.isascii() and ch.isalpha() for ch in new_password):
-                flash("Пароль должен содержать минимум 8 символов, одну цифру и одну букву английского алфавита.", "error")
+            elif not _password_is_valid(new_password):
+                flash(_password_validation_message(), "error")
             elif new_password != confirm_password:
                 flash("Новый пароль и подтверждение не совпадают.", "error")
             else:
@@ -246,8 +259,8 @@ def staff():
         role = request.form.get("role", "")
         client_id = request.form.get("client_id", "").strip()
         trainer_id = request.form.get("trainer_id", "").strip()
-        if len(username) < 3 or len(password) < 8 or role not in {"admin", "trainer", "visitor"}:
-            flash("Логин — от 3 символов, пароль — от 8. Выберите допустимую роль.", "error")
+        if len(username) < 3 or not _password_is_valid(password) or role not in {"admin", "trainer", "visitor"}:
+            flash("Логин — от 3 символов. " + _password_validation_message() + " Выберите допустимую роль.", "error")
         elif Employee.query.filter_by(username=username).first():
             flash("Пользователь с таким логином уже существует.", "error")
         elif role == "visitor" and client_id and not client_id.isdigit():
