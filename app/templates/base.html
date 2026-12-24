@@ -90,15 +90,14 @@
 (() => {
   const attachAlertLifecycle = (notice) => {
     if (!(notice instanceof HTMLElement) || notice.dataset.lifecycleAttached) return;
-    // Keep login/registration feedback on screen until navigation or form resubmission.
-    if (notice.closest(".auth-alert-slot")) return;
     notice.dataset.lifecycleAttached = "true";
+    // CSS fades every flash over exactly 8 seconds; this is a safety fallback.
     notice.addEventListener("animationend", (event) => {
       if (event.animationName === "alert-lifecycle") notice.remove();
     });
     window.setTimeout(() => {
       if (notice.isConnected) notice.remove();
-    }, 14500);
+    }, 8100);
   };
 
   document.querySelectorAll(".alert").forEach(attachAlertLifecycle);
