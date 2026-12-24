@@ -6,13 +6,13 @@
 {% block content %}
 <section class="panel">
   <div class="panel-head"><div><p class="eyebrow">ИМПОРТ КЛИЕНТОВ</p><h2>Загрузка CSV</h2></div></div>
-  <p class="muted">Формат заголовков: <code>full_name,phone,email</code>. Максимум 500 строк и 2 МБ. Перед сохранением данные проверяются.</p>
+  <p class="muted">Для загрузки списка клиентов подготовьте таблицу CSV. В первой строке должны быть три названия столбцов: <code>full_name</code> (ФИО), <code>phone</code> (телефон), <code>email</code> (электронная почта). Эти названия нужно оставить без изменений. Можно загрузить до 500 клиентов, размер файла — до 2 МБ. Перед добавлением система проверит данные.</p>
   <form method="post" enctype="multipart/form-data" class="form-grid">
     <label>CSV-файл<input type="file" name="file" accept=".csv,text/csv" required></label><button>Проверить файл</button>
   </form>
   {% if preview %}
   <div class="panel-head"><h3>Предварительный просмотр — {{ preview|length }} строк</h3></div>
-  <div class="table-wrap"><table><thead><tr><th>Строка</th><th>ФИО</th><th>Телефон</th><th>E-mail</th><th>Результат</th></tr></thead><tbody>
+  <div class="table-wrap"><table><thead><tr><th>Строка</th><th>ФИО</th><th>Телефон</th><th>Электронная почта</th><th>Результат</th></tr></thead><tbody>
   {% for row in preview %}<tr><td>{{ row.line }}</td><td>{{ row.full_name }}</td><td>{{ row.phone }}</td><td>{{ row.email or '—' }}</td><td>{{ 'Можно импортировать' if row.valid else row.error }}</td></tr>{% endfor %}
   </tbody></table></div>
   <form method="post" action="{{ url_for('web.confirm_client_import') }}" onsubmit="return confirm('Импортировать все корректные строки?')"><button>Подтвердить импорт</button></form>
@@ -27,7 +27,7 @@
     <p class="muted">Выберите записи. Отменённые записи нельзя отметить как посещённые. Для посещений проверяется лимит абонемента.</p>
     <p class="count" aria-live="polite">Выбрано записей: <strong id="selected-bookings-count">0</strong></p>
     <div class="table-wrap"><table><thead><tr><th>Выбор</th><th>ID</th><th>Клиент</th><th>Занятие</th><th>Дата</th><th>Статус</th></tr></thead><tbody>
-    {% for booking in bookings %}<tr><td><input type="checkbox" name="booking_ids" value="{{ booking.id }}"></td><td>{{ booking.id }}</td><td>{{ booking.client.full_name }}</td><td>{{ booking.training.title }}</td><td>{{ booking.training.training_date.strftime('%d.%m.%Y') }}</td><td>{{ booking.status }}</td></tr>{% else %}<tr><td colspan="6" class="empty">Записей пока нет.</td></tr>{% endfor %}
+    {% for booking in bookings %}<tr><td><input type="checkbox" name="booking_ids" value="{{ booking.id }}"></td><td>{{ booking.id }}</td><td>{{ booking.client.full_name }}</td><td>{{ booking.training.title }}</td><td>{{ booking.training.training_date.strftime('%d.%m.%Y') }}</td><td>{{ {'active':'Активна','cancelled':'Отменена','attended':'Посещена','missed':'Неявка'}.get(booking.status, 'Неизвестный статус') }}</td></tr>{% else %}<tr><td colspan="6" class="empty">Записей пока нет.</td></tr>{% endfor %}
     </tbody></table></div>
     <button class="danger" id="bulk-submit" disabled onclick="return confirm('Выполнить массовую операцию над выбранными записями?')">Выполнить для выбранных</button>
   </form>
