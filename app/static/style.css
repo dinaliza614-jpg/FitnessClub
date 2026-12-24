@@ -972,21 +972,8 @@ body[data-theme="light"][data-accent] .local-pill {
 }
 
 
-/* Дополнительная настройка: окрашивать ли кнопки выбранным акцентом. */
-/* По умолчанию цвет выбирает только оформление страниц; кнопки остаются нейтральными. */
-body[data-theme="light"][data-accent][data-accent-buttons="false"] button:not(.secondary):not(.danger):not(.password-toggle):not(.sidebar-toggle),
-body[data-theme="light"][data-accent][data-accent-buttons="false"] .button,
-body[data-theme="light"][data-accent][data-accent-buttons="false"] .settings-action {
-  background:linear-gradient(135deg,#65748a,#4c5c73);
-  border-color:transparent;
-  color:#fff;
-}
-body[data-theme="light"][data-accent][data-accent-buttons="false"] button:not(.secondary):not(.danger):not(.password-toggle):not(.sidebar-toggle):hover,
-body[data-theme="light"][data-accent][data-accent-buttons="false"] .button:hover,
-body[data-theme="light"][data-accent][data-accent-buttons="false"] .settings-action:hover {
-  background:linear-gradient(135deg,#52627a,#3f4e64);
-  color:#fff;
-}
+/* При выключенной настройке кнопки используют исходное оформление сайта.
+   Акцентный градиент применяется только при включённой галочке. */
 body[data-theme="light"][data-accent][data-accent-buttons="true"] button:not(.secondary):not(.danger):not(.password-toggle):not(.sidebar-toggle),
 body[data-theme="light"][data-accent][data-accent-buttons="true"] .button,
 body[data-theme="light"][data-accent][data-accent-buttons="true"] .settings-action {
@@ -1032,4 +1019,19 @@ body[data-theme="light"][data-accent] :is(button,.button,a,.panel,.stats article
     transition-duration:.01ms !important;
     animation-duration:.01ms !important;
   }
+}
+
+
+/* Колокольчик уведомлений всегда остаётся на белой подложке.
+   Его значок использует выбранный акцентный цвет в обеих темах. */
+body .notification-menu .notification-trigger,
+body[data-theme="dark"] .notification-menu .notification-trigger {
+  background:#fff !important;
+  color:var(--brand) !important;
+  border-color:var(--line-strong) !important;
+}
+body .notification-menu .notification-trigger:hover,
+body[data-theme="dark"] .notification-menu .notification-trigger:hover {
+  background:#fff !important;
+  color:var(--brand-dark) !important;
 }
