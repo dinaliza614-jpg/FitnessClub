@@ -476,12 +476,12 @@ def _audit_display(item):
             return "Не указано"
         if isinstance(value, bool):
             return "Да" if value else "Нет"
-        if key == "filename" and str(value).startswith("fitnessclub_"):
-            return "Резервная копия"
+        if key == "filename":
+            return "Резервная копия" if str(value).startswith("fitnessclub_") else "Файл"
         if key == "role":
             return roles.get(str(value), "Другая роль")
         if key == "format":
-            return {"csv": "Таблица CSV", "xlsx": "Таблица Excel"}.get(str(value), "Другой формат")
+            return {"csv": "Текстовая таблица", "xlsx": "Таблица Excel"}.get(str(value), "Другой формат")
         if key == "result":
             return {"success": "Успешно", "error": "Ошибка", "partial": "Частично выполнено"}.get(str(value), "Неизвестный результат")
         if key == "status":
