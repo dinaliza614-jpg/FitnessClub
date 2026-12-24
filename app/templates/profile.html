@@ -4,7 +4,7 @@
 {% block breadcrumb %}ЛИЧНЫЙ КАБИНЕТ{% endblock %}
 {% block content %}
 <section class="panel profile-panel">
-  <div class="panel-head"><div><p class="eyebrow">ВАША УЧЁТНАЯ ЗАПИСЬ</p><h2>Личные данные и доступ</h2><p class="muted">Обновите контактные данные или настройки входа. Для сохранения потребуется текущий пароль.</p></div></div>
+  <div class="panel-head"><div><p class="eyebrow">ВАША УЧЁТНАЯ ЗАПИСЬ</p><h2>Личные данные и доступ</h2><p class="muted">Обновите личные и контактные данные учётной записи.</p></div></div>
   {% if current_user.role == 'visitor' and not client_profile %}
     <div class="alert warning">Учётная запись пока не связана с карточкой клиента. Обратитесь к администратору клуба.</div>
   {% endif %}
@@ -15,9 +15,6 @@
       <label>Электронная почта <span class="muted">(необязательно)</span><input name="email" type="email" value="{{ client_profile.email or '' }}" autocomplete="email" maxlength="254"></label>
     {% endif %}
     <label>Логин<input name="username" value="{{ current_user.username }}" minlength="3" maxlength="80" autocomplete="username" required></label>
-    <label>Текущий пароль<input type="password" name="current_password" autocomplete="current-password" required></label>
-    <label>Новый пароль <span class="muted">(оставьте пустым, если менять не нужно)</span><input type="password" name="new_password" minlength="8" autocomplete="new-password"></label>
-    <label>Повтор нового пароля<input type="password" name="confirm_password" minlength="8" autocomplete="new-password"></label>
     <button type="submit">Сохранить изменения</button>
   </form>
   <p class="muted">Роль: {{ {'main_admin':'Главный администратор','admin':'Администратор','trainer':'Тренер','visitor':'Посетитель'}.get(current_user.role, 'Другая роль') }}</p>
