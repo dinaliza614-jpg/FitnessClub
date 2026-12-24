@@ -75,6 +75,11 @@ document.addEventListener("DOMContentLoaded", () => {
       button.classList.toggle("selected", selected);
       button.setAttribute("aria-pressed", String(selected));
     });
+    if (customColorTrigger) {
+      const customSelected = document.body.getAttribute("data-accent") === "custom";
+      customColorTrigger.classList.toggle("selected", customSelected);
+      customColorTrigger.setAttribute("aria-pressed", String(customSelected));
+    }
   };
 
   keys.forEach((key) => {
