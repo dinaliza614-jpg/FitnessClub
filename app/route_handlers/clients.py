@@ -1,6 +1,6 @@
 """HTTP routes for client records."""
 from datetime import date
-from flask import abort, flash, redirect, render_template, request, url_for
+from flask import abort, flash, redirect, render_template, request, session, url_for
 from sqlalchemy.exc import IntegrityError
 from app import db
 from app.models import Client, Subscription, Trainer, Training, Booking
@@ -31,8 +31,9 @@ def dashboard():
 def create_client():
     if current_user.role != "main_admin":
         abort(403)
-    if request.cookies is None:
-        abort(400)
+    if session.get("lock_account_creation", True):
+        flash("Создание карточек клиентов заблокировано в настройках. Сначала разрешите его там.", "error")
+        return redirect(url_for("web.clients"))
     try:
         client = client_service.create_client(
             request.form.get("full_name"),
