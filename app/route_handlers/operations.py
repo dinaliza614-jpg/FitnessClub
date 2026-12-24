@@ -39,8 +39,9 @@ def subscriptions():
             return redirect(url_for("web.subscriptions"))
         except (ValueError, KeyError) as error:
             db.session.rollback()
-            _audit("create", "subscription", result="error", new_values={"error": str(error)})
-            flash(str(error) or "Проверьте даты, клиента и лимит посещений.", "error")
+            message = str(error) if isinstance(error, ValueError) else "Проверьте заполнение всех полей абонемента."
+            _audit("create", "subscription", result="error", new_values={"error": message})
+            flash(message or "Проверьте даты, клиента и лимит посещений.", "error")
     return render_template("subscriptions.html",
         subscriptions=Subscription.query.order_by(Subscription.id.desc()).all(),
         clients=Client.query.filter(~Client.archive_record.has()).order_by(Client.full_name).all())
@@ -62,7 +63,8 @@ def freeze_subscription(subscription_id):
         flash("Заморозка оформлена, срок абонемента продлён.", "success")
     except (ValueError, KeyError) as error:
         db.session.rollback()
-        flash(str(error) or "Проверьте даты заморозки.", "error")
+        message = str(error) if isinstance(error, ValueError) else "Проверьте заполнение дат заморозки."
+        flash(message or "Проверьте даты заморозки.", "error")
     return redirect(url_for("web.subscriptions"))
 
 
@@ -94,8 +96,9 @@ def trainings():
             return redirect(url_for("web.trainings"))
         except (ValueError, KeyError) as error:
             db.session.rollback()
-            _audit("create", "training", result="error", new_values={"error": str(error)})
-            flash(str(error) or "Проверьте данные тренировки.", "error")
+            message = str(error) if isinstance(error, ValueError) else "Проверьте заполнение всех полей тренировки."
+            _audit("create", "training", result="error", new_values={"error": message})
+            flash(message or "Проверьте данные тренировки.", "error")
     try:
         query, sort = training_query(request.args)
         if current_user.role == "trainer":
