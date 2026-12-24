@@ -44,14 +44,6 @@ def create_app(config_object="config.Config"):
             message="Проверьте введённые данные и попробуйте ещё раз.",
         ), 400
 
-    @app.errorhandler(400)
-    def bad_request(_error):
-        return render_template(
-            "error.html",
-            title="Проверьте введённые данные",
-            message="Не удалось обработать запрос. Проверьте заполненные поля и попробуйте ещё раз.",
-        ), 400
-
     @app.errorhandler(401)
     def unauthorized(_error):
         return render_template(
