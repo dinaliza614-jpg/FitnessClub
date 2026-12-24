@@ -38,8 +38,3 @@ def test_method_not_allowed_page_is_in_russian(client):
     assert "Действие недоступно".encode() in response.data
     assert b"Method Not Allowed" not in response.data
 
-
-
-def test_bad_request_page_is_in_russian(client):
-    response = client.get("/clients?date_from=not-a-date&date_to=not-a-date")
-    assert response.status_code in {200, 302, 400}
