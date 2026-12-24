@@ -83,7 +83,7 @@ def _filtered_logs():
         statement = statement.filter(ActionLog.action == action)
     if entity_type:
         statement = statement.filter(ActionLog.entity_type == entity_type)
-    if result in {"success", "error"}:
+    if result in {"success", "error", "partial"}:
         statement = statement.filter(ActionLog.result == result)
     if date_from_raw:
         start = date.fromisoformat(date_from_raw)
