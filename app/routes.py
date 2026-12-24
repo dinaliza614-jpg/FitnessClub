@@ -613,10 +613,17 @@ def _audit(action, entity_type, entity_id=None, result="success", old_values=Non
 
 
 def _csv_response(filename, headers, rows):
+    def safe_cell(value):
+        if isinstance(value, str):
+            first = value.lstrip(" \\t\\r\\n")[:1]
+            if first in {"=", "+", "-", "@"} or value.startswith(("\\t", "\\r", "\\n")):
+                return "'" + value
+        return value
+
     stream = io.StringIO(newline="")
     writer = csv.writer(stream, delimiter=";")
-    writer.writerow(headers)
-    writer.writerows(rows)
+    writer.writerow([safe_cell(value) for value in headers])
+    writer.writerows([[safe_cell(value) for value in row] for row in rows])
     data = io.BytesIO(stream.getvalue().encode("utf-8-sig"))
     return Response(
         data.getvalue(),
