@@ -13,9 +13,9 @@
     <div class="subscription-cards">
     {% for item in subscriptions %}
       <article class="subscription-card">
-        <div class="panel-head"><div><p class="eyebrow">АБОНЕМЕНТ</p><h3>{{ item.plan_name }}</h3></div><span class="status {{ 'status-active' if item.status == 'active' else '' }}">{{ {'active':'Действует','frozen':'Заморожен','expired':'Истёк','cancelled':'Отменён'}.get(item.status,item.status) }}</span></div>
+        <div class="panel-head"><div><p class="eyebrow">АБОНЕМЕНТ</p><h3>{{ item.plan_name }}</h3></div><span class="status {{ 'status-active' if item.status == 'active' else '' }}">{{ {'active':'Действует','frozen':'Заморожен','expired':'Истёк','cancelled':'Отменён'}.get(item.status,'Неизвестный статус') }}</span></div>
         <div class="subscription-facts"><div><span>Начало</span><strong>{{ item.start_date.strftime('%d.%m.%Y') }}</strong></div><div><span>Окончание</span><strong>{{ item.end_date.strftime('%d.%m.%Y') }}</strong></div><div><span>Посещения</span><strong>{{ item.visits_used }} / {{ item.visit_limit if item.visit_limit is not none else '∞' }}</strong></div><div><span>Осталось</span><strong>{{ (item.visit_limit - item.visits_used) if item.visit_limit is not none else 'Без ограничений' }}</strong></div></div>
-        {% if item.freezes %}<div class="subscription-freezes"><strong>Заморозки</strong>{% for freeze in item.freezes %}<p>{{ freeze.start_date.strftime('%d.%m.%Y') }} — {{ freeze.end_date.strftime('%d.%m.%Y') }} · {{ {'active':'Активна','completed':'Завершена','cancelled':'Отменена'}.get(freeze.status,freeze.status) }}</p>{% endfor %}</div>{% endif %}
+        {% if item.freezes %}<div class="subscription-freezes"><strong>Заморозки</strong>{% for freeze in item.freezes %}<p>{{ freeze.start_date.strftime('%d.%m.%Y') }} — {{ freeze.end_date.strftime('%d.%m.%Y') }} · {{ {'active':'Активна','completed':'Завершена','cancelled':'Отменена'}.get(freeze.status,'Неизвестный статус') }}</p>{% endfor %}</div>{% endif %}
       </article>
     {% endfor %}
     </div>
