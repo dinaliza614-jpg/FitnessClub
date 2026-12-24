@@ -446,7 +446,8 @@ def _audit_display(item):
         "training_id": "Номер тренировки",
         "subscription_id": "Номер абонемента",
         "error": "Причина ошибки",
-        "filters": "Применённые фильтры",
+        "filters": "Применённые фильтры", "q": "Поисковый запрос", "entity_type": "Раздел",
+        "action": "Действие", "result": "Результат", "sort": "Сортировка",
         "freeze_id": "Номер заморозки",
         "extended_end_date": "Новая дата окончания абонемента",
         "archived_at": "Дата архивации",
@@ -475,7 +476,11 @@ def _audit_display(item):
         if isinstance(value, bool):
             return "Да" if value else "Нет"
         if key == "role":
-            return roles.get(str(value), value)
+            return roles.get(str(value), "Другая роль")
+        if key == "format":
+            return {"csv": "Таблица CSV", "xlsx": "Таблица Excel"}.get(str(value), "Другой формат")
+        if key == "result":
+            return {"success": "Успешно", "error": "Ошибка", "partial": "Частично выполнено"}.get(str(value), "Неизвестный результат")
         if key == "status":
             labels = status_labels.get(item.entity_type, {})
             if value in labels:
@@ -483,6 +488,7 @@ def _audit_display(item):
             for fallback_labels in status_labels.values():
                 if value in fallback_labels:
                     return fallback_labels[value]
+            return "Неизвестный статус"
         if key == "operation":
             return {
                 "cancel": "Отмена записей",
@@ -491,7 +497,7 @@ def _audit_display(item):
             }.get(str(value), value)
         if isinstance(value, dict):
             return ", ".join(
-                f"{keys.get(k, k.replace('_', ' ').capitalize())}: {readable_value(k, v)}"
+                f"{keys.get(k, 'Дополнительные сведения')}: {readable_value(k, v)}"
                 for k, v in value.items()
             )
         return str(value)
@@ -530,8 +536,8 @@ def _audit_display(item):
     }
     return {
         "date": item.occurred_at.strftime("%d.%m.%Y %H:%M:%S"),
-        "action": actions.get(item.action, item.action.replace("_", " ").capitalize()),
-        "entity": entities.get(item.entity_type, item.entity_type.replace("_", " ").capitalize()),
+        "action": actions.get(item.action, "Другое действие"),
+        "entity": entities.get(item.entity_type, "Другой раздел"),
         "entity_id": item.entity_id or "—",
         "result": result_labels.get(item.result, "Неизвестный результат"),
         "actor": item.actor,
@@ -584,7 +590,7 @@ def _audit_filter_labels(values, kind):
             "action_log": "Журнал действий",
         },
     }
-    return [(value, labels[kind].get(value, value.replace("_", " ").capitalize())) for value in values]
+    return [(value, labels[kind].get(value, "Другое действие" if kind == "action" else "Другой раздел")) for value in values]
 
 
 def _audit(action, entity_type, entity_id=None, result="success", old_values=None, new_values=None):
