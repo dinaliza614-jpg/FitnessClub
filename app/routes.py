@@ -382,6 +382,10 @@ def _audit_display(item):
     actions = {
         "login": "Вход в систему", "logout": "Выход из системы",
         "register": "Регистрация аккаунта", "create": "Добавление",
+            "create_or_reactivate": "Запись на тренировку", "cancel": "Отмена записи",
+            "mark_attendance": "Отметка посещения",
+        "create_or_reactivate": "Запись на тренировку", "cancel": "Отмена записи",
+        "mark_attendance": "Отметка посещения",
         "update": "Изменение данных", "delete": "Удаление",
         "role_change": "Изменение роли", "account_status_change": "Изменение доступа",
         "profile_update": "Изменение профиля", "password_change": "Смена пароля",
