@@ -608,18 +608,19 @@ td .status{display:inline-flex;vertical-align:middle;align-items:center;justify-
 }
 
 
-/* Auth feedback stays out of document flow so the login/register card never jumps. */
-.auth-page{position:relative}
-.auth-alert-slot{position:absolute;top:16px;left:50%;z-index:5;width:min(460px,calc(100% - 28px));transform:translateX(-50%);pointer-events:none}
-.auth-alert-slot .alert{margin:0;box-shadow:0 8px 24px rgba(31,53,88,.07);animation:auth-alert-lifecycle 5s ease forwards}
-@keyframes auth-alert-lifecycle{
-  0%{opacity:0;transform:translateY(-5px);visibility:visible}
-  5%{opacity:1;transform:translateY(0);visibility:visible}
-  88%{opacity:1;transform:translateY(0);visibility:visible}
-  100%{opacity:0;transform:translateY(-3px);visibility:hidden}
-}
-@media(max-width:520px){.auth-alert-slot{top:10px;width:calc(100% - 28px)}.auth-alert-slot .alert{padding:10px 12px;font-size:12px}}
-@media(prefers-reduced-motion:reduce){.auth-alert-slot .alert{animation-duration:5s;animation-timing-function:steps(1,end)}}
+/* Reserved feedback row keeps login and registration cards in a fixed position. */
+.auth-page{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0}
+.auth-alert-slot{position:relative;top:auto;left:auto;z-index:5;transform:none;width:min(460px,100%);min-height:64px;margin:0 auto 10px;display:flex;align-items:flex-start;justify-content:center;pointer-events:none}
+.auth-alert-slot .alert{width:100%;margin:0;box-shadow:0 8px 24px rgba(31,53,88,.07)}
+.auth-alert-slot .alert:not(.error){animation:notice-in .22s ease-out both}
+@keyframes notice-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.flash-messages{display:grid;gap:8px;margin:0 0 16px}
+.flash-messages:empty{display:none}
+.flash-messages .alert{margin:0;animation:notice-in .22s ease-out both}
+.alert.is-dismissing{animation:notice-out .38s ease-in forwards!important;pointer-events:none}
+@keyframes notice-out{to{opacity:0;transform:translateY(-6px);max-height:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0;overflow:hidden}}
+@media(max-width:520px){.auth-alert-slot{min-height:58px;margin-bottom:8px}.auth-alert-slot .alert{padding:10px 12px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.auth-alert-slot .alert,.flash-messages .alert,.alert.is-dismissing{animation:none!important}.alert.is-dismissing{opacity:0;visibility:hidden}}
 
 
 /* Top-right account shortcut and true full-width application workspace */
