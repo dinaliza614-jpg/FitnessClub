@@ -41,8 +41,8 @@ def test_public_registration_creates_visitor_and_logs_user_outside_staff_area(cl
             "phone": "+79990001122",
             "email": "new-visitor@example.test",
             "username": "new-visitor",
-            "password": "visitor-secret",
-            "confirm_password": "visitor-secret",
+            "password": "visitor-secret1",
+            "confirm_password": "visitor-secret1",
         },
         follow_redirects=False,
     )
