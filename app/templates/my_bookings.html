@@ -11,7 +11,7 @@
   <div class="table-wrap"><table><thead><tr><th>Тренировка</th><th>Тренер</th><th>Дата и время</th><th>Статус</th><th>Действие</th></tr></thead><tbody>
   {% for booking in bookings %}<tr>
     <td><strong>{{ booking.training.title }}</strong></td><td>{{ booking.training.trainer.full_name }}</td><td>{{ booking.training.training_date.strftime('%d.%m.%Y') }} · {{ booking.training.start_time.strftime('%H:%M') }}</td>
-    <td><span class="status {{ 'status-active' if booking.status == 'active' else '' }}">{{ {'active':'Активна','cancelled':'Отменена','attended':'Посещена','missed':'Пропуск'}.get(booking.status, booking.status) }}</span></td>
+    <td><span class="status {{ 'status-active' if booking.status == 'active' else '' }}">{{ {'active':'Активна','cancelled':'Отменена','attended':'Посещена','missed':'Пропуск'}.get(booking.status, 'Неизвестный статус') }}</span></td>
     <td>{% if booking.status == 'active' %}<form method="post" action="{{ url_for('web.cancel_my_booking', booking_id=booking.id) }}" onsubmit="return confirm('Отменить запись на это занятие?')"><button class="danger small" type="submit">Отменить</button></form>{% else %}<span class="muted">—</span>{% endif %}</td>
   </tr>{% else %}<tr><td colspan="5" class="empty">Пока нет записей. Откройте расписание и выберите тренировку.</td></tr>{% endfor %}
   </tbody></table></div>
