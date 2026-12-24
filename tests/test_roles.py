@@ -83,3 +83,34 @@ def test_admin_cannot_manage_staff_and_visitor_cannot_post_schedule(client, app)
     login_as(client, "ordinary-visitor", "visitor-pass-123")
     assert client.get("/trainings").status_code == 200
     assert client.post("/trainings", data={}).status_code == 403
+
+
+
+def test_registration_password_requires_latin_letter_and_digit(client):
+    client.get("/logout")
+    invalid_passwords = ["12345678", "abcdefgh", "абвгдежз1", "пароль123"]
+    for index, password in enumerate(invalid_passwords):
+        response = client.post(
+            "/register",
+            data={
+                "full_name": f"Тестовый Клиент {index}",
+                "phone": f"+7999000200{index}",
+                "username": f"password-rule-{index}",
+                "password": password,
+                "confirm_password": password,
+            },
+        )
+        assert "латинскую букву".encode() in response.data
+    valid = client.post(
+        "/register",
+        data={
+            "full_name": "Корректный Клиент",
+            "phone": "+79990002099",
+            "username": "password-rule-valid",
+            "password": "Fitness123",
+            "confirm_password": "Fitness123",
+        },
+        follow_redirects=False,
+    )
+    assert valid.status_code == 302
+    assert valid.headers["Location"].endswith("/trainings")
