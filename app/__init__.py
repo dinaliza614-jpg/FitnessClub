@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, jsonify, render_template
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import event
@@ -36,7 +36,7 @@ def create_app(config_object="config.Config"):
     from app.routes import bp
     app.register_blueprint(bp)
 
-    @app.errorhandler(400)
+    @app.get("/healthz")\n    def health_check():\n        return jsonify(status="ok"), 200\n\n    @app.errorhandler(400)
     def bad_request(_error):
         return render_template(
             "error.html",
