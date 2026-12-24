@@ -114,12 +114,13 @@ def export_logs():
     except ValueError:
         flash("Проверьте формат дат фильтра журнала.", "error")
         return redirect(url_for("web.logs"))
-    rows = [[item.id, item.occurred_at.strftime("%d.%m.%Y %H:%M:%S"), item.action,
-             item.entity_type, item.entity_id or "", item.result, item.actor,
-             item.old_values or "", item.new_values or ""] for item in entries]
+    display_rows = [_audit_display(item) for item in entries]
+    rows = [[item.id, row["date"], row["action"], row["entity"], row["entity_id"],
+             row["result"], row["actor"], row["old_details"], row["new_details"]]
+            for item, row in zip(entries, display_rows)]
     response = _csv_response("fitnessclub_action_log.csv",
-        ["ID", "Дата и время (UTC)", "Действие", "Тип объекта", "ID объекта",
-         "Результат", "Пользователь", "Старые значения", "Новые значения"], rows)
+        ["№", "Дата и время", "Действие", "Раздел", "№ объекта",
+         "Результат", "Кто выполнил", "До изменений", "После изменений"], rows)
     _audit("export", "action_log", new_values={"exported_rows": len(entries), "filters": request.args.to_dict()})
     return response
 
@@ -166,13 +167,14 @@ def export_logs_xlsx():
     except ValueError:
         flash("Проверьте формат дат фильтра журнала.", "error")
         return redirect(url_for("web.logs"))
-    rows = [[item.id, item.occurred_at.strftime("%d.%m.%Y %H:%M:%S"), item.action,
-             item.entity_type, item.entity_id or "", item.result, item.actor,
-             item.old_values or "", item.new_values or ""] for item in entries]
+    display_rows = [_audit_display(item) for item in entries]
+    rows = [[item.id, row["date"], row["action"], row["entity"], row["entity_id"],
+             row["result"], row["actor"], row["old_details"], row["new_details"]]
+            for item, row in zip(entries, display_rows)]
     response = xlsx_response(
         "fitnessclub_action_log.xlsx", "Журнал действий",
-        ["ID", "Дата и время (UTC)", "Действие", "Тип объекта", "ID объекта",
-         "Результат", "Пользователь", "Старые значения", "Новые значения"], rows,
+        ["№", "Дата и время", "Действие", "Раздел", "№ объекта",
+         "Результат", "Кто выполнил", "До изменений", "После изменений"], rows,
     )
     _audit("export", "action_log", new_values={"format": "xlsx", "exported_rows": len(entries), "filters": request.args.to_dict()})
     return response
