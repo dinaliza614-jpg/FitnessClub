@@ -90,6 +90,8 @@
 (() => {
   const attachAlertLifecycle = (notice) => {
     if (!(notice instanceof HTMLElement) || notice.dataset.lifecycleAttached) return;
+    // Keep login/registration feedback on screen until navigation or form resubmission.
+    if (notice.closest(".auth-alert-slot")) return;
     notice.dataset.lifecycleAttached = "true";
     notice.addEventListener("animationend", (event) => {
       if (event.animationName === "alert-lifecycle") notice.remove();
