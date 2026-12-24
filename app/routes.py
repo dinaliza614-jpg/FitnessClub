@@ -2,7 +2,7 @@ import csv
 import io
 from datetime import date, time, timedelta
 
-from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for, session
 from flask_login import current_user, login_user, logout_user, login_required
 from werkzeug.security import check_password_hash, generate_password_hash
 from sqlalchemy import or_
@@ -170,8 +170,8 @@ def profile():
             error = "Текущий пароль указан неверно."
         elif Employee.query.filter(Employee.username == username, Employee.id != current_user.id).first():
             error = "Этот логин уже занят."
-        elif new_password and len(new_password) < 8:
-            error = "Новый пароль должен содержать не менее 8 символов."
+        elif new_password and (len(new_password) < 8 or not any(ch.isdigit() for ch in new_password) or not any(ch.isascii() and ch.isalpha() for ch in new_password)):
+            error = "Пароль должен содержать минимум 8 символов, одну цифру и одну латинскую букву."
         elif new_password and new_password != confirm_password:
             error = "Новый пароль и подтверждение не совпадают."
         if not error and client_profile:
@@ -211,12 +211,45 @@ def profile():
             return redirect(url_for("web.profile"))
     return render_template("profile.html", client_profile=client_profile)
 
+
+
+@bp.route("/settings", methods=["GET", "POST"])
+@login_required
+def settings():
+    if request.method == "POST":
+        action = request.form.get("action", "")
+        if action == "creation_lock":
+            session["lock_account_creation"] = request.form.get("lock_account_creation") == "on"
+            flash("Настройка защиты создания учётных записей сохранена.", "success")
+        elif action == "change_password":
+            current_password = request.form.get("current_password", "")
+            new_password = request.form.get("new_password", "")
+            confirm_password = request.form.get("confirm_password", "")
+            if not check_password_hash(current_user.password_hash, current_password):
+                flash("Текущий пароль указан неверно.", "error")
+            elif len(new_password) < 8 or not any(ch.isdigit() for ch in new_password) or not any(ch.isascii() and ch.isalpha() for ch in new_password):
+                flash("Пароль должен содержать минимум 8 символов, одну цифру и одну латинскую букву.", "error")
+            elif new_password != confirm_password:
+                flash("Новый пароль и подтверждение не совпадают.", "error")
+            else:
+                current_user.password_hash = generate_password_hash(new_password)
+                db.session.commit()
+                _audit("password_change", "employee", current_user.id, new_values={"password_changed": True})
+                flash("Пароль успешно изменён.", "success")
+        return redirect(url_for("web.settings"))
+    return render_template("settings.html", lock_account_creation=session.get("lock_account_creation", True))
+
+
 @bp.route("/staff", methods=["GET", "POST"])
 @login_required
 def staff():
     if current_user.role != "main_admin":
         abort(403)
     if request.method == "POST":
+        if session.get("lock_account_creation", True):
+            flash("Создание учётных записей заблокировано в настройках. Сначала разрешите его там.", "error")
+            return redirect(url_for("web.staff"))
+
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
         role = request.form.get("role", "")
@@ -276,6 +309,9 @@ def staff():
 def update_staff_role(employee_id):
     if current_user.role != "main_admin":
         abort(403)
+    if session.get("lock_account_creation", True):
+        flash("Изменение ролей заблокировано в настройках.", "error")
+        return redirect(url_for("web.staff"))
     employee = db.get_or_404(Employee, employee_id)
     role = request.form.get("role", "")
     client_id = request.form.get("client_id", "").strip()
