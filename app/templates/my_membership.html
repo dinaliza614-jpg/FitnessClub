@@ -4,7 +4,7 @@
 {% block breadcrumb %}ЛИЧНЫЙ КАБИНЕТ{% endblock %}
 {% block content %}
 <section class="panel">
-  <div class="panel-head"><div><p class="eyebrow">ВАШИ УСЛОВИЯ ПОСЕЩЕНИЯ</p><h2>Абонементы</h2><p class="muted">Здесь отображаются только абонементы, оформленные на ваш аккаунт.</p></div><a class="button secondary" href="{{ url_for('web.trainings') }}">К расписанию</a></div>
+  <div class="panel-head"><div><p class="eyebrow">ВАШИ УСЛОВИЯ ПОСЕЩЕНИЯ</p><h2>Абонементы</h2><p class="muted">Здесь отображаются только абонементы, оформленные на вашу учётную запись.</p></div><a class="button secondary" href="{{ url_for('web.trainings') }}">К расписанию</a></div>
   {% if link_missing %}
     <div class="empty">Учётная запись не связана с карточкой клиента. Обратитесь к администратору клуба.</div>
   {% elif not subscriptions %}
