@@ -5,7 +5,7 @@ from flask import flash, redirect, render_template, request, url_for
 from app import db
 from app.models import ActionLog
 from app.modules.analytics import build_analytics
-from app.routes import bp, _audit, _csv_response, _audit_display
+from app.routes import bp, _audit, _csv_response, _audit_display, _audit_filter_labels
 from app.modules.xlsx_export import xlsx_response
 
 
@@ -103,8 +103,8 @@ def logs():
         flash("Проверьте формат дат фильтра журнала.", "error")
         return redirect(url_for("web.logs"))
     return render_template("logs.html", entries=[_audit_display(item) for item in entries], filters=request.args,
-        actions=[item[0] for item in db.session.query(ActionLog.action).distinct().order_by(ActionLog.action).all()],
-        entity_types=[item[0] for item in db.session.query(ActionLog.entity_type).distinct().order_by(ActionLog.entity_type).all()])
+        actions=_audit_filter_labels([item[0] for item in db.session.query(ActionLog.action).distinct().order_by(ActionLog.action).all()], "action"),
+        entity_types=_audit_filter_labels([item[0] for item in db.session.query(ActionLog.entity_type).distinct().order_by(ActionLog.entity_type).all()], "entity"))
 
 
 @bp.get("/export/logs.csv")
