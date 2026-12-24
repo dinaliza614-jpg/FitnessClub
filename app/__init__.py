@@ -41,8 +41,12 @@ def create_app(config_object="config.Config"):
         from flask_login import current_user
         from app.models import Notification
         unread = 0
+        recent = []
         if current_user.is_authenticated:
             unread = Notification.query.filter_by(recipient_id=current_user.id, is_read=False).count()
-        return {"unread_notifications": unread}
+            recent = Notification.query.filter_by(recipient_id=current_user.id).order_by(
+                Notification.created_at.desc(), Notification.id.desc()
+            ).limit(5).all()
+        return {"unread_notifications": unread, "recent_notifications": recent}
 
     return app
