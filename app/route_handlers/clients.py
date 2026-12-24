@@ -125,7 +125,7 @@ def export_clients():
     statement, _sort = client_service.client_query(request.args)
     rows = statement.all()
     response = _csv_response(
-        "fitnessclub_clients.csv",
+        "spisok_klientov.csv",
         ["№", "ФИО клиента", "Телефон", "Электронная почта"],
         [[item.id, item.full_name, item.phone, item.email or ""] for item in rows],
     )
@@ -140,7 +140,7 @@ def export_clients_xlsx():
     statement, _sort = client_service.client_query(request.args)
     rows = statement.all()
     response = xlsx_response(
-        "fitnessclub_clients.xlsx", "Клиенты",
+        "spisok_klientov.xlsx", "Клиенты",
         ["№", "ФИО клиента", "Телефон", "Электронная почта"],
         [[item.id, item.full_name, item.phone, item.email or ""] for item in rows],
     )
