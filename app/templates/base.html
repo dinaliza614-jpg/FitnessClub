@@ -58,14 +58,18 @@
 {% endif %}
 <script>
 (() => {
-  document.querySelectorAll(".flash-messages .alert:not(.error), .auth-alert-slot .alert").forEach((notice) => {
+  document.querySelectorAll(".alert").forEach((notice) => {
+    const delay = notice.classList.contains("error") ? 8000
+      : notice.classList.contains("warning") ? 7000
+      : 5500;
     window.setTimeout(() => {
+      if (!notice.isConnected) return;
       notice.classList.add("is-dismissing");
       notice.addEventListener("animationend", (event) => {
         if (event.animationName === "notice-out") notice.remove();
       }, { once: true });
-      window.setTimeout(() => notice.remove(), 1200);
-    }, notice.classList.contains("warning") ? 6500 : 4800);
+      window.setTimeout(() => notice.remove(), 1300);
+    }, delay);
   });
 
   const sidebar = document.querySelector(".sidebar");
