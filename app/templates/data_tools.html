@@ -6,7 +6,7 @@
 {% block content %}
 <section class="panel">
   <div class="panel-head"><div><p class="eyebrow">ИМПОРТ КЛИЕНТОВ</p><h2>Загрузка CSV</h2></div></div>
-  <p class="muted">Для загрузки списка клиентов подготовьте таблицу CSV. В первой строке должны быть три названия столбцов: <code>full_name</code> (ФИО), <code>phone</code> (телефон), <code>email</code> (электронная почта). Эти названия нужно оставить без изменений. Можно загрузить до 500 клиентов, размер файла — до 2 МБ. Перед добавлением система проверит данные.</p>
+  <p class="muted">Подготовьте таблицу и сохраните её в формате CSV (такую таблицу можно сохранить из Excel). В первой строке укажите названия столбцов: <strong>ФИО</strong>, <strong>Телефон</strong>, <strong>Электронная почта</strong>. Можно загрузить до 500 клиентов за один раз. Перед добавлением система проверит данные и покажет ошибки, если они есть.</p>
   <form method="post" enctype="multipart/form-data" class="form-grid">
     <label>CSV-файл<input type="file" name="file" accept=".csv,text/csv" required></label><button>Проверить файл</button>
   </form>
@@ -35,8 +35,8 @@
 <section class="panel">
   <div class="panel-head"><div><p class="eyebrow">ЗАЩИТА ДАННЫХ</p><h2>Резервные копии</h2></div></div>
   <form method="post" action="{{ url_for('web.backup_database') }}"><button>Создать резервную копию</button></form>
-  <div class="table-wrap"><table><thead><tr><th>Файл</th><th>Размер</th><th>Действие</th></tr></thead><tbody>
-  {% for backup in backups %}<tr><td>{{ backup.name }}</td><td>{{ (backup.stat().st_size / 1024)|round(1) }} КБ</td><td><form method="post" action="{{ url_for('web.restore_database') }}" onsubmit="return confirm('Перед восстановлением будет создана копия текущей базы. Продолжить?')"><input type="hidden" name="filename" value="{{ backup.name }}"><button class="small danger">Восстановить</button></form></td></tr>{% else %}<tr><td colspan="3" class="empty">Резервных копий пока нет.</td></tr>{% endfor %}
+  <div class="table-wrap"><table><thead><tr><th>Создана</th><th>Размер</th><th>Действие</th></tr></thead><tbody>
+  {% for backup in backups %}<tr><td>Резервная копия от {{ backup.created_at }}</td><td>{{ backup.size_kb }} КБ</td><td><form method="post" action="{{ url_for('web.restore_database') }}" onsubmit="return confirm('Перед восстановлением будет создана копия текущей базы. Продолжить?')"><input type="hidden" name="filename" value="{{ backup.name }}"><button class="small danger">Восстановить</button></form></td></tr>{% else %}<tr><td colspan="3" class="empty">Резервных копий пока нет.</td></tr>{% endfor %}
   </tbody></table></div>
 </section>
 <script>
