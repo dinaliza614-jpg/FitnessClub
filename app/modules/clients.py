@@ -79,7 +79,7 @@ def create_client(full_name, phone, email=None):
     if Client.query.filter_by(phone=phone).first():
         raise ValueError("Клиент с таким телефоном уже существует.")
     if email and Client.query.filter_by(email=email).first():
-        raise ValueError("Клиент с таким электронной почте уже существует.")
+        raise ValueError("Клиент с таким адресом электронной почты уже существует.")
     client = Client(full_name=full_name, phone=phone, email=email)
     db.session.add(client)
     db.session.commit()
@@ -91,7 +91,7 @@ def update_client(client, full_name, phone, email=None):
     if Client.query.filter(Client.phone == phone, Client.id != client.id).first():
         raise ValueError("Клиент с таким телефоном уже существует.")
     if email and Client.query.filter(Client.email == email, Client.id != client.id).first():
-        raise ValueError("Клиент с таким электронной почте уже существует.")
+        raise ValueError("Клиент с таким адресом электронной почты уже существует.")
     client.full_name = full_name
     client.phone = phone
     client.email = email
