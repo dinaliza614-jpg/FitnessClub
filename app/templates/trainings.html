@@ -19,14 +19,14 @@
 {% endif %}
 {% if current_user.role == 'visitor' %}
   {% if not current_user.client_id %}
-  <div class="alert warning">Ваш аккаунт ещё не связан с карточкой клиента. Обратитесь к администратору клуба, чтобы оформить абонемент и открыть запись.</div>
+  <div class="alert warning">Ваша учётная запись ещё не связана с карточкой клиента. Обратитесь к администратору клуба, чтобы оформить абонемент и открыть запись.</div>
   {% elif not visitor_subscriptions %}
   <div class="alert warning">Чтобы записаться на занятие, нужен действующий абонемент. После оформления он появится в вашем личном кабинете.</div>
   {% else %}
   <div class="alert success">Абонемент активен. Выберите занятие ниже и нажмите «Записаться».</div>
   {% endif %}
 {% elif current_user.role == 'trainer' and not current_user.trainer_id %}
-<div class="alert warning">Ваш аккаунт пока не связан с карточкой тренера. Обратитесь к главному администратору.</div>
+<div class="alert warning">Ваша учётная запись пока не связана с карточкой тренера. Обратитесь к главному администратору.</div>
 {% endif %}
 <section class="panel">
   <div class="panel-head"><div><p class="eyebrow">НАЙДИТЕ ПОДХОДЯЩЕЕ ЗАНЯТИЕ</p><h2>Поиск и фильтрация</h2><p class="muted">Можно одновременно выбрать тренера, период и минимальную вместимость.</p></div><span class="count">Найдено: {{ total_count }}</span></div>
