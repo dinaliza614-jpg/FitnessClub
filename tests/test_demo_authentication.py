@@ -35,9 +35,31 @@ def test_demo_credentials_authenticate_and_roles_reach_expected_pages(client, ap
         )
         assert response.status_code == 302, username
 
-        if role in {"main_admin", "admin"}:
+        assert client.get("/profile").status_code == 200, username
+        assert client.get("/settings").status_code == 200, username
+        assert client.get("/notifications").status_code == 200, username
+
+        if role == "main_admin":
             assert client.get("/").status_code == 200, username
             assert client.get("/clients").status_code == 200, username
+            assert client.get("/staff").status_code == 200, username
+            assert client.get("/logs").status_code == 200, username
+            assert client.get("/data-tools").status_code == 200, username
+        elif role == "admin":
+            assert client.get("/").status_code == 200, username
+            assert client.get("/clients").status_code == 200, username
+            assert client.get("/staff").status_code == 403, username
+            assert client.get("/logs").status_code == 200, username
+            assert client.get("/data-tools").status_code == 200, username
+        elif role == "trainer":
+            assert client.get("/trainings").status_code == 200, username
+            assert client.get("/attendance").status_code == 200, username
+            assert client.get("/clients").status_code == 403, username
+            assert client.get("/staff").status_code == 403, username
         else:
             assert client.get("/trainings").status_code == 200, username
+            assert client.get("/my-bookings").status_code == 200, username
+            assert client.get("/my-membership").status_code == 200, username
+            assert client.get("/attendance").status_code == 403, username
             assert client.get("/clients").status_code == 403, username
+            assert client.get("/staff").status_code == 403, username
