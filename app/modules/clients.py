@@ -5,7 +5,7 @@ from datetime import date, datetime
 from sqlalchemy import or_
 
 from app import db
-from app.models import Booking, Client, ClientArchive, Employee, Subscription, Training
+from app.models import Booking, Client, ClientArchive, Subscription, Training
 
 
 def validate_client_data(full_name, phone, email=None):
