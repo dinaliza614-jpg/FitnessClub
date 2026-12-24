@@ -22,13 +22,24 @@ def preview_clients_csv(raw: bytes):
         raise ValueError("Не удалось прочитать файл. Пересохраните таблицу в формате CSV с кодировкой UTF-8.") from error
     try:
         reader = csv.DictReader(io.StringIO(text))
-        if not reader.fieldnames or not CLIENT_COLUMNS.issubset(set(reader.fieldnames)):
-            raise ValueError("В первой строке файла должны быть названия столбцов: full_name (ФИО), phone (телефон), email (электронная почта). Проверьте, что они написаны латинскими буквами и не изменены.")
+        aliases = {
+            "full_name": {"full_name", "фио", "имя и фамилия"},
+            "phone": {"phone", "телефон"},
+            "email": {"email", "электронная почта"},
+        }
+        source_columns = {}
+        for column in reader.fieldnames or []:
+            normalized = column.strip().casefold()
+            for field, names in aliases.items():
+                if normalized in names:
+                    source_columns[field] = column
+        if set(source_columns) != CLIENT_COLUMNS:
+            raise ValueError("В первой строке таблицы укажите три столбца: «ФИО», «Телефон» и «Электронная почта».")
         rows, seen_phones, seen_emails = [], set(), set()
         for line, item in enumerate(reader, start=2):
             if line > MAX_IMPORT_ROWS + 1:
-                raise ValueError(f"Допускается не более {MAX_IMPORT_ROWS} строк за один импорт.")
-            row = {key: (item.get(key) or "").strip() for key in CLIENT_COLUMNS}
+                raise ValueError(f"Можно загрузить не более {MAX_IMPORT_ROWS} клиентов за один раз.")
+            row = {key: (item.get(source_columns[key]) or "").strip() for key in CLIENT_COLUMNS}
             reason = None
             if not row["full_name"] or len(row["full_name"]) > 150:
                 reason = "Не заполнено ФИО или превышено 150 символов."
@@ -53,7 +64,7 @@ def preview_clients_csv(raw: bytes):
             raise ValueError("В файле нет строк для импорта.")
         return rows
     except csv.Error as error:
-        raise ValueError("Не удалось прочитать CSV: проверьте разделители и кавычки.") from error
+        raise ValueError("Не удалось прочитать таблицу. Проверьте, что значения в ней разделены правильно и все кавычки закрыты.") from error
 
 
 def import_clients(rows, actor="Система"):
@@ -89,7 +100,7 @@ def bulk_update_bookings(booking_ids, operation, actor_id, actor_name="Сист�
     if len(ids) > 200:
         raise ValueError("За одну операцию можно обработать не более 200 записей.")
     if operation not in {"cancel", "present", "absent"}:
-        raise ValueError("Неизвестная массовая операция.")
+        raise ValueError("Не удалось определить выбранное действие. Обновите страницу и попробуйте ещё раз.")
     records = Booking.query.filter(Booking.id.in_(ids)).with_for_update().all()
     found = {record.id for record in records}
     results = []
@@ -133,7 +144,7 @@ def bulk_update_bookings(booking_ids, operation, actor_id, actor_name="Сист�
 def _database_path():
     database = db.engine.url.database
     if not database or database == ":memory:":
-        raise ValueError("Резервное копирование доступно для файловой SQLite-базы.")
+        raise ValueError("Создание резервной копии сейчас доступно только для локальной базы приложения.")
     return Path(database).resolve()
 
 
@@ -149,7 +160,7 @@ def create_backup(backup_dir=None):
         with sqlite3.connect(source) as source_connection, sqlite3.connect(destination) as target_connection:
             source_connection.backup(target_connection)
             if target_connection.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                raise ValueError("Созданная копия не прошла проверку целостности.")
+                raise ValueError("Созданная копия не прошла проверку. Попробуйте создать её ещё раз.")
     except Exception:
         destination.unlink(missing_ok=True)
         raise
@@ -173,7 +184,7 @@ def restore_backup(backup_path):
         tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     required = {"clients", "employees", "trainers", "subscriptions", "trainings", "bookings"}
     if integrity != "ok" or not required.issubset(tables):
-        raise ValueError("Файл не является корректной резервной копией FitnessClub.")
+        raise ValueError("Выбранный файл не похож на резервную копию FitnessClub.")
     create_backup()
     db.session.remove()
     db.engine.dispose()
