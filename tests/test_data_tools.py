@@ -191,7 +191,7 @@ def test_restore_route_writes_audit_record(client, app):
 def test_import_accepts_russian_column_names(app):
     with app.app_context():
         rows = preview_clients_csv(csv_bytes(
-            "ФИО,Телефон,Электронная почта\\nТестовый клиент,79990009998,test-russian@example.test\\n"
+            "ФИО,Телефон,Электронная почта\nТестовый клиент,79990009998,test-russian@example.test\n"
         ))
         assert len(rows) == 1
         assert rows[0]["valid"] is True
