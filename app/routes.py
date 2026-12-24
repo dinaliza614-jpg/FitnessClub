@@ -472,6 +472,8 @@ def _audit_display(item):
     }
 
     def readable_value(key, value):
+        if value is None:
+            return "Не указано"
         if isinstance(value, bool):
             return "Да" if value else "Нет"
         if key == "filename" and str(value).startswith("fitnessclub_"):
@@ -501,8 +503,14 @@ def _audit_display(item):
                 f"{keys.get(k, 'Дополнительные сведения')}: {readable_value(k, v)}"
                 for k, v in value.items()
             )
-        if isinstance(value, str) and value.isidentifier() and value.islower():
-            return "Другое значение"
+        if isinstance(value, str):
+            lowered = value.strip().lower()
+            if lowered in {"none", "null", "undefined", "traceback", "internal server error", "validation error"}:
+                return "Подробности недоступны"
+            if value.isidentifier() and value.islower():
+                return "Другое значение"
+            if any(token in lowered for token in ("traceback", "sqlalchemy", "integrityerror", "operationalerror", "internal server error")):
+                return "Техническая ошибка. Подробности скрыты."
         return str(value)
 
     def details(raw):
@@ -528,9 +536,9 @@ def _audit_display(item):
                     outcome = "Выполнено" if succeeded else "Отклонено"
                     rows.append(f"Запись №{number}: {outcome} — {reason}")
                 else:
-                    rows.append(str(entry))
+                    rows.append(readable_value("details", entry))
             return "; ".join(rows) if rows else "—"
-        return "Подробности недоступны" if isinstance(data, str) and data.isidentifier() else str(data)
+        return readable_value("details", data)
 
     result_labels = {
         "success": "Успешно",
