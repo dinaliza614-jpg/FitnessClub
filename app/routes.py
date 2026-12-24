@@ -509,7 +509,7 @@ def _audit_display(item):
                 return "Подробности недоступны"
             if value.isidentifier() and value.islower():
                 return "Другое значение"
-            if any(token in lowered for token in ("traceback", "sqlalchemy", "integrityerror", "operationalerror", "internal server error")):
+            if any(token in lowered for token in ("traceback", "sqlalchemy", "integrityerror", "operationalerror", "internal server error", "internalservererror", "validationerror", "valueerror", "keyerror", "typeerror", "attributeerror")):
                 return "Техническая ошибка. Подробности скрыты."
         return str(value)
 
