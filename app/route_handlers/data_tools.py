@@ -4,6 +4,7 @@ import io
 import json
 import re
 import uuid
+from datetime import datetime
 from pathlib import Path
 
 from flask import Response, abort, current_app, flash, redirect, render_template, request, session, url_for
@@ -53,7 +54,15 @@ def data_tools():
             except ValueError as error:
                 preview = None
                 flash(str(error), "error")
-    return render_template("data_tools.html", preview=preview, backups=list_backups(),
+    backup_rows = [
+        {
+            "name": path.name,
+            "created_at": datetime.fromtimestamp(path.stat().st_mtime).strftime("%d.%m.%Y %H:%M"),
+            "size_kb": round(path.stat().st_size / 1024, 1),
+        }
+        for path in list_backups()
+    ]
+    return render_template("data_tools.html", preview=preview, backups=backup_rows,
         bookings=Booking.query.order_by(Booking.id.desc()).limit(250).all(),
         bulk_results=session.pop("bulk_results", []),
         has_import_errors=bool(session.get("client_import_errors")))
@@ -108,7 +117,7 @@ def backup_database():
         flash("Резервная копия создана: " + path.name, "success")
     except Exception as error:
         db.session.rollback()
-        flash("Не удалось создать резервную копию: " + str(error), "error")
+        flash("Не удалось создать резервную копию. Проверьте свободное место и попробуйте ещё раз.", "error")
     return redirect(url_for("web.data_tools"))
 
 
@@ -125,7 +134,7 @@ def restore_database():
         flash("База восстановлена из " + filename + ". Перед восстановлением создана копия текущих данных.", "success")
     except Exception as error:
         db.session.rollback()
-        flash("Восстановление не выполнено: " + str(error), "error")
+        flash("Не удалось восстановить данные из выбранной копии. Проверьте файл и попробуйте ещё раз.", "error")
     return redirect(url_for("web.data_tools"))
 
 
