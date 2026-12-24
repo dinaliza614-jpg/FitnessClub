@@ -440,7 +440,7 @@ def _audit_display(item):
         "date_to": "Конец периода",
         "exported_rows": "Количество выгруженных записей",
         "format": "Формат файла",
-        "filename": "Название файла",
+        "filename": "Название файла", "created_at": "Дата создания", "restored": "Восстановление выполнено",
         "status": "Статус",
         "training_id": "Номер тренировки",
         "subscription_id": "Номер абонемента",
@@ -474,6 +474,8 @@ def _audit_display(item):
     def readable_value(key, value):
         if isinstance(value, bool):
             return "Да" if value else "Нет"
+        if key == "filename" and str(value).startswith("fitnessclub_"):
+            return "Резервная копия"
         if key == "role":
             return roles.get(str(value), "Другая роль")
         if key == "format":
