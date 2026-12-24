@@ -45,7 +45,7 @@ def seed_demo_accounts(app):
         db.session.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_employees_client_id ON employees(client_id) WHERE client_id IS NOT NULL"))
         db.session.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_employees_trainer_id ON employees(trainer_id) WHERE trainer_id IS NOT NULL"))
         db.session.commit()
-        print(f"База данных приложения: {DATABASE_FILE.resolve()}", flush=True)
+        print("Подключение к базе данных приложения выполнено.", flush=True)
 
         usernames = [item["username"].strip() for item in DEMO_ACCOUNTS]
         if len(usernames) != len(set(usernames)):
