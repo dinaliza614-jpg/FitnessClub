@@ -11,10 +11,43 @@
     <label>Телефон<input name="phone" type="tel" required minlength="7" maxlength="20" autocomplete="tel" placeholder="+7 900 000-00-00"></label>
     <label>Электронная почта <span class="muted">(необязательно)</span><input name="email" type="email" maxlength="254" autocomplete="email" placeholder="name@example.com"></label>
     <label>Логин<input name="username" autocomplete="username" required minlength="3" maxlength="80" placeholder="Не менее 3 символов"></label>
-    <label>Пароль<div class="password-field"><input type="password" name="password" autocomplete="new-password" required minlength="8" placeholder="Введите пароль" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}"><button class="password-toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+    <label>Пароль<div class="password-field"><input type="password" name="password" autocomplete="new-password" required placeholder="Введите пароль" aria-describedby="password-hint"><button class="password-toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><span class="muted" id="password-hint" aria-live="polite"></span></label>
     <label>Повторите пароль<div class="password-field"><input type="password" name="confirm_password" autocomplete="new-password" required minlength="8" placeholder="Введите пароль ещё раз"><button class="password-toggle" type="button" aria-label="Показать пароль" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
     <button type="submit">Создать аккаунт <span aria-hidden="true">→</span></button>
   </form>
+  <script>
+    (() => {
+      const form = document.querySelector(".auth-form");
+      const password = form?.querySelector('input[name="password"]');
+      const hint = document.getElementById("password-hint");
+      if (!form || !password || !hint) return;
+
+      function validatePassword() {
+        const value = password.value;
+        const hasLatin = /[A-Za-z]/.test(value);
+        const hasDigit = /[0-9]/.test(value);
+        let message = "";
+
+        if (value.length > 0) {
+          if (value.length < 8) {
+            message = "Нужно не менее 8 символов.";
+          } else if (!hasLatin && !hasDigit) {
+            message = "Добавьте хотя бы одну латинскую букву и одну цифру.";
+          } else if (!hasDigit) {
+            message = "Добавьте хотя бы одну цифру.";
+          } else if (!hasLatin) {
+            message = "Добавьте хотя бы одну латинскую букву.";
+          }
+        }
+
+        hint.textContent = message;
+        password.setCustomValidity(message);
+      }
+
+      password.addEventListener("input", validatePassword);
+      form.addEventListener("submit", validatePassword);
+    })();
+  </script>
   <div class="auth-switch">Уже есть аккаунт? <a href="{{ url_for('web.login') }}">Войти</a></div>
   <div class="auth-foot">Учётная запись посетителя создаётся автоматически. Ваши личные данные будут доступны только вам и сотрудникам клуба в рамках их обязанностей.</div>
 </section>
