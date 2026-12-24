@@ -114,7 +114,7 @@ def backup_database():
     _require_manager()
     try:
         path = create_backup()
-        _audit("backup_create", "database", new_values={"filename": path.name})
+        _audit("backup_create", "database", new_values={"created_at": datetime.now().strftime("%d.%m.%Y %H:%M")})
         flash("Резервная копия успешно создана.", "success")
     except Exception as error:
         db.session.rollback()
@@ -131,7 +131,7 @@ def restore_database():
         if filename not in candidates:
             raise ValueError("Резервная копия не найдена.")
         restore_backup(candidates[filename])
-        _audit("backup_restore", "database", new_values={"filename": filename})
+        _audit("backup_restore", "database", new_values={"restored": True})
         flash("Данные восстановлены из резервной копии. Перед этим текущая версия была сохранена отдельно.", "success")
     except Exception as error:
         db.session.rollback()
@@ -148,4 +148,4 @@ def download_import_errors():
     writer.writerow(["Строка", "Причина"])
     writer.writerows([[item.get("line"), item.get("error")] for item in errors])
     return Response("\ufeff" + stream.getvalue(), mimetype="text/csv; charset=utf-8",
-        headers={"Content-Disposition": 'attachment; filename="import_errors.csv"'})
+        headers={"Content-Disposition": 'attachment; filename="otchet_ob_oshibkah.csv"'})
