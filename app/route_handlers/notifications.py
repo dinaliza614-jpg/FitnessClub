@@ -52,7 +52,7 @@ def mark_notifications_read():
 @bp.post("/my-bookings/book")
 def create_my_booking():
     if not current_user.client_id:
-        flash("Профиль клиента не привязан к аккаунту. Обратитесь к администратору клуба.", "error")
+        flash("Профиль клиента не привязан к учётной записи. Обратитесь к администратору клуба.", "error")
         return redirect(url_for("web.trainings"))
     try:
         training_id = int(request.form.get("training_id", ""))
