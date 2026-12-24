@@ -74,7 +74,12 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   keys.forEach((key) => {
-    document.body.setAttribute("data-" + key, read(key));
+    let value = read(key);
+    if (key === "accent" && value === "green") {
+      value = "blue";
+      try { localStorage.setItem("fitnessclub-accent", "blue"); } catch (_) {}
+    }
+    document.body.setAttribute("data-" + key, value);
   });
 
   controls.forEach((button) => {
