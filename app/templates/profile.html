@@ -12,7 +12,7 @@
     {% if client_profile %}
       <label>Имя и фамилия<input name="full_name" value="{{ client_profile.full_name }}" autocomplete="name" required minlength="2" maxlength="150"></label>
       <label>Телефон<input name="phone" type="tel" value="{{ client_profile.phone }}" autocomplete="tel" required minlength="7" maxlength="20"></label>
-      <label>E-mail <span class="muted">(необязательно)</span><input name="email" type="email" value="{{ client_profile.email or '' }}" autocomplete="email" maxlength="254"></label>
+      <label>Электронная почта <span class="muted">(необязательно)</span><input name="email" type="email" value="{{ client_profile.email or '' }}" autocomplete="email" maxlength="254"></label>
     {% endif %}
     <label>Логин<input name="username" value="{{ current_user.username }}" minlength="3" maxlength="80" autocomplete="username" required></label>
     <label>Текущий пароль<input type="password" name="current_password" autocomplete="current-password" required></label>
