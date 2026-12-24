@@ -369,7 +369,77 @@ def staff_activity(employee_id):
         abort(403)
     employee = db.get_or_404(Employee, employee_id)
     entries = ActionLog.query.filter_by(actor=employee.username).order_by(ActionLog.occurred_at.desc()).limit(200).all()
-    return render_template("user_activity.html", employee=employee, entries=entries)
+    return render_template("user_activity.html", employee=employee, entries=[_audit_display(item) for item in entries])
+
+
+def _audit_display(item):
+    """Prepare readable Russian labels and details for the audit log UI."""
+    import json
+
+    actions = {
+        "login": "Вход в систему", "logout": "Выход из системы",
+        "register": "Самостоятельная регистрация", "create": "Создание",
+        "update": "Изменение данных", "delete": "Удаление",
+        "role_change": "Изменение роли", "account_status_change": "Изменение доступа",
+        "profile_update": "Изменение профиля", "password_change": "Смена пароля",
+        "export": "Экспорт данных", "notifications_read_all": "Прочтение уведомлений",
+        "visitor_booking_create": "Самостоятельная запись на тренировку",
+        "backup_create": "Создание резервной копии", "backup_restore": "Восстановление из копии",
+    }
+    entities = {
+        "employee": "Учётная запись", "client": "Клиент", "trainer": "Тренер",
+        "subscription": "Абонемент", "booking": "Запись на тренировку",
+        "training": "Тренировка", "notification": "Уведомление",
+        "database": "База данных", "analytics": "Отчёт", "action_log": "Журнал действий",
+    }
+    keys = {
+        "username": "Логин", "role": "Роль", "client_id": "Номер клиента",
+        "trainer_id": "Номер тренера", "is_active": "Доступ к учётной записи",
+        "password_changed": "Пароль изменён", "full_name": "ФИО",
+        "phone": "Телефон", "email": "Электронная почта",
+        "specialization": "Специализация", "plan_name": "Название абонемента",
+        "start_date": "Дата начала", "end_date": "Дата окончания",
+        "date_from": "Начало периода", "date_to": "Конец периода",
+        "exported_rows": "Количество выгруженных записей", "format": "Формат файла",
+        "filename": "Название файла", "status": "Статус",
+        "training_id": "Номер тренировки", "error": "Причина ошибки",
+        "filters": "Применённые фильтры", "old_values": "Предыдущие данные",
+        "new_values": "Новые данные", "visits_limit": "Лимит посещений",
+    }
+    roles = {"main_admin": "Главный администратор", "admin": "Администратор",
+             "trainer": "Тренер", "visitor": "Посетитель"}
+    def details(raw):
+        if not raw:
+            return "—"
+        try:
+            data = json.loads(raw) if isinstance(raw, str) else raw
+        except (TypeError, ValueError):
+            return str(raw)
+        if not isinstance(data, dict):
+            return str(data)
+        parts = []
+        for key, value in data.items():
+            label = keys.get(key, key.replace("_", " ").capitalize())
+            if key == "role":
+                value = roles.get(str(value), value)
+            elif isinstance(value, bool):
+                value = "Да" if value else "Нет"
+            elif isinstance(value, dict):
+                value = ", ".join(f"{keys.get(k, k.replace('_', ' ').capitalize())}: {('Да' if v is True else 'Нет' if v is False else v)}" for k, v in value.items())
+            parts.append(f"{label}: {value}")
+        return "; ".join(parts) if parts else "—"
+
+    return {
+        "date": item.occurred_at.strftime("%d.%m.%Y %H:%M:%S"),
+        "action": actions.get(item.action, item.action.replace("_", " ").capitalize()),
+        "entity": entities.get(item.entity_type, item.entity_type.replace("_", " ").capitalize()),
+        "entity_id": item.entity_id or "—",
+        "result": "Успешно" if item.result == "success" else "Ошибка",
+        "actor": item.actor,
+        "details": details(item.new_values or item.old_values),
+        "old_details": details(item.old_values),
+        "new_details": details(item.new_values),
+    }
 
 
 def _audit(action, entity_type, entity_id=None, result="success", old_values=None, new_values=None):
