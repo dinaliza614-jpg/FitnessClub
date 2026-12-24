@@ -58,28 +58,23 @@
 {% endif %}
 <script>
 (() => {
-  const scheduleAlertDismissal = (notice) => {
-    if (!(notice instanceof HTMLElement) || notice.dataset.autoDismissScheduled) return;
-    notice.dataset.autoDismissScheduled = "true";
-    const delay = notice.classList.contains("error") ? 8000
-      : notice.classList.contains("warning") ? 7000
-      : 5500;
+  const attachAlertLifecycle = (notice) => {
+    if (!(notice instanceof HTMLElement) || notice.dataset.lifecycleAttached) return;
+    notice.dataset.lifecycleAttached = "true";
+    notice.addEventListener("animationend", (event) => {
+      if (event.animationName === "alert-lifecycle") notice.remove();
+    });
     window.setTimeout(() => {
-      if (!notice.isConnected) return;
-      notice.classList.add("is-dismissing");
-      notice.addEventListener("animationend", (event) => {
-        if (event.animationName === "notice-out") notice.remove();
-      }, { once: true });
-      window.setTimeout(() => notice.remove(), 1300);
-    }, delay);
+      if (notice.isConnected) notice.remove();
+    }, 8500);
   };
 
-  document.querySelectorAll(".alert").forEach(scheduleAlertDismissal);
+  document.querySelectorAll(".alert").forEach(attachAlertLifecycle);
   const alertObserver = new MutationObserver((records) => {
     records.forEach((record) => record.addedNodes.forEach((node) => {
       if (!(node instanceof HTMLElement)) return;
-      if (node.matches(".alert")) scheduleAlertDismissal(node);
-      node.querySelectorAll(".alert").forEach(scheduleAlertDismissal);
+      if (node.matches(".alert")) attachAlertLifecycle(node);
+      node.querySelectorAll(".alert").forEach(attachAlertLifecycle);
     }));
   });
   alertObserver.observe(document.body, { childList: true, subtree: true });
