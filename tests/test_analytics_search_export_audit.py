@@ -76,6 +76,7 @@ def test_analytics_calculates_metrics_from_database(client, app):
 
 
 def test_client_operation_is_written_to_persistent_action_log(client, app):
+    client.post("/settings", data={"action": "creation_lock", "lock_account_creation": ""})
     response = client.post("/clients", data={
         "full_name": "Проверка Журнала", "phone": "+79998887766", "email": "audit@example.test"
     }, follow_redirects=True)
