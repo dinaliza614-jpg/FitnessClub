@@ -11,9 +11,12 @@
   <button type="button" data-accent-choice="blue">Голубой</button>
   <button type="button" data-accent-choice="violet">Фиолетовый</button>
   <button type="button" data-accent-choice="rose">Розовый</button>
-  <button type="button" class="custom-accent-trigger" id="custom-accent-trigger" aria-label="Выбрать собственный цвет" title="Выбрать собственный цвет">+</button>
-  <input type="color" id="custom-accent-input" value="#496db5" aria-label="Палитра собственного цвета">
-  <button type="button" class="custom-accent-save" id="custom-accent-save">Сохранить цвет</button>
+  <button type="button" class="custom-accent-trigger" id="custom-accent-trigger" aria-label="Выбрать собственный цвет" title="Выбрать собственный цвет" aria-expanded="false">+</button>
+  <div class="custom-accent-popover" id="custom-accent-popover" hidden>
+    <label for="custom-accent-input">Выберите свой оттенок</label>
+    <input type="color" id="custom-accent-input" value="#496db5" aria-label="Палитра собственного цвета">
+    <button type="button" class="custom-accent-save" id="custom-accent-save">Сохранить цвет</button>
+  </div>
 </div>
 <p class="settings-description custom-accent-help">Нажмите «+», выберите любой оттенок в палитре и сохраните его. Собственный цвет хранится отдельно в этом браузере.</p>
  
@@ -61,7 +64,10 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       localStorage.setItem(key === "accent" ? accentStorageKey : "fitnessclub-" + key, value);
     } catch (_) {}
-    if (key === "accent" && value === "custom") applyCustomColor(localStorage.getItem(customColorStorageKey) || "#496db5");
+    if (key === "accent") {
+      if (value === "custom") applyCustomColor(localStorage.getItem(customColorStorageKey) || "#496db5");
+      else clearCustomColor();
+    }
     refresh();
   };
 
@@ -111,13 +117,26 @@ document.addEventListener("DOMContentLoaded", () => {
   if (customColorInput && customColorTrigger && customColorSave) {
     const savedCustom = localStorage.getItem(customColorStorageKey);
     if (/^#[0-9a-f]{6}$/i.test(savedCustom)) customColorInput.value = savedCustom;
-    customColorTrigger.addEventListener("click", () => customColorInput.click());
+    const customPopover = document.getElementById("custom-accent-popover");
+    customColorTrigger.addEventListener("click", () => {
+      const isOpening = customPopover.hidden;
+      customPopover.hidden = !isOpening;
+      customColorTrigger.setAttribute("aria-expanded", String(isOpening));
+    });
     customColorSave.addEventListener("click", () => {
       const color = customColorInput.value;
       try { localStorage.setItem(customColorStorageKey, color); } catch (_) {}
       apply("accent", "custom");
+      customPopover.hidden = true;
+      customColorTrigger.setAttribute("aria-expanded", "false");
       customColorSave.textContent = "Сохранено";
       window.setTimeout(() => { customColorSave.textContent = "Сохранить цвет"; }, 1600);
+    });
+  }
+
+  function clearCustomColor() {
+    ["--brand", "--brand-dark", "--brand-soft", "--sidebar", "--sidebar-hover"].forEach((property) => {
+      document.body.style.removeProperty(property);
     });
   }
 
@@ -131,6 +150,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (read("accent") === "custom") applyCustomColor(localStorage.getItem(customColorStorageKey) || "#496db5");
+  else clearCustomColor();
   if (customColorTrigger) {
     const customSelected = document.body.getAttribute("data-accent") === "custom";
     customColorTrigger.classList.toggle("selected", customSelected);
