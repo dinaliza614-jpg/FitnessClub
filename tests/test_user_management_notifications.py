@@ -383,3 +383,84 @@ def test_visitor_profile_rejects_duplicate_contact_details(client, app):
     assert "уже используется другим клиентом".encode("utf-8") in response.data
     with app.app_context():
         assert db.session.get(Client, own_id).phone == "+79990008883"
+
+
+
+def test_main_admin_can_delete_linked_visitor_account_and_preserve_client(client, app):
+    with app.app_context():
+        customer = Client(full_name="Клиент для удаления аккаунта", phone="+79990009111")
+        db.session.add(customer)
+        db.session.flush()
+        target = add_user("visitor-to-delete", client_id=customer.id)
+        target_id, customer_id = target.id, customer.id
+        db.session.add(Notification(
+            recipient_id=target_id, event_type="booking_created",
+            title="Уведомление", message="Тестовое уведомление",
+        ))
+        db.session.commit()
+
+    response = client.post(f"/staff/{target_id}/delete", follow_redirects=True)
+    assert response.status_code == 200
+    assert "Учётная запись «visitor-to-delete» удалена".encode() in response.data
+    with app.app_context():
+        assert db.session.get(Employee, target_id) is None
+        assert db.session.get(Client, customer_id) is not None
+        assert Notification.query.filter_by(recipient_id=target_id).count() == 0
+
+
+def test_main_admin_can_delete_trainer_account_without_deleting_trainer_profile(client, app):
+    with app.app_context():
+        trainer = Trainer(full_name="Тренер для удаления аккаунта")
+        db.session.add(trainer)
+        db.session.flush()
+        target = add_user("trainer-to-delete", role="trainer", trainer_id=trainer.id)
+        target_id, trainer_id = target.id, trainer.id
+
+    response = client.post(f"/staff/{target_id}/delete", follow_redirects=True)
+    assert response.status_code == 200
+    with app.app_context():
+        assert db.session.get(Employee, target_id) is None
+        assert db.session.get(Trainer, trainer_id) is not None
+
+
+def test_main_admin_cannot_delete_own_account(client, app):
+    with app.app_context():
+        admin_id = Employee.query.filter_by(username="fixture-admin").one().id
+    response = client.post(f"/staff/{admin_id}/delete", follow_redirects=True)
+    assert response.status_code == 200
+    assert "Нельзя удалить собственную учётную запись".encode() in response.data
+    with app.app_context():
+        assert db.session.get(Employee, admin_id) is not None
+
+
+def test_deleting_user_preserves_attendance_history(client, app):
+    from app.models import Attendance
+    with app.app_context():
+        customer = Client(full_name="Клиент истории", phone="+79990009112")
+        trainer = Trainer(full_name="Тренер истории")
+        db.session.add_all([customer, trainer])
+        db.session.flush()
+        subscription = Subscription(client_id=customer.id, plan_name="Тестовый",
+            start_date=date.today(), end_date=date.today() + timedelta(days=30),
+            status="active", visit_limit=5, visits_used=0)
+        training = Training(trainer_id=trainer.id, title="Тестовая тренировка",
+            training_date=date.today(), start_time=time(10), duration_minutes=60, capacity=5)
+        db.session.add_all([subscription, training])
+        db.session.flush()
+        booking = Booking(client_id=customer.id, subscription_id=subscription.id, training_id=training.id)
+        db.session.add(booking)
+        db.session.flush()
+        target = add_user("attendance-recorder")
+        attendance = Attendance(booking_id=booking.id, status="present", recorded_by=target.id)
+        db.session.add(attendance)
+        db.session.commit()
+        target_id, attendance_id = target.id, attendance.id
+        acting_admin_id = Employee.query.filter_by(username="fixture-admin").one().id
+
+    response = client.post(f"/staff/{target_id}/delete", follow_redirects=True)
+    assert response.status_code == 200
+    with app.app_context():
+        assert db.session.get(Employee, target_id) is None
+        saved = db.session.get(Attendance, attendance_id)
+        assert saved is not None
+        assert saved.recorded_by == acting_admin_id
