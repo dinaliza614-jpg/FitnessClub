@@ -333,7 +333,7 @@ def update_staff_role(employee_id):
         employee.role = role
         employee.client_id = int(client_id) if role == "visitor" and client_id else None
         employee.trainer_id = int(trainer_id) if role == "trainer" and trainer_id else None
-        notify_user(employee.id, "role_changed", "Изменена роль учётной записи", f"Ваша роль изменена: {ROLE_LABELS.get(old_role, old_role)} → {ROLE_LABELS.get(role, role)}.")
+        notify_user(employee.id, "role_changed", "Изменена роль учётной записи", f"Ваша роль изменена: {ROLE_LABELS.get(old_role, "Другая роль")} → {ROLE_LABELS.get(role, "Другая роль")}.")
         db.session.commit()
         _audit("role_change", "employee", employee.id, old_values={"role": old_role}, new_values={"role": role})
         flash("Роль пользователя обновлена.", "success")
@@ -494,7 +494,7 @@ def _audit_display(item):
                 "cancel": "Отмена записей",
                 "present": "Отметка присутствия",
                 "absent": "Отметка отсутствия",
-            }.get(str(value), value)
+            }.get(str(value), "Другое действие")
         if isinstance(value, dict):
             return ", ".join(
                 f"{keys.get(k, 'Дополнительные сведения')}: {readable_value(k, v)}"
@@ -511,10 +511,10 @@ def _audit_display(item):
             try:
                 data = ast.literal_eval(raw) if isinstance(raw, str) else raw
             except (ValueError, SyntaxError):
-                return str(raw)
+                return "Подробности недоступны"
         if isinstance(data, dict):
             return "; ".join(
-                f"{keys.get(key, key.replace('_', ' ').capitalize())}: {readable_value(key, value)}"
+                f"{keys.get(key, 'Дополнительные сведения')}: {readable_value(key, value)}"
                 for key, value in data.items()
             ) or "—"
         if isinstance(data, (list, tuple)):
@@ -527,7 +527,7 @@ def _audit_display(item):
                 else:
                     rows.append(str(entry))
             return "; ".join(rows) if rows else "—"
-        return str(data)
+        return "Подробности недоступны" if isinstance(data, str) and data.isidentifier() else str(data)
 
     result_labels = {
         "success": "Успешно",
