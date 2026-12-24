@@ -44,7 +44,33 @@
   <div class="sidebar-bottom"><a class="nav-link {% if request.endpoint == 'web.notifications' %}active{% endif %}" href="{{ url_for('web.notifications') }}"><span class="nav-icon bell-nav-icon" aria-hidden="true"><svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span>Уведомления{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</span></a><a class="logout-link" href="{{ url_for('web.logout') }}"><span class="logout-icon" aria-hidden="true">↪</span><span>Выйти</span></a></div>
 </aside>
 <main class="main-area">
-  <header class="topbar"><div><div class="breadcrumb">FITNESSCLUB <span>/</span> {% block breadcrumb %}ПАНЕЛЬ УПРАВЛЕНИЯ{% endblock %}</div><h1>{% block heading %}Обзор{% endblock %}</h1></div><div class="topbar-right"><a class="notification-link" href="{{ url_for('web.notifications') }}" title="Уведомления" aria-label="Уведомления"><svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>{% if unread_notifications %}<span class="notification-count">{{ unread_notifications }}</span>{% endif %}</a><a class="top-profile-link {% if request.endpoint == 'web.profile' %}active{% endif %}" href="{{ url_for('web.profile') }}" title="Мой профиль" aria-label="Мой профиль"><span class="top-profile-avatar" aria-hidden="true">{{ current_user.username[:1]|upper }}</span><span class="top-profile-name">Мой профиль</span></a></div></header>
+  <header class="topbar"><div><div class="breadcrumb">FITNESSCLUB <span>/</span> {% block breadcrumb %}ПАНЕЛЬ УПРАВЛЕНИЯ{% endblock %}</div><h1>{% block heading %}Обзор{% endblock %}</h1></div><div class="topbar-right"><div class="notification-menu">
+  <button class="notification-link notification-trigger" type="button" title="Уведомления" aria-label="Открыть уведомления" aria-expanded="false" aria-controls="notification-popover">
+    <svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+    {% if unread_notifications %}<span class="notification-count">{{ unread_notifications }}</span>{% endif %}
+  </button>
+  <section class="notification-popover" id="notification-popover" aria-label="Последние уведомления" hidden>
+    <div class="notification-popover-head">
+      <div><strong>Уведомления</strong><span>Непрочитанных: {{ unread_notifications }}</span></div>
+      <a href="{{ url_for('web.notifications') }}">Все</a>
+    </div>
+    <div class="notification-popover-list">
+      {% for item in recent_notifications %}
+      <article class="notification-popover-item {{ 'unread' if not item.is_read else '' }}">
+        <span class="notification-popover-dot" aria-hidden="true"></span>
+        <div><strong>{{ item.title }}</strong><p>{{ item.message }}</p><time>{{ item.created_at.strftime('%d.%m.%Y · %H:%M') }}</time></div>
+      </article>
+      {% else %}
+      <div class="notification-popover-empty">Уведомлений пока нет.</div>
+      {% endfor %}
+    </div>
+    {% if unread_notifications %}
+    <form class="notification-popover-footer" method="post" action="{{ url_for('web.mark_notifications_read') }}">
+      <button type="submit">Отметить все прочитанными</button>
+    </form>
+    {% endif %}
+  </section>
+</div><a class="top-profile-link {% if request.endpoint == 'web.profile' %}active{% endif %}" href="{{ url_for('web.profile') }}" title="Мой профиль" aria-label="Мой профиль"><span class="top-profile-avatar" aria-hidden="true">{{ current_user.username[:1]|upper }}</span><span class="top-profile-name">Мой профиль</span></a></div></header>
   <div class="flash-messages" aria-live="polite" aria-atomic="false">{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>{% endfor %}{% endwith %}</div>
   {% block content %}{% endblock %}
 </main>
@@ -78,6 +104,30 @@
     }));
   });
   alertObserver.observe(document.body, { childList: true, subtree: true });
+
+  const notificationMenu = document.querySelector(".notification-menu");
+  if (notificationMenu) {
+    const trigger = notificationMenu.querySelector(".notification-trigger");
+    const popover = notificationMenu.querySelector(".notification-popover");
+    const closeNotifications = () => {
+      popover.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+    };
+    trigger.addEventListener("click", () => {
+      const isOpening = popover.hidden;
+      popover.hidden = !isOpening;
+      trigger.setAttribute("aria-expanded", String(isOpening));
+    });
+    document.addEventListener("click", (event) => {
+      if (!notificationMenu.contains(event.target)) closeNotifications();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeNotifications();
+        trigger.focus();
+      }
+    });
+  }
 
   const sidebar = document.querySelector(".sidebar");
   const sidebarToggle = document.querySelector(".sidebar-toggle");
