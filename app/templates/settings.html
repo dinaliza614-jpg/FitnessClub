@@ -11,7 +11,7 @@
  <label style="display:block;margin-top:16px">Размер текста</label><div class="settings-choice-row"><button type="button" data-font-choice="small">Маленький</button><button type="button" data-font-choice="normal">Обычный</button><button type="button" data-font-choice="large">Крупный</button></div>
 </section>
 <section class="panel">
- <div class="panel-head"><div><p class="eyebrow">ЗАЩИТА ОТ СЛУЧАЙНЫХ ДЕЙСТВИЙ</p><h2>Создание пользователей</h2><p class="settings-description">По умолчанию создание учётных записей и изменение ролей заблокировано. Разрешайте их только на время, когда действительно добавляете сотрудника или клиента.</p></div></div>
+ <div class="panel-head"><div><p class="eyebrow">ЗАЩИТА ОТ СЛУЧАЙНЫХ ДЕЙСТВИЙ</p><h2>Создание пользователей</h2><p class="settings-description">По умолчанию добавление учётных записей, клиентских карточек и изменение ролей заблокировано. Разрешайте их только на время, когда действительно добавляете сотрудника или клиента.</p></div></div>
  {% if current_user.role == 'main_admin' %}
  <form method="post" class="settings-security-form"><input type="hidden" name="action" value="creation_lock"><label class="settings-toggle"><input type="checkbox" name="lock_account_creation" {% if lock_account_creation %}checked{% endif %}> Блокировать создание пользователей и изменение ролей</label><button class="settings-action" type="submit">Сохранить защиту</button></form>
  {% else %}<p class="settings-description">Управлять этим ограничением может только главный администратор.</p>{% endif %}
