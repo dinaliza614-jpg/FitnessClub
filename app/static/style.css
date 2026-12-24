@@ -893,18 +893,6 @@ body[data-theme="light"][data-accent="blue"] {
   --brand-dark:#355795;
   --brand-soft:#e8efff;
 }
-body[data-theme="light"][data-accent="green"] {
-  --canvas:#f0f7f3;
-  --surface:#fbfffc;
-  --surface-soft:#f1f8f3;
-  --line:#dcebe1;
-  --line-strong:#c8dfd0;
-  --sidebar:#17372d;
-  --sidebar-hover:#24513f;
-  --brand:#25845b;
-  --brand-dark:#176b47;
-  --brand-soft:#e1f2e7;
-}
 body[data-theme="light"][data-accent="violet"] {
   --canvas:#f5f2fa;
   --surface:#fdfbff;
@@ -1207,3 +1195,37 @@ body[data-theme="light"] :is(.auth-page .auth-alert-slot .alert.warning,.main-ar
   0%,62.5%{opacity:1}
   100%{opacity:0}
 }
+
+/* Пользовательский акцентный цвет, выбранный через системную палитру браузера. */
+body[data-accent="custom"] {
+  --brand:#496db5;
+  --brand-dark:#355795;
+  --brand-soft:#edf2ff;
+}
+body[data-theme="light"][data-accent="custom"] {
+  --canvas:#f4f6fb;
+  --surface:#ffffff;
+  --surface-soft:#f7f9fd;
+  --line:#e2e7f0;
+  --line-strong:#d3dbe8;
+}
+body[data-theme="dark"][data-accent="custom"] {
+  --brand-soft:color-mix(in srgb, var(--brand) 22%, #1b2638);
+}
+.custom-accent-picker-placeholder { display:none; }
+.accent-picker-row { align-items:center; }
+.custom-accent-trigger {
+  width:40px; min-width:40px; min-height:40px; padding:0;
+  border:1px dashed var(--brand); border-radius:10px;
+  background:var(--brand-soft); color:var(--brand);
+  font-size:25px; font-weight:500; line-height:1;
+}
+.custom-accent-trigger:hover { background:var(--brand); color:#fff; }
+#custom-accent-input {
+  position:absolute; width:1px; height:1px; padding:0;
+  opacity:0; pointer-events:none;
+}
+.custom-accent-save { min-height:36px; padding:0 12px; font-size:11px; }
+.custom-accent-help { margin-top:9px; }
+body[data-accent="custom"] .sidebar { background:var(--sidebar); }
+body[data-accent="custom"] .sidebar .nav-link.active { background:color-mix(in srgb, var(--brand) 36%, #172844); }
