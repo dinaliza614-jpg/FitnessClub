@@ -23,7 +23,7 @@ def preview_clients_csv(raw: bytes):
     try:
         reader = csv.DictReader(io.StringIO(text))
         if not reader.fieldnames or not CLIENT_COLUMNS.issubset(set(reader.fieldnames)):
-            raise ValueError("В CSV обязательны столбцы full_name, phone, email.")
+            raise ValueError("В первой строке файла должны быть названия столбцов: full_name (ФИО), phone (телефон), email (электронная почта). Проверьте, что они написаны латинскими буквами и не изменены.")
         rows, seen_phones, seen_emails = [], set(), set()
         for line, item in enumerate(reader, start=2):
             if line > MAX_IMPORT_ROWS + 1:
@@ -35,11 +35,11 @@ def preview_clients_csv(raw: bytes):
             elif not row["phone"] or len(row["phone"]) > 20:
                 reason = "Не заполнен телефон или превышено 20 символов."
             elif row["email"] and ("@" not in row["email"] or len(row["email"]) > 254):
-                reason = "Некорректный e-mail."
+                reason = "Неверно указана электронная почта."
             elif row["phone"] in seen_phones:
                 reason = "Дубликат телефона внутри файла."
             elif row["email"] and row["email"] in seen_emails:
-                reason = "Дубликат e-mail внутри файла."
+                reason = "Эта электронная почта повторяется в файле."
             else:
                 seen_phones.add(row["phone"])
                 if row["email"]:
@@ -47,7 +47,7 @@ def preview_clients_csv(raw: bytes):
                 if Client.query.filter_by(phone=row["phone"]).first():
                     reason = "Клиент с таким телефоном уже существует."
                 elif row["email"] and Client.query.filter_by(email=row["email"]).first():
-                    reason = "Клиент с таким e-mail уже существует."
+                    reason = "Клиент с такой электронной почтой уже есть в клубе."
             rows.append({"line": line, **row, "valid": reason is None, "error": reason})
         if not rows:
             raise ValueError("В файле нет строк для импорта.")
@@ -64,10 +64,10 @@ def import_clients(rows, actor="Система"):
                 rejected.append({"line": row.get("line"), "error": row.get("error") or "Строка не прошла проверку."})
                 continue
             if Client.query.filter_by(phone=row["phone"]).first():
-                rejected.append({"line": row.get("line"), "error": "Телефон уже существует."})
+                rejected.append({"line": row.get("line"), "error": "Телефон уже используется."})
                 continue
             if row.get("email") and Client.query.filter_by(email=row["email"]).first():
-                rejected.append({"line": row.get("line"), "error": "E-mail уже существует."})
+                rejected.append({"line": row.get("line"), "error": "Электронная почта уже используется."})
                 continue
             db.session.add(Client(full_name=row["full_name"], phone=row["phone"], email=row.get("email") or None))
             db.session.flush()
