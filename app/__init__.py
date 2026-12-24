@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, render_template
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import event
@@ -35,6 +35,39 @@ def create_app(config_object="config.Config"):
 
     from app.routes import bp
     app.register_blueprint(bp)
+
+    @app.errorhandler(403)
+    def forbidden(_error):
+        return render_template(
+            "error.html",
+            title="Доступ запрещён",
+            message="У вас нет прав для просмотра этого раздела.",
+        ), 403
+
+    @app.errorhandler(404)
+    def not_found(_error):
+        return render_template(
+            "error.html",
+            title="Страница не найдена",
+            message="Такой страницы нет. Проверьте адрес или вернитесь в приложение.",
+        ), 404
+
+    @app.errorhandler(405)
+    def method_not_allowed(_error):
+        return render_template(
+            "error.html",
+            title="Действие недоступно",
+            message="Эту операцию нельзя выполнить на выбранной странице.",
+        ), 405
+
+    @app.errorhandler(500)
+    def internal_error(_error):
+        db.session.rollback()
+        return render_template(
+            "error.html",
+            title="Не удалось открыть страницу",
+            message="Произошла непредвиденная ошибка. Обновите страницу или попробуйте позже.",
+        ), 500
 
     @app.context_processor
     def inject_user_notifications():
