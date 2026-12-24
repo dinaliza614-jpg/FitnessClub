@@ -12,15 +12,15 @@
     {% if archived %}<a class="table-link" href="{{ url_for('web.clients') }}">К действующим клиентам</a>{% else %}<a class="table-link" href="{{ url_for('web.client_archive') }}">Открыть архив клиентов</a>{% endif %}
   </div>
   <form method="get" class="filter-grid">
-    <label>Поиск по ФИО, телефону или e-mail<input name="q" value="{{ filters.get('q','') }}" placeholder="Введите часть данных"></label>
-    <label>Наличие e-mail<select name="email"><option value="">Любое</option><option value="with" {% if filters.get('email') == 'with' %}selected{% endif %}>Указан</option><option value="without" {% if filters.get('email') == 'without' %}selected{% endif %}>Не указан</option></select></label>
+    <label>Поиск по ФИО, телефону или электронной почте<input name="q" value="{{ filters.get('q','') }}" placeholder="Введите часть данных"></label>
+    <label>Наличие электронной почте<select name="email"><option value="">Любое</option><option value="with" {% if filters.get('email') == 'with' %}selected{% endif %}>Указан</option><option value="without" {% if filters.get('email') == 'without' %}selected{% endif %}>Не указан</option></select></label>
     <label>Статус абонемента<select name="subscription_status"><option value="">Любой</option>{% for value,label in [('active','Активный'),('frozen','Заморожен'),('expired','Истёк'),('cancelled','Отменён')] %}<option value="{{ value }}" {% if filters.get('subscription_status') == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
     <label>Записи на тренировки<select name="has_bookings"><option value="">Все клиенты</option><option value="yes" {% if filters.get('has_bookings') == 'yes' %}selected{% endif %}>Есть записи</option><option value="no" {% if filters.get('has_bookings') == 'no' %}selected{% endif %}>Нет записей</option></select></label>
     <label>Сортировка<select name="sort"><option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>ФИО: А—Я</option><option value="name_desc" {% if sort == 'name_desc' %}selected{% endif %}>ФИО: Я—А</option><option value="phone_asc" {% if sort == 'phone_asc' %}selected{% endif %}>Телефон: по возрастанию</option><option value="phone_desc" {% if sort == 'phone_desc' %}selected{% endif %}>Телефон: по убыванию</option></select></label>
     <div class="filter-actions"><button>Применить</button><a class="reset-icon" href="{{ url_for('web.client_archive' if archived else 'web.clients') }}" title="Сбросить фильтры" aria-label="Сбросить фильтры">↺</a></div>
   </form>
   <div class="panel-head"><h2>Результаты</h2>{% if not archived %}<a class="table-link" href="{{ url_for('web.export_clients', **filters) }}">Экспорт CSV ↓</a> <a class="table-link" href="{{ url_for('web.export_clients_xlsx', **filters) }}">Excel ↓</a>{% endif %}</div>
-  <div class="table-wrap"><table><thead><tr><th>ФИО</th><th>Телефон</th><th>E-mail</th>{% if archived %}<th>Дата архивации</th>{% endif %}<th>Действия</th></tr></thead><tbody>
+  <div class="table-wrap"><table><thead><tr><th>ФИО</th><th>Телефон</th><th>Электронная почта</th>{% if archived %}<th>Дата архивации</th>{% endif %}<th>Действия</th></tr></thead><tbody>
   {% for c in clients %}<tr><td>{{ c.full_name }}</td><td>{{ c.phone }}</td><td>{{ c.email or '—' }}</td>{% if archived %}<td>{{ c.archive_record.archived_at.strftime('%d.%m.%Y %H:%M') }}</td>{% endif %}<td class="actions">
     {% if archived %}
     <form method="post" action="{{ url_for('web.restore_client', client_id=c.id) }}" onsubmit="return confirm('Восстановить клиента из архива? Карточка снова станет доступна для операций.')"><button class="small">Восстановить</button></form>
