@@ -1173,3 +1173,37 @@ body[data-theme="light"] .main-area .flash-messages .alert.warning {
   .auth-card{width:100%;padding:30px 24px}
   .auth-alert-slot{width:100%}
 }
+
+
+/* Final light-theme alert override: strong contrast + uninterrupted 5s/3s fade. */
+body[data-theme="light"] :is(.auth-page .auth-alert-slot .alert,.main-area .flash-messages .alert){
+  display:block!important;
+  visibility:visible!important;
+  opacity:1;
+  border:2px solid #c62838!important;
+  background:#fff0f1!important;
+  color:#741522!important;
+  box-shadow:0 7px 24px rgba(145,24,39,.20)!important;
+  text-shadow:none!important;
+  animation:fitnessclub-alert-fade 8s linear 0s 1 both!important;
+  will-change:opacity;
+}
+body[data-theme="light"] :is(.auth-page .auth-alert-slot .alert.error,.main-area .flash-messages .alert.error){
+  border-color:#c62838!important;
+  background:#ffe3e5!important;
+  color:#741522!important;
+}
+body[data-theme="light"] :is(.auth-page .auth-alert-slot .alert.success,.main-area .flash-messages .alert.success){
+  border-color:#278451!important;
+  background:#e4f7eb!important;
+  color:#145b36!important;
+}
+body[data-theme="light"] :is(.auth-page .auth-alert-slot .alert.warning,.main-area .flash-messages .alert.warning){
+  border-color:#b77912!important;
+  background:#fff3d8!important;
+  color:#694300!important;
+}
+@keyframes fitnessclub-alert-fade{
+  0%,62.5%{opacity:1}
+  100%{opacity:0}
+}
