@@ -114,7 +114,7 @@ def backup_database():
     _require_manager()
     try:
         path = create_backup()
-        _audit("backup_create", "database", new_values={"created_at": datetime.now().strftime("%d.%m.%Y %H:%M")})
+        _audit("backup_create", "database", new_values={"filename": path.name})
         flash("Резервная копия успешно создана.", "success")
     except Exception as error:
         db.session.rollback()
@@ -131,7 +131,7 @@ def restore_database():
         if filename not in candidates:
             raise ValueError("Резервная копия не найдена.")
         restore_backup(candidates[filename])
-        _audit("backup_restore", "database", new_values={"restored": True})
+        _audit("backup_restore", "database", new_values={"filename": filename})
         flash("Данные восстановлены из резервной копии. Перед этим текущая версия была сохранена отдельно.", "success")
     except Exception as error:
         db.session.rollback()
