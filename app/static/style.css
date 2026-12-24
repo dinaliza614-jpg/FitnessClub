@@ -794,3 +794,35 @@ body:not([data-theme="dark"]) .public-cta p{color:#536176}
 body:not([data-theme="dark"]) .public-footer{color:#596579}
 body:not([data-theme="dark"]) .public-kicker--muted{color:#526b9e}
 body:not([data-theme="dark"]) .password-field .password-toggle{color:#596579}
+
+
+/* Общий переключатель темы доступен до входа и на всех публичных страницах. */
+.floating-theme-toggle{position:fixed;top:18px;right:20px;z-index:1500;width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink-soft);box-shadow:0 6px 22px rgba(24,42,72,.12);cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+.floating-theme-toggle:hover{transform:translateY(-1px);background:var(--brand-soft);color:var(--brand);border-color:var(--brand)}
+.theme-icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme-icon-sun{display:none}
+body[data-theme="dark"] .theme-icon-moon{display:none}
+body[data-theme="dark"] .theme-icon-sun{display:block}
+.app-shell .floating-theme-toggle{display:none}
+
+/* Экран входа и регистрации: спокойный фон без светлого круглого пятна. */
+.auth-page{background:linear-gradient(145deg,#f3f6fc 0%,var(--canvas) 54%,#edf2fa 100%)}
+body[data-theme="dark"] .auth-page{background:radial-gradient(ellipse at 50% 0%,rgba(62,91,143,.18),transparent 52%),#111827}
+body[data-theme="dark"] .auth-card{background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.32)}
+body[data-theme="dark"] .auth-card h1{color:var(--ink)}
+body[data-theme="dark"] .auth-card>p:not(.eyebrow){color:var(--muted)}
+body[data-theme="dark"] .auth-form label{color:var(--ink-soft)}
+body[data-theme="dark"] .auth-form input{background:#121c2c;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .auth-form input::placeholder{color:#8291a8}
+body[data-theme="dark"] .auth-switch,body[data-theme="dark"] .auth-foot{color:var(--muted)}
+body[data-theme="dark"] .auth-switch a{color:#9bb8f3}
+body[data-theme="dark"] .auth-brand{color:var(--ink)}
+body[data-theme="dark"] .auth-brand .brand-light{color:#9bb8f3}
+body[data-theme="dark"] .auth-page .alert{color:var(--ink)}
+body[data-theme="dark"] .auth-page .alert.error{background:#482a32;border-color:#78414b}
+body[data-theme="dark"] .auth-page .alert.success{background:#1d4035;border-color:#326b56}
+
+/* При показе пароля перечёркиваем глаз, чтобы состояние было понятно без подсказки. */
+.password-field .password-toggle{position:absolute}
+.password-field .password-toggle.is-visible::after{content:"";position:absolute;left:7px;top:16px;width:23px;height:2px;border-radius:2px;background:currentColor;transform:rotate(45deg);box-shadow:0 0 0 1px var(--surface)}
+@media(max-width:520px){.floating-theme-toggle{top:12px;right:12px;width:40px;height:40px}.auth-page{padding-top:62px}}
