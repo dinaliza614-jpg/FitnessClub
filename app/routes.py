@@ -401,6 +401,8 @@ def _audit_display(item):
     keys = {
         "username": "Логин", "role": "Роль", "client_id": "Номер клиента",
         "trainer_id": "Номер тренера", "is_active": "Доступ к учётной записи",
+        "visit_limit": "Лимит посещений", "visits_used": "Использовано посещений",
+        "capacity": "Количество мест", "duration_minutes": "Длительность, минут",
         "password_changed": "Пароль изменён", "full_name": "ФИО",
         "phone": "Телефон", "email": "Электронная почта",
         "specialization": "Специализация", "plan_name": "Название абонемента",
