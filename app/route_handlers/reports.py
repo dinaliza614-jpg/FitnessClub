@@ -120,7 +120,7 @@ def export_logs():
             for item, row in zip(entries, display_rows)]
     response = _csv_response("fitnessclub_action_log.csv",
         ["№", "Дата и время", "Действие", "Раздел", "№ объекта",
-         "Результат", "Кто выполнил", "До изменений", "После изменений"], rows)
+         "Результат", "Пользователь", "До изменений", "После изменений"], rows)
     _audit("export", "action_log", new_values={"exported_rows": len(entries), "filters": request.args.to_dict()})
     return response
 
@@ -174,7 +174,7 @@ def export_logs_xlsx():
     response = xlsx_response(
         "fitnessclub_action_log.xlsx", "Журнал действий",
         ["№", "Дата и время", "Действие", "Раздел", "№ объекта",
-         "Результат", "Кто выполнил", "До изменений", "После изменений"], rows,
+         "Результат", "Пользователь", "До изменений", "После изменений"], rows,
     )
     _audit("export", "action_log", new_values={"format": "xlsx", "exported_rows": len(entries), "filters": request.args.to_dict()})
     return response
