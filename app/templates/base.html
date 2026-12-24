@@ -70,14 +70,7 @@
     </form>
     {% endif %}
   </section>
-</div><div class="settings-menu">
-  <button class="settings-trigger" type="button" aria-expanded="false" aria-controls="settings-popover" title="Настройки" aria-label="Настройки">⚙</button>
-  <section class="settings-popover" id="settings-popover" hidden aria-label="Настройки оформления">
-    <strong>Настройки оформления</strong>
-    <div class="settings-group"><span>Тема</span><div class="settings-options" role="group" aria-label="Тема"><button type="button" data-theme-choice="light">Светлая</button><button type="button" data-theme-choice="dark">Тёмная</button></div></div>
-    <div class="settings-group"><span>Цвет оформления</span><div class="settings-options settings-colors" role="group" aria-label="Цвет оформления"><button type="button" data-accent-choice="blue"><i class="accent-swatch blue"></i>Синий</button><button type="button" data-accent-choice="green"><i class="accent-swatch green"></i>Зелёный</button><button type="button" data-accent-choice="violet"><i class="accent-swatch violet"></i>Фиолетовый</button><button type="button" data-accent-choice="rose"><i class="accent-swatch rose"></i>Розовый</button></div></div>
-  </section>
-</div><a class="top-profile-link {% if request.endpoint == 'web.profile' %}active{% endif %}" href="{{ url_for('web.profile') }}" title="Мой профиль" aria-label="Мой профиль"><span class="top-profile-avatar" aria-hidden="true">{{ current_user.username[:1]|upper }}</span><span class="top-profile-name">Мой профиль</span></a></div></header>
+</div><a class="settings-trigger" href="{{ url_for('web.settings') }}" title="Настройки" aria-label="Настройки" {% if request.endpoint == "web.settings" %}aria-current="page"{% endif %}>⚙</a><a class="top-profile-link {% if request.endpoint == 'web.profile' %}active{% endif %}" href="{{ url_for('web.profile') }}" title="Мой профиль" aria-label="Мой профиль"><span class="top-profile-avatar" aria-hidden="true">{{ current_user.username[:1]|upper }}</span><span class="top-profile-name">Мой профиль</span></a></div></header>
   <div class="flash-messages" aria-live="polite" aria-atomic="false">{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>{% endfor %}{% endwith %}</div>
   {% block content %}{% endblock %}
 </main>
