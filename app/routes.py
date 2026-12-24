@@ -33,7 +33,7 @@ ROLE_ENDPOINTS = {
         "web.trainers", "web.edit_trainer", "web.delete_trainer",
         "web.subscriptions", "web.freeze_subscription", "web.trainings", "web.export_trainings",
         "web.bookings", "web.cancel_booking", "web.attendance", "web.export_trainings_xlsx",
-        "web.analytics", "web.export_analytics", "web.export_analytics_xlsx", "web.logs", "web.export_logs", "web.export_logs_xlsx", "web.data_tools", "web.confirm_client_import", "web.bulk_bookings", "web.backup_database", "web.restore_database", "web.download_import_errors", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read",
+        "web.analytics", "web.export_analytics", "web.export_analytics_xlsx", "web.logs", "web.export_logs", "web.export_logs_xlsx", "web.data_tools", "web.confirm_client_import", "web.bulk_bookings", "web.backup_database", "web.restore_database", "web.download_import_errors", "web.logout", "web.profile", "web.settings", "web.notifications", "web.mark_notifications_read",
     },
     "trainer": {
         "web.trainings", "web.attendance", "web.logout", "web.profile", "web.notifications", "web.mark_notifications_read",
