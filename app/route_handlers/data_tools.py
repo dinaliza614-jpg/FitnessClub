@@ -104,7 +104,8 @@ def bulk_bookings():
         session["bulk_results"] = results
     except (ValueError, TypeError) as error:
         db.session.rollback()
-        flash(str(error), "error")
+        message = str(error) if isinstance(error, ValueError) else "Не удалось выполнить операцию. Обновите страницу и попробуйте ещё раз."
+        flash(message, "error")
     return redirect(url_for("web.data_tools"))
 
 
