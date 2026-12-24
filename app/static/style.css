@@ -1140,3 +1140,36 @@ body[data-theme="light"] .main-area .flash-messages .alert.warning {
   border-color:#d2a34a !important;
   color:#704b0b !important;
 }
+
+
+/* Unified notification lifecycle: 5 seconds fully visible, then a gentle 3-second fade. */
+.alert,
+.auth-alert-slot .alert,
+.flash-messages .alert{
+  animation:fitnessclub-alert-fade 8s cubic-bezier(.4,0,.2,1) 0s 1 both!important;
+  opacity:1;
+  will-change:opacity;
+}
+@keyframes fitnessclub-alert-fade{
+  0%,62.5%{opacity:1}
+  100%{opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .alert,.auth-alert-slot .alert,.flash-messages .alert{
+    animation:fitnessclub-alert-fade 8s linear 0s 1 both!important;
+  }
+}
+
+/* Slightly larger and more comfortable login and registration cards. */
+.auth-card{
+  width:min(560px,100%);
+  padding:44px 48px;
+}
+.auth-alert-slot{width:min(560px,100%)}
+.auth-brand{margin-bottom:34px}
+.auth-form{gap:17px}
+.auth-card>p:not(.eyebrow){margin-bottom:26px}
+@media(max-width:520px){
+  .auth-card{width:100%;padding:30px 24px}
+  .auth-alert-slot{width:100%}
+}
