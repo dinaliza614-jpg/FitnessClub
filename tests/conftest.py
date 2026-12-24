@@ -10,6 +10,7 @@ from app.models import Employee
 def app(tmp_path):
     class TestConfig:
         TESTING = True
+        WTF_CSRF_ENABLED = False
         SECRET_KEY = "test-key"
         SQLALCHEMY_DATABASE_URI = f"sqlite:///{tmp_path / 'test.db'}"
         SQLALCHEMY_TRACK_MODIFICATIONS = False
