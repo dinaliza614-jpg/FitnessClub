@@ -120,7 +120,7 @@ def register():
                 if Client.query.filter_by(phone=phone).first():
                     raise ValueError("Клиент с таким телефоном уже зарегистрирован.")
                 if email and Client.query.filter_by(email=email).first():
-                    raise ValueError("Клиент с таким электронной почте уже зарегистрирован.")
+                    raise ValueError("Клиент с таким адресом электронной почты уже зарегистрирован.")
                 client = Client(full_name=full_name, phone=phone, email=email)
                 db.session.add(client)
                 db.session.flush()
@@ -171,7 +171,7 @@ def profile():
         elif Employee.query.filter(Employee.username == username, Employee.id != current_user.id).first():
             error = "Этот логин уже занят."
         elif new_password and (len(new_password) < 8 or not any(ch.isdigit() for ch in new_password) or not any(ch.isascii() and ch.isalpha() for ch in new_password)):
-            error = "Пароль должен содержать минимум 8 символов, одну цифру и одну латинскую букву."
+            error = "Пароль должен содержать минимум 8 символов, одну цифру и одну букву английского алфавита."
         elif new_password and new_password != confirm_password:
             error = "Новый пароль и подтверждение не совпадают."
         if not error and client_profile:
@@ -182,7 +182,7 @@ def profile():
                 if Client.query.filter(Client.phone == phone, Client.id != client_profile.id).first():
                     raise ValueError("Этот номер телефона уже используется другим клиентом.")
                 if email and Client.query.filter(Client.email == email, Client.id != client_profile.id).first():
-                    raise ValueError("Этот электронной почте уже используется другим клиентом.")
+                    raise ValueError("Этот адрес электронной почты уже используется другим клиентом.")
                 contact_values = {"full_name": full_name, "phone": phone, "email": email}
             except ValueError as validation_error:
                 error = str(validation_error)
@@ -228,7 +228,7 @@ def settings():
             if not check_password_hash(current_user.password_hash, current_password):
                 flash("Текущий пароль указан неверно.", "error")
             elif len(new_password) < 8 or not any(ch.isdigit() for ch in new_password) or not any(ch.isascii() and ch.isalpha() for ch in new_password):
-                flash("Пароль должен содержать минимум 8 символов, одну цифру и одну латинскую букву.", "error")
+                flash("Пароль должен содержать минимум 8 символов, одну цифру и одну букву английского алфавита.", "error")
             elif new_password != confirm_password:
                 flash("Новый пароль и подтверждение не совпадают.", "error")
             else:
