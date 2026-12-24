@@ -4,16 +4,16 @@
 <label>Поиск по тексту<input name="q" value="{{ filters.get('q', '') }}" placeholder="Пользователь, действие, объект..."></label>
 <label>Что произошло<select name="action"><option value="">Все действия</option>{% for value, label in actions %}<option value="{{ value }}" {% if filters.get('action') == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
 <label>С чем связано<select name="entity_type"><option value="">Все объекты</option>{% for value, label in entity_types %}<option value="{{ value }}" {% if filters.get('entity_type') == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
-<label>Результат<select name="result"><option value="">Любой</option><option value="success" {% if filters.get('result') == 'success' %}selected{% endif %}>Успешно</option><option value="error" {% if filters.get('result') == 'error' %}selected{% endif %}>Ошибка</option></select></label>
+<label>Результат<select name="result"><option value="">Любой</option><option value="success" {% if filters.get('result') == 'success' %}selected{% endif %}>Успешно</option><option value="error" {% if filters.get('result') == 'error' %}selected{% endif %}>Ошибка</option><option value="partial" {% if filters.get('result') == 'partial' %}selected{% endif %}>Частично выполнено</option></select></label>
 <label>С даты<input type="date" name="date_from" value="{{ filters.get('date_from', '') }}"></label><label>По дату<input type="date" name="date_to" value="{{ filters.get('date_to', '') }}"></label>
 <div class="filter-actions"><button>Фильтровать</button><a class="reset-icon" href="{{ url_for('web.logs') }}" title="Сбросить фильтры" aria-label="Сбросить фильтры">↺</a><a class="button secondary" href="{{ url_for('web.export_logs', **filters.to_dict()) }}">Экспорт CSV</a><a class="button secondary" href="{{ url_for('web.export_logs_xlsx', **filters.to_dict()) }}">Экспорт Excel</a></div>
 </form></section>
 <section class="panel"><div class="table-wrap"><table><thead><tr><th>Дата и время</th><th>Что произошло</th><th>С чем</th><th>№</th><th>Результат</th><th>Пользователь</th><th>Подробности</th></tr></thead><tbody>{% for item in entries %}<tr><td>{{ item.date }}</td><td>{{ item.action }}</td><td>{{ item.entity }}</td><td>{{ item.entity_id }}</td><td><span class="status {{ 'success' if item.result == 'Успешно' else 'warning' if item.result == 'Частично выполнено' else 'error' }}">{{ item.result }}</span></td><td>{{ item.actor }}</td><td class="log-details">
 {% if item.old_details != "—" or item.new_details != "—" %}
-  <span class="log-summary">{{ 'Операция выполнена' if item.result == 'success' else 'Не удалось выполнить операцию' }}</span>
+  <span class="log-summary">{{ 'Операция выполнена' if item.result == 'Успешно' else 'Операция выполнена частично' if item.result == 'Частично выполнено' else 'Не удалось выполнить операцию' }}</span>
   <details class="log-more"><summary>Подробнее</summary>
-    {% if item.old_values %}<div class="log-json-label">До изменений</div><pre class="log-json">{{ item.old_details }}</pre>{% endif %}
-    {% if item.new_values %}<div class="log-json-label">После изменений / причина</div><pre class="log-json">{{ item.new_details }}</pre>{% endif %}
+    {% if item.old_details != '—' %}<div class="log-json-label">До изменений</div><pre class="log-json">{{ item.old_details }}</pre>{% endif %}
+    {% if item.new_details != '—' %}<div class="log-json-label">После изменений / причина</div><pre class="log-json">{{ item.new_details }}</pre>{% endif %}
   </details>
 {% else %}<span class="log-summary">Дополнительных сведений нет</span>{% endif %}
 </td></tr>{% else %}<tr><td colspan="7" class="empty">По выбранным условиям записей нет.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
