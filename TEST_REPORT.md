@@ -13,7 +13,7 @@
 - Workflow: [Python tests](https://github.com/dinaliza614-jpg/FitnessClub/actions/runs/51668573242).
 - Статус GitHub Actions: `success`.
 - Команда локального запуска: `python -m pytest -v`.
-- Это автоматические pytest-тесты на GitHub runner, а не ручная браузерная проверка. Полные ограничения и оставшиеся риски: [AUDIT_REPORT.md](AUDIT_REPORT.md).
+- Это автоматические pytest-тесты на GitHub runner, а не ручная браузерная проверка. После указанного успешного прогона добавлена контрольная проверка текста ошибки HTTP 413; CI для коммита с этой проверкой запущен, но ещё не подтверждён. Полные ограничения и оставшиеся риски: [AUDIT_REPORT.md](AUDIT_REPORT.md).
 
 Исторический запуск `main` до актуализации тестов завершился результатом 118 passed / 5 failed; причины пяти падений описаны в `AUDIT_REPORT.md`.
 
