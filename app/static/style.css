@@ -760,3 +760,37 @@ body[data-font-size="large"] :is(.nav-link,.breadcrumb,.settings-description,.pa
 
 /* Crisp, consistently sized settings gear icon. */
 .settings-gear-icon{display:block;width:20px;height:20px;fill:currentColor;flex:0 0 20px}
+
+
+/* Light theme: improve text contrast consistently across every application page. */
+body:not([data-theme="dark"]){
+  --ink:#17243a;
+  --ink-soft:#34445f;
+  --muted:#596579;
+}
+body:not([data-theme="dark"]) input::placeholder,
+body:not([data-theme="dark"]) textarea::placeholder{color:#68758a}
+body:not([data-theme="dark"]) .breadcrumb{color:#596579}
+body:not([data-theme="dark"]) .breadcrumb span{color:#7b8798}
+body:not([data-theme="dark"]) .eyebrow{color:#596579}
+body:not([data-theme="dark"]) th{color:#536176}
+body:not([data-theme="dark"]) .empty{color:#596579}
+body:not([data-theme="dark"]) .status-inactive{color:#596579}
+body:not([data-theme="dark"]) .daily-column b,
+body:not([data-theme="dark"]) .daily-column span{color:#596579}
+body:not([data-theme="dark"]) .log-details details{color:#536176}
+body:not([data-theme="dark"]) .log-details summary{color:#405b8e}
+body:not([data-theme="dark"]) .notification-popover-item time{color:#596579}
+body:not([data-theme="dark"]) .notification-mark{color:#64748b}
+body:not([data-theme="dark"]) .notification-body p{color:#536176}
+body:not([data-theme="dark"]) .notification-body small{color:#596579}
+body:not([data-theme="dark"]) .auth-switch{color:#596579}
+body:not([data-theme="dark"]) .auth-foot{color:#596579}
+body:not([data-theme="dark"]) .demo-access>div{color:#536176}
+body:not([data-theme="dark"]) .demo-access small{color:#596579}
+body:not([data-theme="dark"]) .public-nav>a:not(.button){color:#46556e}
+body:not([data-theme="dark"]) .public-plan .plan-note{color:#596579}
+body:not([data-theme="dark"]) .public-cta p{color:#536176}
+body:not([data-theme="dark"]) .public-footer{color:#596579}
+body:not([data-theme="dark"]) .public-kicker--muted{color:#526b9e}
+body:not([data-theme="dark"]) .password-field .password-toggle{color:#596579}
