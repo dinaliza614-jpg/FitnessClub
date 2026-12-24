@@ -3,6 +3,7 @@ from app.models import ActionLog
 
 
 def test_audit_log_records_authenticated_actor(client, app):
+    client.post("/settings", data={"action": "creation_lock", "lock_account_creation": ""})
     response = client.post(
         "/clients",
         data={
