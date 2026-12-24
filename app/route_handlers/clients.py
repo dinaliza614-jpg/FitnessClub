@@ -99,7 +99,7 @@ def archive_client(client_id):
     except ValueError as error:
         db.session.rollback()
         _audit("archive", "client", client.id, "error", old_values=old_values, new_values={"error": str(error)})
-        flash(str(error), "error")
+        flash(str(error) if isinstance(error, ValueError) else "Не удалось выполнить операцию с карточкой клиента. Обновите страницу и попробуйте ещё раз.", "error")
     return redirect(url_for("web.clients"))
 
 
