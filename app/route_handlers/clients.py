@@ -3,7 +3,7 @@ from datetime import date
 from flask import abort, flash, redirect, render_template, request, session, url_for
 from sqlalchemy.exc import IntegrityError
 from app import db
-from app.models import Client, Subscription, Trainer, Training, Booking
+from app.models import Client, Employee, Subscription, Trainer, Training, Booking
 from app.modules import clients as client_service
 from app.routes import bp, _audit, _csv_response
 from app.modules.xlsx_export import xlsx_response
@@ -94,6 +94,10 @@ def delete_client(client_id):
         flash("Нельзя удалить клиента с абонементами или записями.", "error")
     else:
         old = {"full_name": client.full_name, "phone": client.phone}
+        # A client login is a separate account; unlink it before removing the empty client card.
+        Employee.query.filter_by(client_id=client.id).update(
+            {Employee.client_id: None}, synchronize_session=False
+        )
         db.session.delete(client)
         db.session.commit()
         _audit("delete", "client", client_id, old_values=old)

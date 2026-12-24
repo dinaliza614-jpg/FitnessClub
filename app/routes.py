@@ -365,6 +365,33 @@ def toggle_staff_status(employee_id):
     return redirect(url_for("web.staff"))
 
 
+@bp.post("/staff/<int:employee_id>/delete")
+@login_required
+def delete_staff_user(employee_id):
+    if current_user.role != "main_admin":
+        abort(403)
+    employee = db.get_or_404(Employee, employee_id)
+    if employee.id == current_user.id:
+        flash("Нельзя удалить собственную учётную запись.", "error")
+    elif employee.role == "main_admin" and employee.is_active and Employee.query.filter_by(
+        role="main_admin", is_active=True
+    ).count() <= 1:
+        flash("Нельзя удалить последнего активного главного администратора.", "error")
+    else:
+        username = employee.username
+        role = employee.role
+        # Keep attendance history valid and retain the audit trail when its author is removed.
+        Attendance.query.filter_by(recorded_by=employee.id).update(
+            {Attendance.recorded_by: current_user.id}, synchronize_session=False
+        )
+        Notification.query.filter_by(recipient_id=employee.id).delete(synchronize_session=False)
+        db.session.delete(employee)
+        db.session.commit()
+        _audit("delete", "employee", employee_id, old_values={"username": username, "role": role})
+        flash(f"Учётная запись «{username}» удалена.", "success")
+    return redirect(url_for("web.staff"))
+
+
 @bp.get("/staff/<int:employee_id>/activity")
 @login_required
 def staff_activity(employee_id):
