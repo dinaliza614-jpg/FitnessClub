@@ -41,6 +41,10 @@ def create_app(config_object="config.Config"):
     from app.routes import bp
     app.register_blueprint(bp)
 
+    # Replace only the login view; registration and all other routes remain unchanged.
+    from app.login_auth import login
+    app.view_functions["web.login"] = login
+
     @app.after_request
     def add_security_headers(response):
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
