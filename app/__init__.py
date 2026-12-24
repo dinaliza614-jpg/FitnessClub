@@ -36,6 +36,14 @@ def create_app(config_object="config.Config"):
     from app.routes import bp
     app.register_blueprint(bp)
 
+    @app.errorhandler(400)
+    def bad_request(_error):
+        return render_template(
+            "error.html",
+            title="Не удалось обработать запрос",
+            message="Проверьте введённые данные и попробуйте ещё раз.",
+        ), 400
+
     @app.errorhandler(403)
     def forbidden(_error):
         return render_template(
@@ -59,11 +67,6 @@ def create_app(config_object="config.Config"):
             title="Действие недоступно",
             message="Эту операцию нельзя выполнить на выбранной странице.",
         ), 405
-
-    @app.errorhandler(413)
-    def request_too_large(_error):
-        return render_template("error.html", title="Файл слишком большой",
-                               message="Уменьшите размер файла и попробуйте загрузить его снова."), 413
 
     @app.errorhandler(413)
     def request_too_large(_error):
