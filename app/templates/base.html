@@ -93,11 +93,12 @@
     notice.dataset.lifecycleAttached = "true";
     // CSS fades every flash over exactly 8 seconds; this is a safety fallback.
     notice.addEventListener("animationend", (event) => {
-      if (event.animationName === "alert-lifecycle") notice.remove();
+      if (event.animationName === "fitnessclub-alert-fade") notice.remove();
     });
+    // Fallback only; the normal removal happens at the end of the CSS fade.
     window.setTimeout(() => {
       if (notice.isConnected) notice.remove();
-    }, 8100);
+    }, 8300);
   };
 
   document.querySelectorAll(".alert").forEach(attachAlertLifecycle);
