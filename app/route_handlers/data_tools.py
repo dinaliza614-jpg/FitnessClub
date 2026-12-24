@@ -41,7 +41,7 @@ def data_tools():
     if request.method == "POST":
         upload = request.files.get("file")
         if not upload or not upload.filename.lower().endswith(".csv"):
-            flash("Выберите таблицу, сохранённую в формате CSV.", "error")
+            flash("Выберите таблицу, сохранённую из Excel в текстовом формате с разделителями.", "error")
         else:
             try:
                 preview = preview_clients_csv(upload.read())
