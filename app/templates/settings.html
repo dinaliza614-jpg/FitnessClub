@@ -130,7 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.style.setProperty("--sidebar-hover", "color-mix(in srgb, " + color + " 42%, #172844)");
   }
 
-  if (read("accent") === "custom") applyCustomColor(read("custom-accent-color") || "#496db5");
+  if (read("accent") === "custom") applyCustomColor(localStorage.getItem(customColorStorageKey) || "#496db5");
   if (customColorTrigger) {
     const customSelected = document.body.getAttribute("data-accent") === "custom";
     customColorTrigger.classList.toggle("selected", customSelected);
