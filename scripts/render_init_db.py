@@ -4,8 +4,7 @@ Run as Render's startup preparation command:
     python scripts/render_init_db.py
 
 Set INITIAL_ADMIN_USERNAME and INITIAL_ADMIN_PASSWORD in Render's environment
-to create the first main administrator. The four documented demo accounts are
-also created/refreshed in the same database for demonstration purposes.
+to create the first main administrator. Demo accounts are intentionally not created in the production database.
 """
 import os
 import sys
@@ -20,7 +19,6 @@ from werkzeug.security import generate_password_hash
 
 from app import create_app, db
 from app.models import Employee
-from scripts.demo_accounts import seed_demo_accounts
 
 
 def main():
@@ -59,8 +57,6 @@ def main():
         else:
             print("Database tables initialized. No initial administrator was configured.")
 
-    # Create/refresh the four demo accounts in the same PostgreSQL database.
-    seed_demo_accounts(app)
 
 
 if __name__ == "__main__":
