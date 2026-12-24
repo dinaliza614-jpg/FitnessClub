@@ -1,7 +1,7 @@
 """HTTP routes for trainer records."""
 from flask import flash, redirect, render_template, request, url_for
 from app import db
-from app.models import Trainer
+from app.models import Employee, Trainer
 from app.modules import trainers as trainer_service
 from app.routes import bp, _audit
 
@@ -47,6 +47,10 @@ def delete_trainer(trainer_id):
         flash("Нельзя удалить тренера, у которого есть занятия.", "error")
     else:
         old = {"full_name": trainer.full_name, "specialization": trainer.specialization}
+        # Keep the trainer login, but detach it from the profile being removed.
+        Employee.query.filter_by(trainer_id=trainer.id).update(
+            {Employee.trainer_id: None}, synchronize_session=False
+        )
         db.session.delete(trainer)
         db.session.commit()
         _audit("delete", "trainer", trainer_id, old_values=old)
