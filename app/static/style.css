@@ -756,3 +756,7 @@ body[data-font-size="small"]{font-size:13px}
 body[data-font-size="large"]{font-size:16px}
 body[data-font-size="small"] :is(.nav-link,.breadcrumb,.settings-description,.panel p,.panel label,.panel td,.panel th,.panel li,.form-grid label){font-size:calc(1em - 1px)}
 body[data-font-size="large"] :is(.nav-link,.breadcrumb,.settings-description,.panel p,.panel label,.panel td,.panel th,.panel li,.form-grid label){font-size:calc(1em + 1px)}
+
+
+/* Crisp, consistently sized settings gear icon. */
+.settings-gear-icon{display:block;width:20px;height:20px;fill:currentColor;flex:0 0 20px}
