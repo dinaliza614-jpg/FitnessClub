@@ -184,7 +184,7 @@ def bookings():
         except (ValueError, KeyError) as error:
             db.session.rollback()
             _audit("create", "booking", result="error", new_values={"error": str(error)})
-            flash(str(error) or "Проверьте данные записи.", "error")
+            flash(str(error) if isinstance(error, ValueError) else "Не удалось оформить запись. Обновите страницу и попробуйте ещё раз.", "error")
     return render_template("bookings.html",
         bookings=Booking.query.order_by(Booking.id.desc()).all(),
         clients=Client.query.filter(~Client.archive_record.has()).order_by(Client.full_name).all(),
@@ -240,7 +240,7 @@ def attendance():
         except (ValueError, KeyError) as error:
             db.session.rollback()
             _audit("mark_attendance", "booking", result="error", new_values={"error": str(error)})
-            flash(str(error) or "Не удалось сохранить посещение.", "error")
+            flash(str(error) if isinstance(error, ValueError) else "Не удалось сохранить посещение. Обновите страницу и попробуйте ещё раз.", "error")
     booking_query = Booking.query.join(Training)
     if current_user.role == "trainer":
         booking_query = booking_query.filter(Training.trainer_id == current_user.trainer_id) if current_user.trainer_id else booking_query.filter(Booking.id == -1)
