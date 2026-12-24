@@ -100,7 +100,7 @@ def create_my_booking():
         flash("Вы записаны на тренировку. Она появилась в разделе «Мои записи».", "success")
     except (ValueError, TypeError, IntegrityError) as error:
         db.session.rollback()
-        flash("Вы уже записаны на это занятие или данные записи изменились." if isinstance(error, IntegrityError) else (str(error) or "Не удалось создать запись. Проверьте данные."), "error")
+        flash("Вы уже записаны на это занятие или данные записи изменились." if isinstance(error, IntegrityError) else (str(error) if isinstance(error, ValueError) else "Не удалось создать запись. Обновите расписание и попробуйте ещё раз."), "error")
     return redirect(url_for("web.trainings"))
 
 
