@@ -70,7 +70,7 @@
     </form>
     {% endif %}
   </section>
-</div><a class="settings-trigger" href="{{ url_for('web.settings') }}" title="Настройки" aria-label="Настройки" {% if request.endpoint == "web.settings" %}aria-current="page"{% endif %}>⚙</a><a class="top-profile-link {% if request.endpoint == 'web.profile' %}active{% endif %}" href="{{ url_for('web.profile') }}" title="Мой профиль" aria-label="Мой профиль"><span class="top-profile-avatar" aria-hidden="true">{{ current_user.username[:1]|upper }}</span><span class="top-profile-name">Мой профиль</span></a></div></header>
+</div><a class="settings-trigger" href="{{ url_for('web.settings') }}" title="Настройки" aria-label="Настройки" {% if request.endpoint == "web.settings" %}aria-current="page"{% endif %}><svg class="settings-gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.95l-.36-2.54A.49.49 0 0 0 13.88 2h-3.76a.49.49 0 0 0-.49.41L9.27 4.95c-.59.23-1.13.55-1.63.95l-2.39-.96a.5.5 0 0 0-.61.22L2.72 8.48a.5.5 0 0 0 .12.64l2.03 1.58a6.1 6.1 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.21.37.3.61.22l2.39-.96c.5.4 1.04.72 1.63.95l.36 2.54c.04.24.24.41.49.41h3.76c.25 0 .45-.17.49-.41l.36-2.54c.59-.23 1.13-.55 1.63-.95l2.39.96c.24.09.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.02-1.58ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg></a><a class="top-profile-link {% if request.endpoint == 'web.profile' %}active{% endif %}" href="{{ url_for('web.profile') }}" title="Мой профиль" aria-label="Мой профиль"><span class="top-profile-avatar" aria-hidden="true">{{ current_user.username[:1]|upper }}</span><span class="top-profile-name">Мой профиль</span></a></div></header>
   <div class="flash-messages" aria-live="polite" aria-atomic="false">{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>{% endfor %}{% endwith %}</div>
   {% block content %}{% endblock %}
 </main>
@@ -110,7 +110,7 @@
     const trigger = settingsMenu.querySelector(".settings-trigger");
     const popover = settingsMenu.querySelector(".settings-popover");
     const setSetting = (key, value) => {
-      document.body.dataset[key] = value;
+      document.body.setAttribute("data-" + key, value);
       try { localStorage.setItem("fitnessclub-" + key, value); } catch (_) {}
       settingsMenu.querySelectorAll("[data-" + key + "-choice]").forEach((button) => {
         button.classList.toggle("selected", button.dataset[key + "Choice"] === value);
@@ -152,7 +152,7 @@
   try {
     ["theme", "accent", "font-size"].forEach((key) => {
       const fallback = key === "theme" ? "light" : key === "accent" ? "blue" : "normal";
-      document.body.dataset[key] = localStorage.getItem("fitnessclub-" + key) || fallback;
+      document.body.setAttribute("data-" + key, localStorage.getItem("fitnessclub-" + key) || fallback);
     });
   } catch (_) {}
 
