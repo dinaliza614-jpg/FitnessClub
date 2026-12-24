@@ -35,7 +35,7 @@ def training_query(args):
     trainer_id = (args.get("trainer_id") or "").strip()
     if trainer_id:
         if not trainer_id.isdigit():
-            raise ValueError("Некорректный идентификатор тренера.")
+            raise ValueError("Выберите тренера из списка.")
         statement = statement.filter(Training.trainer_id == int(trainer_id))
 
     date_from = (args.get("date_from") or "").strip()
