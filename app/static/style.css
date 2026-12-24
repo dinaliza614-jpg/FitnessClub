@@ -624,13 +624,11 @@ td .status{display:inline-flex;vertical-align:middle;align-items:center;justify-
 .flash-messages{display:grid;gap:8px;margin:0 0 16px}
 .flash-messages:empty{display:none}
 .flash-messages .alert{margin:0;animation:notice-in .22s ease-out both}
-/* Feedback remains readable long enough for users to understand and correct the problem. */
-.alert,.flash-messages .alert,.auth-alert-slot .alert{
-  animation:notice-in .22s ease-out both,alert-lifecycle 14s linear forwards!important;
-  will-change:opacity;
-}
+/* Login and registration feedback must remain visible until the user leaves the page. */
+.auth-alert-slot .alert{animation:notice-in .22s ease-out both!important;opacity:1!important;will-change:auto}
+.flash-messages .alert{animation:notice-in .22s ease-out both,alert-lifecycle 12s linear forwards!important;will-change:opacity}
 @keyframes alert-lifecycle{
-  0%,78%{opacity:1}
+  0%,88%{opacity:1}
   100%{opacity:0}
 }
 body[data-theme="dark"] .auth-alert-slot .alert.error{background:#542a32;border-color:#b65b67;color:#ffe0e3}
@@ -1085,7 +1083,28 @@ body[data-theme="dark"][data-accent] :is(.panel,.stats article,.card,.subscripti
 }
 
 
-/* Надёжный контраст уведомлений в светлой теме — в том числе на входе и регистрации. */
+/* High-contrast feedback in the light theme, including login and registration. */
+body[data-theme="light"] .auth-page .auth-alert-slot .alert,
+body[data-theme="light"] .main-area .flash-messages .alert{
+  display:block!important;visibility:visible!important;opacity:1;
+  width:100%;min-height:50px;padding:14px 17px;
+  border:1px solid;border-radius:10px;
+  font-size:14px;font-weight:700;line-height:1.5;
+  box-shadow:0 8px 22px rgba(35,48,70,.16);text-shadow:none;
+}
+body[data-theme="light"] .auth-page .auth-alert-slot .alert.error,
+body[data-theme="light"] .main-area .flash-messages .alert.error{
+  background:#ffe1e3!important;border-color:#c83e4b!important;color:#761520!important;
+}
+body[data-theme="light"] .auth-page .auth-alert-slot .alert.success,
+body[data-theme="light"] .main-area .flash-messages .alert.success{
+  background:#d9f4e3!important;border-color:#328b59!important;color:#10552f!important;
+}
+body[data-theme="light"] .auth-page .auth-alert-slot .alert.warning,
+body[data-theme="light"] .main-area .flash-messages .alert.warning{
+  background:#ffedc2!important;border-color:#b77b13!important;color:#684300!important;
+}
+
 body[data-theme="light"] .auth-page .auth-alert-slot .alert,
 body[data-theme="light"] .main-area .flash-messages .alert {
   display:block !important;
