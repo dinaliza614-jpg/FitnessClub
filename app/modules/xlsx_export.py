@@ -14,6 +14,11 @@ def xlsx_response(filename, sheet_name, headers, rows):
     sheet.append(list(headers))
     for row in rows:
         sheet.append(list(row))
+    # Treat every exported string as literal text, never as an Excel formula.
+    for row in sheet.iter_rows():
+        for cell in row:
+            if isinstance(cell.value, str):
+                cell.data_type = "s"
     sheet.freeze_panes = "A2"
     sheet.auto_filter.ref = sheet.dimensions
     for cell in sheet[1]:
