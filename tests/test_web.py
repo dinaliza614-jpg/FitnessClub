@@ -247,13 +247,14 @@ def test_database_rejects_subscription_with_missing_client(app):
         assert Subscription.query.count() == 0
 
 
-def test_public_homepage_is_visible_without_login(client):
+def test_root_redirects_unauthenticated_visitor_to_registration(client):
     client.get("/logout")
-    response = client.get("/")
-    assert response.status_code == 200
-    assert "Тренировки, которые вписываются в вашу жизнь".encode("utf-8") in response.data
-    assert "Зарегистрироваться".encode("utf-8") in response.data
-    assert "Управляйте клубом в одном месте".encode("utf-8") not in response.data
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/register")
+    registration = client.get("/register")
+    assert registration.status_code == 200
+    assert "Создать аккаунт".encode("utf-8") in registration.data
 
 
 def test_public_registration_creates_linked_client_profile(client, app):
