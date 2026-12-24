@@ -176,6 +176,11 @@
     }
   } catch (_) {}
 
+  if (document.body.getAttribute("data-accent") === "green") {
+    document.body.setAttribute("data-accent", "blue");
+    try { localStorage.setItem("fitnessclub-accent", "blue"); } catch (_) {}
+  }
+
   const notificationMenu = document.querySelector(".notification-menu");
   if (notificationMenu) {
     const trigger = notificationMenu.querySelector(".notification-trigger");
