@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Клиенты — FitnessClub{% endblock %}
+{% block heading %}Мои клиенты{% endblock %}
+{% block breadcrumb %}РАБОТА С КЛИЕНТАМИ{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head"><div><p class="eyebrow">КЛИЕНТСКАЯ БАЗА</p><h2>Выберите клиента</h2><p class="muted">Показаны действующие клиенты клуба. Архивные карточки скрыты.</p></div><span class="count">Найдено: {{ clients|length }}</span></div>
+  <form method="get" class="filter-grid"><label>Поиск по ФИО<input name="q" value="{{ query }}" placeholder="Введите имя клиента"></label><div class="filter-actions"><button>Найти</button><a class="reset-icon" href="{{ url_for('web.trainer_clients') }}">Сбросить</a></div></form>
+  <div class="table-wrap"><table><thead><tr><th>ФИО</th><th>Телефон</th><th>Электронная почта</th><th>Действие</th></tr></thead><tbody>
+  {% for c in clients %}<tr><td>{{ c.full_name }}</td><td>{{ c.phone }}</td><td>{{ c.email or '—' }}</td><td><a class="table-link" href="{{ url_for('web.trainer_sessions', client_id=c.id) }}">Назначить встречу</a></td></tr>{% else %}<tr><td colspan="4" class="empty">Клиенты не найдены.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}
