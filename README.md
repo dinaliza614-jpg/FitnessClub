@@ -81,7 +81,7 @@ python run_app.py
 
 | Роль | Логин | Пароль |
 |---|---|---|
-| Главный администратор | `demo_main_admin` | `Demo12345` |
+| Главный администратор | `main_admin` | `Demo12345` |
 | Администратор | `demo_admin` | `Demo12345` |
 | Тренер | `demo_trainer` | `Demo12345` |
 | Посетитель | `demo_visitor` | `Demo12345` |
