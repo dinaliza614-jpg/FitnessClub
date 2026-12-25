@@ -1,7 +1,8 @@
 """HTTP routes for trainer records."""
 from flask import flash, redirect, render_template, request, url_for
+from werkzeug.security import generate_password_hash
 from app import db
-from app.models import Employee, Trainer
+from app.models import Client, Employee, Trainer
 from app.modules import trainers as trainer_service
 from app.routes import bp, _audit
 
@@ -9,9 +10,39 @@ from app.routes import bp, _audit
 def trainers():
     if request.method == "POST":
         try:
-            created = trainer_service.create_trainer(request.form.get("full_name"), request.form.get("specialization"))
-            _audit("create", "trainer", created.id, new_values={"full_name": created.full_name, "specialization": created.specialization})
-            flash("Тренер добавлен.", "success")
+            full_name, specialization = trainer_service.validate_trainer_data(
+                request.form.get("full_name"), request.form.get("specialization")
+            )
+            username = request.form.get("username", "").strip()
+            password = request.form.get("password", "")
+            email = request.form.get("email", "").strip().lower() or None
+            if len(username) < 3 or len(username) > 80:
+                raise ValueError("Логин тренера должен содержать от 3 до 80 символов.")
+            if len(password) < 8 or not any("a" <= ch.lower() <= "z" for ch in password) or not any("0" <= ch <= "9" for ch in password):
+                raise ValueError("Пароль должен содержать не менее 8 символов, латинскую букву и цифру.")
+            if email and ("@" not in email or "." not in email.rsplit("@", 1)[-1] or len(email) > 254):
+                raise ValueError("Введите корректный адрес электронной почты или оставьте поле пустым.")
+            if Employee.query.filter_by(username=username).first():
+                raise ValueError("Такой логин уже используется.")
+            if email and (Employee.query.filter_by(email=email).first() or Client.query.filter_by(email=email).first()):
+                raise ValueError("Этот адрес электронной почты уже используется.")
+            created = Trainer(full_name=full_name, specialization=specialization)
+            db.session.add(created)
+            db.session.flush()
+            account = Employee(
+                username=username,
+                email=email,
+                password_hash=generate_password_hash(password),
+                role="trainer",
+                trainer_id=created.id,
+            )
+            db.session.add(account)
+            db.session.commit()
+            _audit("create", "trainer", created.id, new_values={
+                "full_name": created.full_name, "specialization": created.specialization,
+                "username": username, "email": email, "account_id": account.id,
+            })
+            flash("Тренер и его учётная запись созданы. Теперь он может войти по логину или электронной почте.", "success")
             return redirect(url_for("web.trainers"))
         except ValueError as error:
             db.session.rollback()
