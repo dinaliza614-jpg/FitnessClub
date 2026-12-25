@@ -154,3 +154,36 @@ def test_trainer_can_log_in_without_email(client, app):
     response = client.post("/login", data={"username": "trainer-no-email", "password": "TrainerPass123"})
     assert response.status_code == 302
     assert client.get("/attendance").status_code == 200
+
+
+
+def test_trainer_can_select_clients_and_schedule_individual_meetings(client, app):
+    from datetime import date
+    from app.models import Client, IndividualSession, Trainer
+    with app.app_context():
+        trainer = Trainer(full_name="Тренер Индивидуальный", specialization="Персональные занятия")
+        client_record = Client(full_name="Клиент Для Встречи", phone="+79990009991")
+        db.session.add_all([trainer, client_record])
+        db.session.flush()
+        trainer_account = Employee.query.filter_by(username="trainer-test").first()
+        if trainer_account is None:
+            trainer_account = Employee(username="trainer-test", password_hash=generate_password_hash("trainer-pass"), role="trainer")
+            db.session.add(trainer_account)
+        trainer_account.trainer_id = trainer.id
+        db.session.commit()
+        client_id, trainer_id = client_record.id, trainer.id
+    login_as(client, "trainer-test", "trainer-pass")
+    assert client.get("/trainer/clients").status_code == 200
+    response = client.post("/trainer/sessions", data={
+        "client_id": str(client_id),
+        "session_date": date.today().isoformat(),
+        "start_time": "15:00",
+        "duration_minutes": "60",
+        "note": "Первичная консультация",
+    }, follow_redirects=True)
+    assert response.status_code == 200
+    with app.app_context():
+        appointment = IndividualSession.query.one()
+        assert appointment.client_id == client_id
+        assert appointment.trainer_id == trainer_id
+    assert client.get("/clients").status_code == 403
