@@ -49,7 +49,7 @@ ROLE_ENDPOINTS = {
         "web.analytics", "web.export_analytics", "web.export_analytics_xlsx", "web.logs", "web.export_logs", "web.export_logs_xlsx", "web.data_tools", "web.confirm_client_import", "web.bulk_bookings", "web.backup_database", "web.restore_database", "web.download_import_errors", "web.logout", "web.profile", "web.settings", "web.notifications", "web.mark_notifications_read",
     },
     "trainer": {
-        "web.trainings", "web.attendance", "web.logout", "web.profile", "web.settings", "web.notifications", "web.mark_notifications_read",
+        "web.trainings", "web.attendance", "web.trainer_clients", "web.trainer_sessions", "web.cancel_individual_session", "web.logout", "web.profile", "web.settings", "web.notifications", "web.mark_notifications_read",
     },
     "visitor": {"web.trainings", "web.my_bookings", "web.my_membership", "web.create_my_booking", "web.cancel_my_booking", "web.logout", "web.profile", "web.settings", "web.notifications", "web.mark_notifications_read"},
 }
@@ -661,4 +661,4 @@ def _csv_response(filename, headers, rows):
 
 
 # Route handlers register themselves on the shared "web" blueprint.
-from app.route_handlers import clients, trainers, operations, reports, notifications, data_tools  # noqa: E402,F401
+from app.route_handlers import clients, trainers, operations, reports, notifications, data_tools, trainer_sessions  # noqa: E402,F401
