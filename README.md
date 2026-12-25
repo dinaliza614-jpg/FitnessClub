@@ -52,7 +52,7 @@ py run_app.py
 ```powershell
 python run_app.py
 ```
-https://dashboard.render.com/web/srv-dcmk9v8ae00c73dm3510
+
 При первом запуске программа автоматически:
 
 1. создаст виртуальное окружение `.venv`;
