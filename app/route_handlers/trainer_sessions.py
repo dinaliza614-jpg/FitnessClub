@@ -87,7 +87,7 @@ def trainer_sessions():
     sessions = IndividualSession.query.filter_by(trainer_id=trainer_id).order_by(
         IndividualSession.session_date.desc(), IndividualSession.start_time.desc()
     ).all()
-    return render_template("trainer_sessions.html", clients=clients, sessions=sessions)
+    return render_template("trainer_sessions.html", clients=clients, sessions=sessions, today=date.today().isoformat())
 
 
 @bp.post("/trainer/sessions/<int:session_id>/cancel")
