@@ -29,7 +29,7 @@ def test_trainer_can_open_attendance_but_cannot_manage_clients(client, app):
 
 
 
-def test_admin_can_create_trainer_without_creating_employee_account(client, app):
+def test_admin_can_create_trainer_with_login_account(client, app):
     with app.app_context():
         db.session.add(Employee(username="trainer-creator-admin", password_hash=generate_password_hash("admin-pass-123"), role="admin"))
         db.session.commit()
@@ -37,6 +37,9 @@ def test_admin_can_create_trainer_without_creating_employee_account(client, app)
     response = client.post("/trainers", data={
         "full_name": "Тренер от администратора",
         "specialization": "Пилатес",
+        "username": "trainer-new-login",
+        "email": "trainer-new@example.test",
+        "password": "TrainerPass123",
     }, follow_redirects=False)
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/trainers")
@@ -44,7 +47,10 @@ def test_admin_can_create_trainer_without_creating_employee_account(client, app)
         from app.models import Trainer
         trainer = Trainer.query.filter_by(full_name="Тренер от администратора").one()
         assert trainer.specialization == "Пилатес"
-        assert Employee.query.filter_by(username="trainer-creator-admin").one().role == "admin"
+        account = Employee.query.filter_by(username="trainer-new-login").one()
+        assert account.role == "trainer"
+        assert account.trainer_id == trainer.id
+        assert account.email == "trainer-new@example.test"
 
 
 def test_only_main_admin_can_open_staff_management(client):
@@ -133,3 +139,18 @@ def test_registration_password_requires_latin_letter_and_digit(client):
     )
     assert valid.status_code == 302
     assert valid.headers["Location"].endswith("/trainings")
+
+
+
+def test_trainer_can_log_in_without_email(client, app):
+    with app.app_context():
+        from app.models import Trainer
+        trainer = Trainer(full_name="Тренер Без Почты", specialization="Йога")
+        db.session.add(trainer)
+        db.session.flush()
+        db.session.add(Employee(username="trainer-no-email", password_hash=generate_password_hash("TrainerPass123"), role="trainer", trainer_id=trainer.id))
+        db.session.commit()
+    client.get("/logout")
+    response = client.post("/login", data={"username": "trainer-no-email", "password": "TrainerPass123"})
+    assert response.status_code == 302
+    assert client.get("/attendance").status_code == 200
