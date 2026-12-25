@@ -8,6 +8,7 @@ to create the first main administrator. Demo accounts are intentionally not crea
 """
 import os
 import sys
+from sqlalchemy import inspect, text
 
 # When this file is executed directly, Python puts the scripts/ directory on
 # sys.path. Add the repository root so the sibling app/ package is importable.
@@ -25,6 +26,11 @@ def main():
     app = create_app()
     with app.app_context():
         db.create_all()
+        columns = {column["name"] for column in inspect(db.engine).get_columns("employees")}
+        if "email" not in columns:
+            db.session.execute(text("ALTER TABLE employees ADD COLUMN email VARCHAR(254)"))
+        db.session.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_employees_email ON employees(email) WHERE email IS NOT NULL"))
+        db.session.commit()
         username = os.getenv("INITIAL_ADMIN_USERNAME", "").strip()
         password = os.getenv("INITIAL_ADMIN_PASSWORD", "")
 
