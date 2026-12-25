@@ -121,6 +121,26 @@ class Booking(db.Model):
     attendance = relationship("Attendance", back_populates="booking", uselist=False)
 
 
+class IndividualSession(db.Model):
+    """One-to-one appointment between a trainer and a client."""
+    __tablename__ = "individual_sessions"
+    __table_args__ = (
+        CheckConstraint("duration_minutes > 0", name="ck_individual_session_duration"),
+        CheckConstraint("status IN ('planned', 'cancelled', 'completed')", name="ck_individual_session_status"),
+    )
+    id = db.Column(db.Integer, primary_key=True)
+    trainer_id = db.Column(ForeignKey("trainers.id"), nullable=False, index=True)
+    client_id = db.Column(ForeignKey("clients.id"), nullable=False, index=True)
+    session_date = db.Column(db.Date, nullable=False, index=True)
+    start_time = db.Column(db.Time, nullable=False)
+    duration_minutes = db.Column(db.Integer, nullable=False, default=60)
+    note = db.Column(db.String(500))
+    status = db.Column(db.String(20), nullable=False, default="planned")
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    trainer = relationship("Trainer")
+    client = relationship("Client")
+
+
 class Attendance(db.Model):
     __tablename__ = "attendance"
     __table_args__ = (CheckConstraint("status IN ('present', 'absent', 'late')", name="ck_attendance_status"),)
