@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Индивидуальные встречи — FitnessClub{% endblock %}
+{% block heading %}Индивидуальные встречи{% endblock %}
+{% block breadcrumb %}РАБОТА С КЛИЕНТАМИ{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="panel-head"><div><p class="eyebrow">НОВАЯ ВСТРЕЧА</p><h2>Назначить индивидуальное занятие</h2><p class="muted">Выберите клиента, дату и время встречи в клубе.</p></div></div>
+  {% if clients %}
+  <form method="post" class="form-grid">
+    <label>Клиент<select name="client_id" required>{% for c in clients %}<option value="{{ c.id }}" {% if request.args.get('client_id') == c.id|string %}selected{% endif %}>{{ c.full_name }} · {{ c.phone }}</option>{% endfor %}</select></label>
+    <label>Дата встречи<input type="date" name="session_date" min="{{ today or '' }}" required></label>
+    <label>Время<input type="time" name="start_time" required></label>
+    <label>Длительность, минут<input type="number" name="duration_minutes" min="15" max="240" value="60" required></label>
+    <label>Комментарий (необязательно)<input name="note" maxlength="500" placeholder="Например, вводная тренировка"></label>
+    <button type="submit">Назначить встречу</button>
+  </form>
+  {% else %}<p class="empty">Пока нет действующих клиентов. Обратитесь к администратору клуба.</p>{% endif %}
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>Мои встречи</h2><a class="table-link" href="{{ url_for('web.trainer_clients') }}">Выбрать клиента</a></div>
+  <div class="table-wrap"><table><thead><tr><th>Клиент</th><th>Дата</th><th>Время</th><th>Длительность</th><th>Комментарий</th><th>Статус</th><th></th></tr></thead><tbody>
+  {% for s in sessions %}<tr><td>{{ s.client.full_name }}</td><td>{{ s.session_date.strftime('%d.%m.%Y') }}</td><td>{{ s.start_time.strftime('%H:%M') }}</td><td>{{ s.duration_minutes }} мин.</td><td>{{ s.note or '—' }}</td><td>{{ {'planned':'Запланирована','cancelled':'Отменена','completed':'Завершена'}.get(s.status, s.status) }}</td><td>{% if s.status == 'planned' %}<form method="post" action="{{ url_for('web.cancel_individual_session', session_id=s.id) }}"><button class="danger small">Отменить</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="7" class="empty">Индивидуальных встреч пока нет.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}
