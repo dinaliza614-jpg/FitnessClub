@@ -23,6 +23,7 @@ def login():
                 Employee.is_active.is_(True),
                 or_(
                     Employee.username == identifier,
+                    func.lower(Employee.email) == identifier.lower(),
                     func.lower(Client.email) == identifier.lower(),
                 ),
             )
